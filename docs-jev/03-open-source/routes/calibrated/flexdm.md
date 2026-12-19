@@ -1,5 +1,6 @@
 ---
-sidebar_position: 6
+slug: /open-source/flexdm
+sidebar_position: 3
 title: FlexDM 与 FlexDM-LoRA
 description: 纯推理方法 FlexDM 与自蒸馏 LoRA：CE + KL + Brier 混合损失、按选项数拟合温度公式、question-first 排布，MIT/CC BY-SA 4.0
 keywords: [FlexDM, LoRA, 自蒸馏, Brier, 温度缩放, question-first, Gemma 4 31B, 推理优化]

@@ -1,5 +1,6 @@
 ---
-sidebar_position: 7
+slug: /open-source/sieve-31b-v4
+sidebar_position: 2
 title: Sieve-31B-v4
 description: Sthānika AI 的 Sieve：全量微调 CE + 0.3×Brier、10 层双向注意力、双种子 0.35/0.35/0.30 权重混合、22 类温度校准，Apache-2.0
 keywords: [Sieve, Sthanika, Gemma 4 31B, Brier, 双向注意力, 权重混合, 温度缩放, 决策模型]

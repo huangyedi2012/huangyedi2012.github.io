@@ -1,5 +1,6 @@
 ---
-sidebar_position: 18
+slug: /open-source/openjev
+sidebar_position: 6
 title: OpenJev
 description: Loop 团队在 Jev 发布 5 天后训出的 OpenJev：Qwen3.8-27B LoRA 微调，会读截图，1 万题公开分类基准 84.1%（Jev 85.3%）；权重 CC BY-NC 4.0
 keywords: [OpenJev, Loop, 五天训练, Qwen3.8-27B, 截图, 视觉决策, CC BY-NC]

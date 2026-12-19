@@ -1,5 +1,6 @@
 ---
-sidebar_position: 14
+slug: /open-source/nimble
+sidebar_position: 3
 title: Nimble
 description: Bespoke Labs 的 Nimble：对比式数据构造（contrastive data curation）——2,676 对只差一个关键事实的样本，配小数据 LoRA + 温度拟合
 keywords: [Nimble, Bespoke, contrastive data curation, 对比数据, LoRA, 温度拟合, 决策模型]

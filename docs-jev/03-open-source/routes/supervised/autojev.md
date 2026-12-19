@@ -1,5 +1,6 @@
 ---
-sidebar_position: 15
+slug: /open-source/autojev
+sidebar_position: 4
 title: AutoJev-27B
 description: denis-pplx 的 AutoJev-27B：由自主 agent 完成研究→数据→训练→评测→部署全流程，全参 SFT + 标量温度，准确率 84.6% 超过 Jev 的 82.8%
 keywords: [AutoJev, 自主 agent, 全参微调, SFT, Qwen3.8-27B, 温度校准]

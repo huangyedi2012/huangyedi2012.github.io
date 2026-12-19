@@ -1,5 +1,6 @@
 ---
-sidebar_position: 9
+slug: /open-source/kev
+sidebar_position: 1
 title: Kev
 description: Jared Palmer 的 Kev：0.8B–27B 全家桶，LoRA + pointer head + 温度校准，训练/微调/评测/部署全流程开源，是最容易动手改造的一份配方
 keywords: [Kev, Jared Palmer, pointer head, LoRA, 微调, decision-v7, 温度校准, Apache-2.0]

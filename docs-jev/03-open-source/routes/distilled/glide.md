@@ -1,5 +1,6 @@
 ---
-sidebar_position: 3
+slug: /open-source/glide
+sidebar_position: 1
 title: GLiDE：从推理教师蒸馏决策模型
 description: Fastino Labs 的论文 GLiDE（arXiv 2611.26509）：双向化 + 255-way readout，4 阶段渐进蒸馏，损失 0.3×CE + 0.7×KL，Decision Index 73.37、ECE 2.1%
 keywords: [GLiDE, 蒸馏, reasoning teacher, KL 散度, log-linear pooling, Qwen3.8, 双向注意力, 决策模型]

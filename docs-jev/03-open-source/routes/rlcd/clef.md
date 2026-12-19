@@ -1,5 +1,6 @@
 ---
-sidebar_position: 10
+slug: /open-source/clef
+sidebar_position: 2
 title: Clef 与 Clef-flash
 description: Cloudflare 的 Clef：冻结 Qwen3.8-27B/3.5-9B + routing head + LoRA r=256，标签平滑 CE + Brier，RLCD 作次级目标；带 vision、64k context，Apache-2.0
 keywords: [Clef, Cloudflare, label smoothing, Brier, RLCD, LoRA r256, vision, Workers AI]

@@ -1,5 +1,6 @@
 ---
-sidebar_position: 16
+slug: /open-source/jebadiah
+sidebar_position: 5
 title: Jebadiah
 description: AINode 的 Jebadiah：chat 基座 + LoRA r16 + label-CE（Score 用 ordinal kernel），按题型温度校准；公开合成数据的负结果和 teacher bake-off 很有参考价值
 keywords: [Jebadiah, AINode, LoRA, ordinal kernel, 温度校准, 合成数据负结果, teacher bake-off]

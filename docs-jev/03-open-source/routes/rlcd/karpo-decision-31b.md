@@ -1,5 +1,6 @@
 ---
-sidebar_position: 2
+slug: /open-source/karpo-decision-31b
+sidebar_position: 1
 title: Karpo Decision 31B
 description: RSI 多轮自我改进 + Model Fusion + RLCD：Karpo 31B 的完整训练配方，Decision Index 0.4.1 全场第一（73.9），Top-1 ECE 0.023
 keywords: [Karpo Decision 31B, RSI, recursive self-improvement, Model Fusion, model soup, RLCD, Gemma 4, 决策模型训练]

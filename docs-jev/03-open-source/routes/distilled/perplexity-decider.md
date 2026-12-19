@@ -1,5 +1,6 @@
 ---
-sidebar_position: 8
+slug: /open-source/perplexity-decider
+sidebar_position: 4
 title: Perplexity Decider
 description: Perplexity 的 Decider 家族（v1.3）：Qwen3.8-27B 全参微调 + 255 行 readout、非因果 full-attention，flash 版从 27B 蒸馏；权重 gated，训练细节未完整公开
 keywords: [Perplexity Decider, pplx-decider, Qwen3.8-27B, 蒸馏, readout, tasksource, gated]

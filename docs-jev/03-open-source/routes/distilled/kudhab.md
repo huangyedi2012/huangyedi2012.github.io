@@ -1,5 +1,6 @@
 ---
-sidebar_position: 4
+slug: /open-source/kudhab
+sidebar_position: 2
 title: kudhab
 description: plantwaterer 的 kudhab（31B）：从 Karpo Decision 输出做两阶段 KL 蒸馏 + 权重平均，Apache-2.0，Decision Index 73.04（rank 3），配方与数据许可全部公开
 keywords: [kudhab, KL 蒸馏, 权重平均, model soup, Gemma 4 31B, Karpo Decision, Apache-2.0]

@@ -1,5 +1,6 @@
 ---
-sidebar_position: 5
+slug: /open-source/strands-decider-v2
+sidebar_position: 2
 title: Strands Decider v2
 description: AWS Strands 团队的 Strands Decider v2：17.5M 样本 answer-only CE，LoRA r=64 适配每个 routed expert，3-seed 权重平均 + 温度校准，Apache-2.0
 keywords: [Strands Decider, AWS, Gemma 4, LoRA, token readout, prefix-bidirectional, 校准温度, 路由]

@@ -1,5 +1,6 @@
 ---
-sidebar_position: 11
+slug: /open-source/autotrust-decider-mini-9b
+sidebar_position: 3
 title: JEV-9B（AutoTrust）
 description: AutoTrust 的 JEV-9B：把 Jev 1.13 输出分布当老师的知识蒸馏，KL + RPS 损失，40.2M 可训练参数（0.5%），单张 B200 约 3 小时，Apache-2.0
 keywords: [JEV-9B, AutoTrust, 蒸馏, KL 散度, RPS, 软标签, Qwen3.5-9B, 决策头]

@@ -1,15 +1,15 @@
 ---
 sidebar_position: 1
 title: 开源复现综述
-description: 自己训练一个 Jev 式模型：17 个公开方案的全景对照（Karpo、GLiDE、Sieve、Strands、Kev、Clef、JEV-9B、Lev、Laya、Nimble 等），共同配方、数据构造、评测方法与常见坑
-keywords: [Jev 开源复现, 决策模型训练, Brier score, ECE, 温度缩放, RLCD, 权重平均, 蒸馏]
+description: 自己训练一个 Jev 式模型：17 个公开方案的全景对照（Karpo、GLiDE、Sieve、Strands、Kev、Clef、JEV-9B、Lev、Laya、Nimble 等），按四条训练路线分类，数据构造、评测方法与常见坑
+keywords: [Jev 开源复现, 决策模型训练路线, Brier score, ECE, 温度缩放, RLCD, 权重平均, 蒸馏]
 ---
 
 # 开源复现综述
 
 Jev 的训练细节没有公开，但开源社区在几个月里给出了**十几个完整可复现**的配方。把它们并排看，会发现一条共同的主干，差异只在几个关键选择上。
 
-本页是综述：共同配方、全景对照表、数据构造与评测方法。**每个模型的详细训练方案，见本分类下的各子章节**；想直接动手，跳到[三条动手路线](#三条动手路线)。
+本页是综述：共同配方、按训练路线分组的全景对照、数据构造与评测方法。**每个模型的详细训练方案，见「训练路线」下的四个子章节**（监督微调 / 校准项与混合目标 / 蒸馏 / RLCD 与强化学习）；想直接动手，跳到[三条动手路线](#三条动手路线)。
 
 ## 共同配方：五步
 
@@ -23,33 +23,54 @@ Jev 的训练细节没有公开，但开源社区在几个月里给出了**十�
 
 对照[训练原理](../02-training/training-pipeline.md)里的 Jev 五步：第 ① 步对应"后训练"，第 ② 步对应"改造输出路径"，第 ③④ 步对应"合成数据 + RLCD"。
 
-## 全景对照：17 个公开方案
+## 全景对照：四条训练路线
 
-按本站子章节顺序（各模型详见对应页面）：
+17 个公开方案，按**训练目标怎么定**分成四条路线，与本站「训练路线」子章节一一对应：
 
-<div className="table-scroll">
+### 路线一：监督微调——纯交叉熵 + 温度校准
+
+用交叉熵把答案 logits 逼近正确标签，训练后拟合温度补校准。最简单、最便宜，也是入门首选。
 
 | 模型 | 团队 / 作者 | 基座 | 方法 | 校准 | 代表结果 |
 | --- | --- | --- | --- | --- | --- |
-| [Karpo Decision 31B](./karpo-decision-31b.md) | Karpo Research | Gemma 4 31B | RSI 循环 + Model Fusion + RLCD | per-type 温度 | DI 0.4.1 Full **73.9**（第 1）、ECE 0.023 |
-| [GLiDE](./glide.md) | Fastino Labs（论文） | Qwen3.8-27B | 4 阶段渐进蒸馏，0.3×CE + 0.7×KL | **无事后温度** | DI **73.37**、ECE 2.1% |
-| [kudhab](./kudhab.md) | plantwaterer | Gemma 4 31B（merge 起点） | 两阶段 KL 蒸馏自 Karpo + 权重平均 | readout 冻结（T=1） | DI **73.04**（rank 3） |
-| [Strands Decider v2](./strands-decider-v2.md) | AWS | Gemma 4（E2B–31B） | 17.5M 样本 CE + LoRA r64 | 3-seed 平均 + 温度 | text 基准平均 **82.1**、ECE 0.027 |
-| [FlexDM / FlexDM-LoRA](./flexdm.md) | Hyunjae Cheon | gemma-4-31B-it | 纯推理优化 / CE+KL+Brier 自蒸馏 | 按选项数的温度公式 | Full **67.56 / 71.61** |
-| [Sieve-31B-v4](./sieve-31b-v4.md) | Sthānika AI | Gemma 4 31B | 全参 CE + 0.3×Brier + Stage-2 LoRA | 全局 + 22 类温度 | DI public **72.01**、ECE 0.008 |
-| [Perplexity Decider](./perplexity-decider.md) | Perplexity | Qwen3.8-27B（flash=4B 蒸馏） | 全参微调（细节未公开） | 单一温度 | gated 权重 |
-| [Kev](./kev.md) | Jared Palmer | Qwen3.5/3.8（0.8B–27B） | LoRA r16 + pointer head CE | 每检查点一个温度 | 27B transfer **0.889**（Jev 0.857） |
-| [Clef / Clef-flash](./clef.md) | Cloudflare | Qwen3.8-27B / 3.5-9B（冻结） | routing head + LoRA r256，LS-CE + Brier + RLCD | 未公开 | BANKING77 F1 **94.2** |
-| [JEV-9B](./autotrust-decider-mini-9b.md) | AutoTrust | Qwen3.5-9B（冻结） | KL + RPS 蒸馏 Jev 1.13 分布 | per-kind ≈ 1 | KL **0.019**、ECE 0.0007 |
-| [Lev](./lev.md) | Interfaze AI | Qwen3.5-4B instruct | CE + 0.5×Brier + 0.25×ordinal | 分桶温度 | S1Bench **0.719** |
-| [Laya](./laya.md) | Convai Innovations | ModernBERT（150M–421M） | RLCD：REINFORCE + 恰当评分规则 | 分桶温度 + conformal | typed-decisions **0.766**（超 Jev） |
-| [Nimble](./nimble.md) | Bespoke Labs | Qwen3.5-9B | 2,676 条对比对 + CE | 单温度 2.179 | 一致率 **90.1%**（Jev 93.2%） |
-| [AutoJev-27B](./autojev.md) | denis-pplx | Qwen3.8-27B | 自主 agent 全参 SFT | 标量温度 | 自建基准 acc **84.6%** |
-| [Jebadiah](./jebadiah.md) | AINode | Qwen3.5/3.8 chat | LoRA r16 label-CE + ordinal kernel | 每题型温度 | 27B headline **78.95** |
-| [RSI-Jev](./rsi-jev.md) | Shanghua Gao | Qwen3.5/3.8 系列 | 自动研究循环：SFT + RL + 权重平均 | per-exit 温度 | 75 天 10 版、912 个实验 |
-| [OpenJev](./openjev.md) | Loop | Qwen3.8-27B | LoRA 微调（5 天 7 版） | 未披露 | 10k 分类 **84.1%**（Jev 85.3%） |
+| [Kev](./routes/supervised/kev.md) | Jared Palmer | Qwen3.5/3.8（0.8B–27B） | LoRA r16 + pointer head CE | 每检查点一个温度 | 27B transfer **0.889**（Jev 0.857） |
+| [Strands Decider v2](./routes/supervised/strands-decider-v2.md) | AWS | Gemma 4（E2B–31B） | 17.5M 样本 CE + LoRA r64 | 3-seed 平均 + 温度 | text 基准平均 **82.1**、ECE 0.027 |
+| [Nimble](./routes/supervised/nimble.md) | Bespoke Labs | Qwen3.5-9B | 2,676 条对比对 + CE | 单温度 2.179 | 一致率 **90.1%**（Jev 93.2%） |
+| [AutoJev-27B](./routes/supervised/autojev.md) | denis-pplx | Qwen3.8-27B | 自主 agent 全参 SFT | 标量温度 | 自建基准 acc **84.6%** |
+| [Jebadiah](./routes/supervised/jebadiah.md) | AINode | Qwen3.5/3.8 chat | LoRA r16 label-CE + ordinal kernel | 每题型温度 | 27B headline **78.95** |
+| [OpenJev](./routes/supervised/openjev.md) | Loop | Qwen3.8-27B | LoRA 微调（5 天 7 版） | 未披露 | 10k 分类 **84.1%**（Jev 85.3%） |
 
-</div>
+### 路线二：校准项与混合目标
+
+在交叉熵之外，把 Brier / ordinal / KL 这类**校准项直接写进损失**，让"诚实"成为训练目标的一部分，而不是事后补丁。
+
+| 模型 | 团队 / 作者 | 基座 | 损失 | 校准 | 代表结果 |
+| --- | --- | --- | --- | --- | --- |
+| [Lev](./routes/calibrated/lev.md) | Interfaze AI | Qwen3.5-4B instruct | CE + 0.5×Brier + 0.25×ordinal | 分桶温度 | S1Bench **0.719** |
+| [Sieve-31B-v4](./routes/calibrated/sieve-31b-v4.md) | Sthānika AI | Gemma 4 31B | 全参 CE + 0.3×Brier + Stage-2 LoRA | 全局 + 22 类温度 | DI public **72.01**、ECE 0.008 |
+| [FlexDM / FlexDM-LoRA](./routes/calibrated/flexdm.md) | Hyunjae Cheon | gemma-4-31B-it | CE + KL + 0.3×Brier（teacher 是冻结基座自己） | 按选项数的温度公式 | Full **67.56 / 71.61** |
+
+### 路线三：蒸馏——从老师分布学习
+
+拿老师（闭源模型、更强开源模型、或推理版教师）的**完整输出分布**当软标签。能白拿老师的校准，但学生越不过老师。
+
+| 模型 | 团队 / 作者 | 老师 → 学生 | 损失 | 代表结果 |
+| --- | --- | --- | --- | --- |
+| [GLiDE](./routes/distilled/glide.md) | Fastino Labs（论文） | 推理教师（思考后作答）→ Qwen3.8-27B | 0.3×CE + 0.7×KL，多教师 pooling | DI **73.37**、ECE 2.1%（无事后温度） |
+| [kudhab](./routes/distilled/kudhab.md) | plantwaterer | Karpo Decision 31B → Gemma 4 31B merge | 两阶段纯 KL | DI **73.04**（rank 3） |
+| [JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md) | AutoTrust | Jev 1.13 → Qwen3.5-9B（冻结骨干） | KL + 0.5×RPS | KL **0.019**、ECE 0.0007 |
+| [Perplexity Decider](./routes/distilled/perplexity-decider.md) | Perplexity | 27B → flash（Qwen3.5-4B） | 未完整公开 | gated 权重 |
+
+### 路线四：RLCD 与强化学习
+
+不直接拟合标签，而是用**恰当评分规则做奖励**跑策略梯度（或作为次级目标）——这是最接近 TypeSafe 官方"RLCD"说法的一派。
+
+| 模型 | 团队 / 作者 | 基座 | RL 做法 | 代表结果 |
+| --- | --- | --- | --- | --- |
+| [Karpo Decision 31B](./routes/rlcd/karpo-decision-31b.md) | Karpo Research | Gemma 4 31B | RSI 循环：RLCD（proper scoring rule 奖励）+ Model Fusion | DI 0.4.1 Full **73.9**（第 1） |
+| [Clef / Clef-flash](./routes/rlcd/clef.md) | Cloudflare | Qwen3.8-27B / 3.5-9B（冻结） | LS-CE + Brier 为主，**RLCD 作次级目标** | BANKING77 F1 **94.2** |
+| [Laya](./routes/rlcd/laya.md) | Convai Innovations | ModernBERT（150M–421M） | 加噪 logits + REINFORCE（GRPO 风格），奖励是恰当评分规则 | typed-decisions **0.766**（超 Jev） |
+| [RSI-Jev](./routes/rlcd/rsi-jev.md) | Shanghua Gao | Qwen3.5/3.8 系列 | 自动研究循环：NDCG@5 rerank reward + KL anchor | 75 天 10 版、912 个实验 |
 
 :::note[关于排名数字]
 DI（Decision Index）是社区排行榜，不同版本（0.3 / 0.4.1）不可直接互比；各模型的"代表结果"也出自不同基准与口径，**只在同表内相对参考**。
@@ -57,8 +78,8 @@ DI（Decision Index）是社区排行榜，不同版本（0.3 / 0.4.1）不可�
 
 ## 从对照里能读出什么
 
-1. **损失分两派。** 一派在交叉熵上加校准项——Lev 的训练文档说得很直接："交叉熵只优化 argmax，容忍过度自信"，它用 CE + 0.5×Brier + 0.25×ordinal；Sieve 用 CE + 0.3×Brier；FlexDM 用 CE + KL + 0.3×Brier。另一派**纯 CE + 事后温度**（Kev、Strands、Nimble、AutoJev、Jebadiah）。最强的一批新方案（Karpo、GLiDE）则把恰当评分规则 / KL 蒸馏直接放进训练目标，事后几乎不再需要校准。
-2. **温度校准是标配，而且越切越细。** 从单一标量（Nimble 的 T=2.179），到按题型分桶（Lev、Laya、Jebadiah），再到按"题型 × 选项数 × state 种类"分 22 类（Sieve）。Lev 的记录：拟合一个标量，ECE 从 0.43 降到约 0.08。
+1. **损失两派的分野，就是路线一和路线二的分野。** Lev 的训练文档说得很直接："交叉熵只优化 argmax，容忍过度自信"。路线一用温度事后补救，路线二把校准写进损失；而最强的两个方案（Karpo、GLiDE）都在路线三、四里——校准从训练目标本身来，事后几乎不用再修。
+2. **温度校准是全员的标配，而且越切越细。** 从单一标量（Nimble 的 T=2.179），到按题型分桶（Lev、Laya、Jebadiah），再到按"题型 × 选项数 × state 种类"分 22 类（Sieve）。Lev 的记录：拟合一个标量，ECE 从 0.43 降到约 0.08。
 3. **"训练多少参数"开始分化。** 老一代配方把可训练参数压到极小（JEV-9B 0.5%、Lev 32.8M、Kev LoRA r16），知识主体留在冻结骨干里；新一代 27B/31B 级方案纷纷转向**全量微调**（Karpo、GLiDE、Sieve、AutoJev、Kev-27B）——代价从 1 GPU 小时涨到上千 GPU 小时。
 4. **数据量从两千多条到一千七百多万条**，取决于目标：学会"按 schema 回答"几千条就够（Nimble 2,676 条），要追平 Jev 的广度就得多得多（Strands 17.5M、GLiDE 1.6M+ 题、Sieve 100 万条记录）。
 5. **权重平均与多 seed 混合成了新标配。** Karpo 的 5-checkpoint soup、kudhab 的 4 学生平均、Sieve 的 0.35/0.35/0.30、Strands 的 3-seed 平均、Kev-27B v2 的 0.85/0.15、FlexDM 的双 seed LoRA 拼接、RSI-Jev 的两 LoRA 平均——几乎每个 2026 年 11 月后的方案都在用。**但平均会收缩 logits 导致欠自信，平均后必须重拟合温度**（RSI-Jev、FlexDM 的实测教训）。
@@ -68,15 +89,15 @@ DI（Decision Index）是社区排行榜，不同版本（0.3 / 0.4.1）不可�
 
 ### 路线 A：微调一个现成的开源模型
 
-最实用，适合"我有一批自己的业务数据"。完整步骤（数据格式、训练命令、`--init_from` 的关键作用、能期待什么）见 **[Kev](./kev.md)**。一次 Kev-4B 训练在 H100 上约 1 美元。
+最实用，适合"我有一批自己的业务数据"。完整步骤（数据格式、训练命令、`--init_from` 的关键作用、能期待什么）见 **[Kev](./routes/supervised/kev.md)**。一次 Kev-4B 训练在 H100 上约 1 美元。
 
 ### 路线 B：蒸馏 Jev
 
-把 Jev 的输出分布当老师。代表是 **[JEV-9B](./autotrust-decider-mini-9b.md)**：KL 0.019、ECE 0.0007，但独立基准上只有老师的 90%。不调 API 的替代：[kudhab](./kudhab.md) 蒸馏开源的 Karpo。
+把 Jev 的输出分布当老师。代表是 **[JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md)**：KL 0.019、ECE 0.0007，但独立基准上只有老师的 90%。不调 API 的替代：[kudhab](./routes/distilled/kudhab.md) 蒸馏开源的 Karpo。
 
 ### 路线 C：从零训练，研究 RLCD 本身
 
-想弄明白"RLCD 到底怎么运作"，看 **[Laya](./laya.md)** 的 `rlcd_loss`：detach 的 logits 加噪 → 恰当评分规则打分作奖励 → REINFORCE（GRPO 风格基线）。工业界做法看 **[Clef](./clef.md)**：标签平滑 CE + Brier 为主，RLCD 作次级目标。
+想弄明白"RLCD 到底怎么运作"，看 **[Laya](./routes/rlcd/laya.md)** 的 `rlcd_loss`：detach 的 logits 加噪 → 恰当评分规则打分作奖励 → REINFORCE（GRPO 风格基线）。工业界做法看 **[Clef](./routes/rlcd/clef.md)**：标签平滑 CE + Brier 为主，RLCD 作次级目标。
 
 :::tip[一个值得记住的对照实验]
 datawhalechina 的 jev-cookbook 第十章用同一份数据、相同的切分和随机种子，对照了三种训练方式（单张 RTX 3090）：
@@ -167,7 +188,7 @@ jev-cookbook 第六章总结的六条规则，值得照抄进任何一份评测�
 
 ## 延伸阅读
 
-- 本分类下 17 个模型的子章节——每个都有训练数据、损失、校准与结果
+- 本站「训练路线」四个子章节——监督微调、校准项与混合目标、蒸馏、RLCD 与强化学习，17 个模型各一页
 - [Kev](https://github.com/jaredpalmer/kev)——训练、微调、评测、部署的完整流程；[模型卡](https://github.com/jaredpalmer/kev/tree/main/docs/model-cards)列出了每个阶段的训练数据与成本
 - [How we trained Clef](https://blog.cloudflare.com/clef-decision-models)——Cloudflare 公开的训练方法
 - [Lev 的训练文档](https://github.com/InterfazeAI/lev/blob/main/docs/TRAINING.md)——关于校准集与分桶温度拟合的详细讨论

@@ -1,5 +1,6 @@
 ---
-sidebar_position: 12
+slug: /open-source/lev
+sidebar_position: 1
 title: Lev
 description: Interfaze AI 的 Lev：200k 真实公开数据集样本，CE + Brier + ordinal 三项损失，按"题型 × 读出模式 × 选项数区间"分桶拟合温度，ECE 0.43 → 0.08
 keywords: [Lev, Interfaze, reflex-4b, Brier, ordinal loss, 分桶温度, S1Bench, 防污染]

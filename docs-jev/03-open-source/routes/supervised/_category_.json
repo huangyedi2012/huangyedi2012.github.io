@@ -1,0 +1,5 @@
+{
+  "label": "监督微调：纯交叉熵 + 温度校准",
+  "position": 1,
+  "collapsible": true
+}

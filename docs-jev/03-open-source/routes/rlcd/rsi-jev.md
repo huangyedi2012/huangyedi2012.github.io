@@ -1,5 +1,6 @@
 ---
-sidebar_position: 17
+slug: /open-source/rsi-jev
+sidebar_position: 4
 title: RSI-Jev
 description: Shanghua Gao 的 RSI-Jev：自动化研究循环 75 天发布 10 个版本、912 个实验全记录；SFT+RL（NDCG rerank）+ 权重平均 + early-exit，MIT/Apache-2.0
 keywords: [RSI-Jev, recursive self-improvement, NDCG reranking, early-exit, 权重平均, 自动化研究, AutoScientists]
