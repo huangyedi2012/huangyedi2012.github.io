@@ -17,7 +17,7 @@ Fastino Labs 的论文（arXiv [2611.26509](https://arxiv.org/html/2611.26509v1)
 | 损失 | $0.3 \times$ gold CE $+\ 0.7 \times$ KL(teacher‖student) |
 | 校准 | **不做事后温度拟合**——校准直接来自训练目标 |
 | 结果 | DI 0.4.1 Full **73.37**；ECE **2.1%**；median 92.9 ms（27B V1.2 为 71.52 / ECE 2.0%） |
-| 榜单 | Decision Index 0.4.1 **#5** · Full 73.37 / Public 72.49 |
+| 榜单 | Decision Index 0.4.1 **=2** · Full 73.37 / Public 72.49 |
 
 ## 架构改造
 

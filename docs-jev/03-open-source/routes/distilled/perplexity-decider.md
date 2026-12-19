@@ -17,7 +17,7 @@ Perplexity AI 的 Decider 决策模型家族，受 Jev 的"共享 state + 带选
 | 方法 | 全参微调 + 独立 readout；**flash 版明确标注从 27B 蒸馏** |
 | 校准 | held-out 校准数据上拟合的**单一温度**（`decision_config.json`） |
 | 结果 | 博客评测数字未能获取；v1.3 新增 Locate 能力，Apache-2.0（gated） |
-| 榜单 | v1.3（27B）**#44** · Full 67.67 / Public 69.72；flash #143 · Full 55.14 |
+| 榜单 | v1.3（27B）**=7** · Full 67.67 / Public 69.72；flash =19 · Full 55.14 |
 
 ## 架构（README 可见部分）
 

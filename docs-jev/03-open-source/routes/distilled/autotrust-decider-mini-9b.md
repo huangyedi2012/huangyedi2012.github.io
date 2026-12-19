@@ -17,7 +17,7 @@ AutoTrust AI Lab 的蒸馏方案：把闭源 Jev 1.13 的**完整输出分布**�
 | 损失 | KL(teacher‖student) + 0.5 × RPS（Score 题） |
 | 校准 | per-kind 温度，L-BFGS 拟合结果 ≈ 1.00（几乎无需校正） |
 | 结果 | 与老师分布 KL **≈0.019**；Choice 首选一致率 **90.2%**；ECE **0.0007** |
-| 榜单 | JEV-9B **#225** · Full 42.15 / Public 43.28；同项目 JEV-27B v1.1 **#41** · Full 67.95 |
+| 榜单 | JEV-9B **=32** · Full 42.15 / Public 43.28；同项目 JEV-27B v1.1 **=7** · Full 67.95 |
 
 ## 训练数据
 

@@ -17,7 +17,7 @@ Sthānika AI 的 31B 决策模型（sieve.one），基座 gemma-4-31B-it。训�
 | 损失 | 选项标签 logits 上的 CE + 0.3 × multi-class Brier |
 | 校准 | 全局 T=1.167 + 22 个 per-category 温度（按"题型×选项数×state 种类"） |
 | 结果 | DI 0.3 public suite **72.01**；校准 split ECE **0.008** |
-| 榜单 | Decision Index 0.4.1 **#15** · Full 71.52 / Public 72.01 |
+| 榜单 | Decision Index 0.4.1 **=3** · Full 71.52 / Public 72.01 |
 
 ## 两阶段训练
 

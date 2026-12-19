@@ -13,35 +13,35 @@ Jev 的训练细节没有公开，但开源社区在几个月里给出了**十�
 
 ## 榜单排名：Jev Decision Index 0.4.1
 
-社区公认的排名看 [Jev Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index)。下表为 **0.4.1 面板**（数据生成于 2026-12-12，共 383 个上榜条目；参照线 **Jev 1.14.0 = 60.24**；Full 为含私测的完整分，Public 仅公开基准；两者都是 chance-corrected 口径）：
+社区公认的排名看 [Jev Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index)。下表为 **0.4.1 面板**（数据生成于 2026-12-12，共 383 个上榜条目；参照线 **Jev 1.14.0 本尊排在 =14**；Full 为含私测的完整分，Public 仅公开基准）。榜单按 **0.9 分并列带**计名次：与组内第一名分差不超过 0.9 的模型共享同一排位，显示为 `=N`：
 
 | 排名 | 模型 | 训练路线 | Full | Public |
 | --- | --- | --- | --- | --- |
-| **#3** | [Karpo Decision 31B](./routes/rlcd/karpo-decision-31b.md) | RLCD 与强化学习 | 73.86 | 75.05 |
-| **#5** | [GLiDE 27B](./routes/distilled/glide.md) | 蒸馏 | 73.37 | 72.49 |
-| **#6** | [kudhab](./routes/distilled/kudhab.md) | 蒸馏 | 73.04 | 73.96 |
-| **#9** | [Strands Decider v2 31B](./routes/supervised/strands-decider-v2.md) | 监督微调 | 72.12 | 71.45 |
-| **#13** | [FlexDM-LoRA v2.1](./routes/calibrated/flexdm.md) | 校准项与混合目标 | 71.61 | 68.99 |
-| **#15** | [Sieve-31B-v4](./routes/calibrated/sieve-31b-v4.md) | 校准项与混合目标 | 71.52 | 72.01 |
-| **#26** | [Nimble v4.1 Max（27B）](./routes/supervised/nimble.md) | 监督微调 | 70.03 | 72.74 |
-| **#41** | AutoTrust-JEV-27B v1.1（详见 [JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md) 页） | 蒸馏 | 67.95 | 67.32 |
-| **#44** | [Perplexity Decider v1.3](./routes/distilled/perplexity-decider.md) | 蒸馏 | 67.67 | 69.72 |
-| **#47** | [FlexDM（纯推理）](./routes/calibrated/flexdm.md) | 校准项与混合目标 | 67.56 | 63.63 |
-| **#72** | [Jebadiah 27B v2.1](./routes/supervised/jebadiah.md) | 监督微调 | 64.40 | 60.46 |
-| **#103** | [Kev 27B](./routes/supervised/kev.md) | 监督微调 | 59.56 | 56.69 |
-| **#115** | [RSI-Jev v6.1-VL-27B](./routes/rlcd/rsi-jev.md) | RLCD 与强化学习 | 58.60 | 65.64 |
-| **#144** | [Clef](./routes/rlcd/clef.md) | RLCD 与强化学习 | 54.92 | 61.71 |
-| **#225** | [JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md) | 蒸馏 | 42.15 | 43.28 |
-| **#253** | [Lev（reflex-4b）](./routes/calibrated/lev.md) | 校准项与混合目标 | 35.47 | 39.20 |
-| **#369** | [Laya](./routes/rlcd/laya.md) | RLCD 与强化学习 | 9.21 | 6.19 |
+| **=2** | [Karpo Decision 31B](./routes/rlcd/karpo-decision-31b.md) | RLCD 与强化学习 | 73.86 | 75.05 |
+| **=2** | [GLiDE 27B](./routes/distilled/glide.md) | 蒸馏 | 73.37 | 72.49 |
+| **=2** | [kudhab](./routes/distilled/kudhab.md) | 蒸馏 | 73.04 | 73.96 |
+| **=3** | [Strands Decider v2 31B](./routes/supervised/strands-decider-v2.md) | 监督微调 | 72.12 | 71.45 |
+| **=3** | [FlexDM-LoRA v2.1](./routes/calibrated/flexdm.md) | 校准项与混合目标 | 71.61 | 68.99 |
+| **=3** | [Sieve-31B-v4](./routes/calibrated/sieve-31b-v4.md) | 校准项与混合目标 | 71.52 | 72.01 |
+| **=5** | [Nimble v4.1 Max（27B）](./routes/supervised/nimble.md) | 监督微调 | 70.03 | 72.74 |
+| **=7** | AutoTrust-JEV-27B v1.1（详见 [JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md) 页） | 蒸馏 | 67.95 | 67.32 |
+| **=7** | [Perplexity Decider v1.3](./routes/distilled/perplexity-decider.md) | 蒸馏 | 67.67 | 69.72 |
+| **=7** | [FlexDM（纯推理）](./routes/calibrated/flexdm.md) | 校准项与混合目标 | 67.56 | 63.63 |
+| **=11** | [Jebadiah 27B v2.1](./routes/supervised/jebadiah.md) | 监督微调 | 64.40 | 60.46 |
+| **=15** | [Kev 27B](./routes/supervised/kev.md) | 监督微调 | 59.56 | 56.69 |
+| **=16** | [RSI-Jev v6.1-VL-27B](./routes/rlcd/rsi-jev.md) | RLCD 与强化学习 | 58.60 | 65.64 |
+| **=19** | [Clef](./routes/rlcd/clef.md) | RLCD 与强化学习 | 54.92 | 61.71 |
+| **=32** | [JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md) | 蒸馏 | 42.15 | 43.28 |
+| **=38** | [Lev（reflex-4b）](./routes/calibrated/lev.md) | 校准项与混合目标 | 35.47 | 39.20 |
+| **=62** | [Laya](./routes/rlcd/laya.md) | RLCD 与强化学习 | 9.21 | 6.19 |
 | 未上榜 | [AutoJev-27B](./routes/supervised/autojev.md)、[OpenJev](./routes/supervised/openjev.md) | 监督微调 | — | — |
 
 读榜时注意四件事：
 
-1. **榜单第一名不是本站收录的模型**——REAX 1.4（#1，74.78）和 Duumvir Decider（#2，74.31）暂无公开训练细节，所以没有独立子章节；Jev 本身（60.24）在这板上只排 100 名左右。
-2. **前三名路线各异**（RLCD / 蒸馏 / 蒸馏），监督微调的最好成绩是 Strands 的 #9——路线没有绝对优劣，规模与数据量才更关键。
-3. **JEV-9B 的 #225 是"像老师"的代价**：它学的是 Jev 1.13 的分布（含其偏差），同项目的 JEV-27B v1.1 排 #41。
-4. **Laya 的 #369 不是项目失败**：它是 395M 的 encoder，和 31B 级模型同榜；论性价比（2×T4 可训、32.8ms 延迟）仍是独一档。
+1. **并列 =1 的两个模型不是本站收录的**——REAX 1.4（74.78）和 Duumvir Decider（74.31）暂无公开训练细节，所以没有独立子章节；Jev 1.14 本尊（60.24）排在 =14。
+2. **并列带 =2 是本站三强**：Karpo（RLCD）与 GLiDE、kudhab（蒸馏）共享同一排位；=3 组里监督微调的 Strands 与校准项路线的 FlexDM-LoRA、Sieve 同榜——四条路线在头部都有代表，路线没有绝对优劣，规模与数据量才更关键。
+3. **JEV-9B 的 =32 是"像老师"的代价**：它学的是 Jev 1.13 的分布（含其偏差），同项目的 JEV-27B v1.1 排 =7。
+4. **Laya 的 =62 不是项目失败**：它是 395M 的 encoder，和 31B 级模型同榜；论性价比（2×T4 可训、32.8ms 延迟）仍是独一档。
 
 ## 共同配方：五步
 
@@ -65,10 +65,10 @@ Jev 的训练细节没有公开，但开源社区在几个月里给出了**十�
 
 | 排名 | 模型 | 团队 / 作者 | 基座 | 方法 | 校准 | Full / Public |
 | --- | --- | --- | --- | --- | --- | --- |
-| **#9** | [Strands Decider v2](./routes/supervised/strands-decider-v2.md) | AWS | Gemma 4（E2B–31B） | 17.5M 样本 CE + LoRA r64 | 3-seed 平均 + 温度 | 72.12 / 71.45 |
-| **#26** | [Nimble](./routes/supervised/nimble.md) | Bespoke Labs | Qwen3.5-9B | 2,676 条对比对 + CE | 单温度 2.179 | 70.03 / 72.74 |
-| **#72** | [Jebadiah](./routes/supervised/jebadiah.md) | AINode | Qwen3.5/3.8 chat | LoRA r16 label-CE + ordinal kernel | 每题型温度 | 64.40 / 60.46 |
-| **#103** | [Kev](./routes/supervised/kev.md) | Jared Palmer | Qwen3.5/3.8（0.8B–27B） | LoRA r16 + pointer head CE | 每检查点一个温度 | 59.56 / 56.69 |
+| **=3** | [Strands Decider v2](./routes/supervised/strands-decider-v2.md) | AWS | Gemma 4（E2B–31B） | 17.5M 样本 CE + LoRA r64 | 3-seed 平均 + 温度 | 72.12 / 71.45 |
+| **=5** | [Nimble](./routes/supervised/nimble.md) | Bespoke Labs | Qwen3.5-9B | 2,676 条对比对 + CE | 单温度 2.179 | 70.03 / 72.74 |
+| **=11** | [Jebadiah](./routes/supervised/jebadiah.md) | AINode | Qwen3.5/3.8 chat | LoRA r16 label-CE + ordinal kernel | 每题型温度 | 64.40 / 60.46 |
+| **=15** | [Kev](./routes/supervised/kev.md) | Jared Palmer | Qwen3.5/3.8（0.8B–27B） | LoRA r16 + pointer head CE | 每检查点一个温度 | 59.56 / 56.69 |
 | 未上榜 | [AutoJev-27B](./routes/supervised/autojev.md) | denis-pplx | Qwen3.8-27B | 自主 agent 全参 SFT | 标量温度 | — |
 | 未上榜 | [OpenJev](./routes/supervised/openjev.md) | Loop | Qwen3.8-27B | LoRA 微调（5 天 7 版） | 未披露 | — |
 
@@ -79,8 +79,8 @@ Jev 的训练细节没有公开，但开源社区在几个月里给出了**十�
 | 排名 | 模型 | 团队 / 作者 | 基座 | 损失 | 校准 | Full / Public |
 | --- | --- | --- | --- | --- | --- | --- |
 | **#13** | [FlexDM / FlexDM-LoRA](./routes/calibrated/flexdm.md) | Hyunjae Cheon | gemma-4-31B-it | CE + KL + 0.3×Brier（teacher 是冻结基座自己） | 按选项数的温度公式 | 71.61 / 68.99 |
-| **#15** | [Sieve-31B-v4](./routes/calibrated/sieve-31b-v4.md) | Sthānika AI | Gemma 4 31B | 全参 CE + 0.3×Brier + Stage-2 LoRA | 全局 + 22 类温度 | 71.52 / 72.01 |
-| **#253** | [Lev](./routes/calibrated/lev.md) | Interfaze AI | Qwen3.5-4B instruct | CE + 0.5×Brier + 0.25×ordinal | 分桶温度 | 35.47 / 39.20 |
+| **=3** | [Sieve-31B-v4](./routes/calibrated/sieve-31b-v4.md) | Sthānika AI | Gemma 4 31B | 全参 CE + 0.3×Brier + Stage-2 LoRA | 全局 + 22 类温度 | 71.52 / 72.01 |
+| **=38** | [Lev](./routes/calibrated/lev.md) | Interfaze AI | Qwen3.5-4B instruct | CE + 0.5×Brier + 0.25×ordinal | 分桶温度 | 35.47 / 39.20 |
 
 ### 路线三：蒸馏——从老师分布学习
 
@@ -88,10 +88,10 @@ Jev 的训练细节没有公开，但开源社区在几个月里给出了**十�
 
 | 排名 | 模型 | 团队 / 作者 | 老师 → 学生 | 损失 | Full / Public |
 | --- | --- | --- | --- | --- | --- |
-| **#5** | [GLiDE](./routes/distilled/glide.md) | Fastino Labs（论文） | 推理教师（思考后作答）→ Qwen3.8-27B | 0.3×CE + 0.7×KL，多教师 pooling | 73.37 / 72.49 |
-| **#6** | [kudhab](./routes/distilled/kudhab.md) | plantwaterer | Karpo Decision 31B → Gemma 4 31B merge | 两阶段纯 KL | 73.04 / 73.96 |
-| **#44** | [Perplexity Decider](./routes/distilled/perplexity-decider.md) | Perplexity | 27B → flash（Qwen3.5-4B） | 未完整公开 | 67.67 / 69.72 |
-| **#225** | [JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md) | AutoTrust | Jev 1.13 → Qwen3.5-9B（冻结骨干） | KL + 0.5×RPS | 42.15 / 43.28 |
+| **=2** | [GLiDE](./routes/distilled/glide.md) | Fastino Labs（论文） | 推理教师（思考后作答）→ Qwen3.8-27B | 0.3×CE + 0.7×KL，多教师 pooling | 73.37 / 72.49 |
+| **=2** | [kudhab](./routes/distilled/kudhab.md) | plantwaterer | Karpo Decision 31B → Gemma 4 31B merge | 两阶段纯 KL | 73.04 / 73.96 |
+| **=7** | [Perplexity Decider](./routes/distilled/perplexity-decider.md) | Perplexity | 27B → flash（Qwen3.5-4B） | 未完整公开 | 67.67 / 69.72 |
+| **=32** | [JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md) | AutoTrust | Jev 1.13 → Qwen3.5-9B（冻结骨干） | KL + 0.5×RPS | 42.15 / 43.28 |
 
 ### 路线四：RLCD 与强化学习
 
@@ -99,13 +99,13 @@ Jev 的训练细节没有公开，但开源社区在几个月里给出了**十�
 
 | 排名 | 模型 | 团队 / 作者 | 基座 | RL 做法 | Full / Public |
 | --- | --- | --- | --- | --- | --- |
-| **#3** | [Karpo Decision 31B](./routes/rlcd/karpo-decision-31b.md) | Karpo Research | Gemma 4 31B | RSI 循环：RLCD（proper scoring rule 奖励）+ Model Fusion | 73.86 / 75.05 |
-| **#115** | [RSI-Jev](./routes/rlcd/rsi-jev.md) | Shanghua Gao | Qwen3.5/3.8 系列 | 自动研究循环：NDCG@5 rerank reward + KL anchor | 58.60 / 65.64 |
-| **#144** | [Clef / Clef-flash](./routes/rlcd/clef.md) | Cloudflare | Qwen3.8-27B / 3.5-9B（冻结） | LS-CE + Brier 为主，**RLCD 作次级目标** | 54.92 / 61.71 |
-| **#369** | [Laya](./routes/rlcd/laya.md) | Convai Innovations | ModernBERT（150M–421M） | 加噪 logits + REINFORCE（GRPO 风格），奖励是恰当评分规则 | 9.21 / 6.19 |
+| **=2** | [Karpo Decision 31B](./routes/rlcd/karpo-decision-31b.md) | Karpo Research | Gemma 4 31B | RSI 循环：RLCD（proper scoring rule 奖励）+ Model Fusion | 73.86 / 75.05 |
+| **=16** | [RSI-Jev](./routes/rlcd/rsi-jev.md) | Shanghua Gao | Qwen3.5/3.8 系列 | 自动研究循环：NDCG@5 rerank reward + KL anchor | 58.60 / 65.64 |
+| **=19** | [Clef / Clef-flash](./routes/rlcd/clef.md) | Cloudflare | Qwen3.8-27B / 3.5-9B（冻结） | LS-CE + Brier 为主，**RLCD 作次级目标** | 54.92 / 61.71 |
+| **=62** | [Laya](./routes/rlcd/laya.md) | Convai Innovations | ModernBERT（150M–421M） | 加噪 logits + REINFORCE（GRPO 风格），奖励是恰当评分规则 | 9.21 / 6.19 |
 
 :::note[关于排名数字]
-Decision Index 0.4.1 的 Full 分含私测（同技能 60% + 新领域 40%），Public 只算公开基准；不同面板版本（0.3 / 0.4.1）不可直接互比，各模型自报的数字也可能与本板不同（如 Karpo 自报 0.4.1 Full 73.9 排第 1，是发布时点的名次，现被 REAX、Duumvir 超过）。
+Decision Index 0.4.1 的 Full 分含私测（同技能 60% + 新领域 40%），Public 只算公开基准；不同面板版本（0.3 / 0.4.1）不可直接互比，各模型自报的数字也可能与本板不同（如 Karpo 自报发布时 Full 73.9 排第 1；现榜 REAX、Duumvir 与它分差落在并列带之外，它退居 =2 组）。
 :::
 
 ## 从对照里能读出什么
@@ -125,11 +125,11 @@ Decision Index 0.4.1 的 Full 分含私测（同技能 60% + 新领域 40%），
 
 ### 路线 B：蒸馏 Jev
 
-把 Jev 的输出分布当老师。代表是 **[JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md)**：KL 0.019、ECE 0.0007，但独立基准上只有老师的 90%。不调 API 的替代：[kudhab](./routes/distilled/kudhab.md) 蒸馏开源的 Karpo——榜单 #6。
+把 Jev 的输出分布当老师。代表是 **[JEV-9B](./routes/distilled/autotrust-decider-mini-9b.md)**：KL 0.019、ECE 0.0007，但独立基准上只有老师的 90%。不调 API 的替代：[kudhab](./routes/distilled/kudhab.md) 蒸馏开源的 Karpo——榜单 =2 组。
 
 ### 路线 C：从零训练，研究 RLCD 本身
 
-想弄明白"RLCD 到底怎么运作"，看 **[Laya](./routes/rlcd/laya.md)** 的 `rlcd_loss`：detach 的 logits 加噪 → 恰当评分规则打分作奖励 → REINFORCE（GRPO 风格基线）。工业界做法看 **[Clef](./routes/rlcd/clef.md)**：标签平滑 CE + Brier 为主，RLCD 作次级目标；榜单天花板看 **[Karpo](./routes/rlcd/karpo-decision-31b.md)**——RLCD + RSI + Model Fusion 排到 #3。
+想弄明白"RLCD 到底怎么运作"，看 **[Laya](./routes/rlcd/laya.md)** 的 `rlcd_loss`：detach 的 logits 加噪 → 恰当评分规则打分作奖励 → REINFORCE（GRPO 风格基线）。工业界做法看 **[Clef](./routes/rlcd/clef.md)**：标签平滑 CE + Brier 为主，RLCD 作次级目标；榜单天花板看 **[Karpo](./routes/rlcd/karpo-decision-31b.md)**——RLCD + RSI + Model Fusion，与 GLiDE、kudhab 并列 =2。
 
 :::tip[一个值得记住的对照实验]
 datawhalechina 的 jev-cookbook 第十章用同一份数据、相同的切分和随机种子，对照了三种训练方式（单张 RTX 3090）：

@@ -17,7 +17,7 @@ Shanghua Gao 的**递归自我改进研究循环**（AutoScientists 的下一代
 | 方法 | SFT + RL（listwise NDCG@5 reranking reward + KL anchor）+ 权重平均 + early-exit heads |
 | 校准 | 每 exit 一个温度 + exit policy；权重平均后必须重拟合温度 |
 | 结果 | v6.1-VL-27B DI 0.3 **65.64**（对比图上超 Perplexity Decider v1.1、Clef 与 Jev 57.96） |
-| 榜单 | v6.1-VL-27B（auto）**#115** · Full 58.60 / Public 65.64；v7.0-VL-4B #176 · Full 49.93 |
+| 榜单 | v6.1-VL-27B（auto）**=16** · Full 58.60 / Public 65.64；v7.0-VL-4B =24 · Full 49.93 |
 
 ## 版本演进中的关键发现
 

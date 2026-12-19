@@ -17,7 +17,7 @@ Convai Innovations 的开源实现，名字来自"Embedding Space 实验室"的�
 | 方法 | RLCD：对加噪 logits 做 REINFORCE（GRPO 风格基线），奖励是恰当评分规则 |
 | 校准 | 按（题型 × 选项数）分桶温度 + conformal prediction set + 弃权 |
 | 结果 | laya-typed-decisions 准确率 **0.766**（超过 Jev 1.13 的 0.727 与 teacher ceiling 0.735），Brier 0.062 |
-| 榜单 | Decision Index 0.4.1 **#369** · Full 9.21 / Public 6.19（395M encoder 与 31B 级同榜） |
+| 榜单 | Decision Index 0.4.1 **=62** · Full 9.21 / Public 6.19（395M encoder 与 31B 级同榜） |
 
 ## RLCD 怎么实现
 

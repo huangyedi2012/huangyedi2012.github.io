@@ -16,7 +16,7 @@ Hugging Face 用户 plantwaterer 的 31B 决策模型（𒋻𒇥），起点是�
 | 方法 | 两阶段 KL 蒸馏 + 4 学生权重平均 |
 | 校准 | readout 冻结、softmax 温度 1（校准来自蒸馏目标本身） |
 | 结果 | DI 0.4.1 Full **73.04**（rank 3）；自测 public suite 73.96；延迟 291–324ms → **92–93ms** |
-| 榜单 | Decision Index 0.4.1 **#6** · Full 73.04 / Public 73.96 |
+| 榜单 | Decision Index 0.4.1 **=2** · Full 73.04 / Public 73.96 |
 
 ## 训练数据
 

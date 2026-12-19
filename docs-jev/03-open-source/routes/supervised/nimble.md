@@ -17,7 +17,7 @@ Bespoke Labs 的 Bespoke-Nimble-9B，灵感源自 Bespoke-MiniCheck 与 Jev，�
 | 损失 | 候选 logits 上的交叉熵（硬标签） |
 | 校准 | 单温度 T=2.179（log loss 选、Brier 验） |
 | 结果 | 324 例一致率 **90.12%**（Jev 93.21%、未调优 27B 84.88%）；DI v4.1 总分 70.0 |
-| 榜单 | v4.1 Max（27B）**#26** · Full 70.03 / Public 72.74；9B v3 #170 · Full 51.06 |
+| 榜单 | v4.1 Max（27B）**=5** · Full 70.03 / Public 72.74；9B v3 =23 · Full 51.06 |
 
 ## 对比式数据构造（contrastive data curation）
 

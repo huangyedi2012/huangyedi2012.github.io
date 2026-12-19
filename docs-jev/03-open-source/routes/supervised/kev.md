@@ -17,7 +17,7 @@ keywords: [Kev, Jared Palmer, pointer head, LoRA, 微调, decision-v7, 温度校
 | 损失 | 各问题选项上的交叉熵（带 soft targets 时用 soft targets） |
 | 校准 | 每个检查点拟合一个温度（最小化 NLL；温度不改变 argmax） |
 | 结果 | 27B transfer-v4 locked test **0.889**（Jev 0.857）；4B 微调单张 H100 约 56 分钟 |
-| 榜单 | 27B **#103** · Full 59.56 / Public 56.69（9B v2 #231） |
+| 榜单 | 27B **=15**（同组含 Jev 1.13 参照）· Full 59.56 / Public 56.69；9B v2 =33 · Full 40.91 |
 
 ## 架构
 

@@ -17,7 +17,7 @@ AINode（getainode）的开源 System One 决策模型，27B / 9B / 4B 三个尺
 | 损失 | 答案位置 label logits 上的 CE；Score 题向人类标签的 **ordinal kernel** 训练（相邻等级 0.2 权重） |
 | 校准 | 按 family hash 切 5% 校准切片，每题型拟合一个温度 |
 | 结果 | 27B headline **78.95**；DI 0.4.1 Full 64.4（并列 rank 5） |
-| 榜单 | 27B v2.1 **#72** · Full 64.40 / Public 60.46 |
+| 榜单 | 27B v2.1 **=11** · Full 64.40 / Public 60.46 |
 
 ## 配方要点
 
