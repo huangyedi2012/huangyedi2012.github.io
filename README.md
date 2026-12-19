@@ -44,7 +44,7 @@ npm run serve    # 本地预览构建产物
 ## 部署（GitHub Pages）
 
 1. 在 GitHub 创建仓库 **`huangyedi2012.github.io`**（必须这个名字，作为用户主站）
-2. 推送本仓库：
+2. 添加远程并首次推送：
 
    ```bash
    git remote add origin git@github.com:huangyedi2012/huangyedi2012.github.io.git
@@ -52,6 +52,14 @@ npm run serve    # 本地预览构建产物
    ```
 
 3. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**
-4. 之后每次 push 到 `main`，Actions 会自动构建并发布
+4. 日常写作后，一条命令完成提交与部署：
+
+   ```bash
+   npm run deploy                 # 默认提交信息
+   npm run deploy -- "新增 agent 文章"   # 自定义提交信息
+   ```
+
+   它会 `git add -A` → commit → push 到 main，GitHub Actions 自动构建发布（约 1-2 分钟后生效）。
 
 > 注意：`url` 为 `https://huangyedi2012.github.io`、`baseUrl` 为 `/`（用户主站直接部署在根路径），已在 `docusaurus.config.js` 中配置好。
+> `npm run deploy:build` 保留的是 Docusaurus 原生的 gh-pages 部署命令，与本站 Actions 工作流二选一，不要混用。
