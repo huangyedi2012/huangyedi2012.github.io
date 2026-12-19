@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 0
 slug: /
 title: LLM 推理
 description: 解码策略、KV Cache、量化与推理加速

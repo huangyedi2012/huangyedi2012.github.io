@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 0
 slug: /
 title: LLM 训练
 description: 预训练、微调（SFT）与对齐（RLHF / DPO）等训练技术

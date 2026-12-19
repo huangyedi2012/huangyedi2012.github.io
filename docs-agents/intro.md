@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 0
 slug: /
 title: Agent 开发
 description: 工具调用、规划、记忆与多智能体协作

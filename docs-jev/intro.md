@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 0
 slug: /
 title: Jev 模型
 description: Jev 是什么？TypeSafe AI 的 System One 模型——不生成文本，只对类型化问题返回带校准概率的决策。讲清它和 LLM 的区别、适用边界与生态全貌

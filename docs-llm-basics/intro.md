@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 0
 slug: /
 title: LLM 基础
 description: Transformer、注意力机制、Scaling Law 等大语言模型基本原理
