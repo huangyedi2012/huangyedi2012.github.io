@@ -143,8 +143,9 @@ const config = {
         copyright: `Copyright © ${new Date().getFullYear()} huangyedi2012. Built with Docusaurus.`,
       },
       prism: {
-        theme: prismThemes.github,
-        darkTheme: prismThemes.dracula,
+        // 代码块在亮暗模式下都用深色主题，保持科技感一致性
+        theme: prismThemes.nightOwl,
+        darkTheme: prismThemes.nightOwl,
       },
     }),
 };

@@ -51,12 +51,15 @@ export default function Home() {
     <Layout
       title="首页"
       description="AI 主题博客：LLM / JEV 及更多">
-      <header className={clsx('hero hero--primary', styles.heroBanner)}>
+      <header className={clsx('hero', styles.heroBanner)}>
         <div className="container">
-          <Heading as="h1" className="hero__title">
+          <span className={styles.heroBadge}>🚀 AI 主题博客 · 持续更新中</span>
+          <Heading as="h1" className={clsx('hero__title', styles.heroTitle)}>
             {siteConfig.title}
           </Heading>
-          <p className="hero__subtitle">{siteConfig.tagline}</p>
+          <p className={clsx('hero__subtitle', styles.heroSubtitle)}>
+            {siteConfig.tagline}
+          </p>
         </div>
       </header>
       <main>
