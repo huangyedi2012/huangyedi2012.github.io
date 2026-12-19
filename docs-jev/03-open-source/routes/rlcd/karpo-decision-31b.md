@@ -33,12 +33,57 @@ Karpo Research（MachinePulse）于 2026-11-13 发布的多模态决策模型，
 - **RLCD**（Reinforcement Learning for Calibrated Decisions）：reward 是对完整概率分布的 **strictly proper scoring rule**；标签有分歧时保留分布、不让它塌缩成 one-hot。
 - **校准**：RLCD 之外，在 held-out 集上按题型拟合温度（per-question-type temperature）；未做 base-rate 校正（提及 EM prior correction 为可选项）。
 
-## 架构与工程
+## 模型设计
 
-- 读出头从 LM head 的 255 个单 token 选项码行初始化，softmax 带 per-type 温度；
-- **branch attention**：shared block + 每个问题一个 branch（position ids 重启）；10 个 global 双向层 + 50 个 sliding-window 1,024-token 因果层；
-- 训练时**随机打乱选项顺序**；
-- FP8 + CUDA graphs、Triton global attention：30k-token 分支 fwd+bwd 从 14.7ms 降到 8.5ms。
+Karpo 的整体形态与 Jev 的"共享 state + 隔离问题分支 + 直接读概率"一脉相承，但把每个环节都讲到了实现层。原文有一张很好的图：一个问题就是"问题文本 → 带选项码的选项 → 读出标记"三段，标记之后什么都不生成。
+
+### 输入与读出标记
+
+```text
+Which button next?  (A) Log in  (B) Sign up  (C) Cancel  Answer: ( ▮
+└──── 问题 ────┘  └──── 带选项码的选项 ────┘  └ 读出标记（此后不生成）
+                                                       │
+                                                       h ← 在这个位置读出
+```
+
+- 选项用 **option codes**（A、B、…、Z、AA、AB、…）标注，共 **255 个**——每个码都是**单 token**，并且逐一验证过：无论出现在 "Answer: (" 之后还是换行加 "(" 之后，分词结果都相同。模型看到的标签就是它读出时用的那个 token。
+- 读出标记（readout marker，如 `Answer: (`）之后**不生成任何东西**——模型从不"写"答案。
+
+### 读出头：直接读出选项概率
+
+在读出标记处取最终隐状态 $h$，给每个选项码打一个分，再把**本题自己的选项**归一化成概率：
+
+$$
+z = Wh, \qquad p(k) = \frac{\exp(z_k / T)}{\sum_{j \in \text{本题选项}} \exp(z_j / T)}
+$$
+
+- $W$ 的每一行对应一个选项码，**从基座模型 LM head 里该 token 的那一行初始化**——模型从第 0 步就"认识"这些标签（Geuter 等人的开源配方也这么做）；
+- 保留基座的 **logit softcap**；
+- softmax 只在当前问题自己的选项上做，$T$ 是**按题型拟合的温度**。
+
+三个实现细节：选项码是验证过的单 token（上文）；读出头从 LM head 出发（上文）；训练时**随机打乱选项顺序**——LLM 对特定选项标签有偏好，凡是顺序无意义的选择题都打乱后多次训练。
+
+### 多问题一次前向：先列问题，再读 state
+
+一次请求 = 一个 state + 任意多问题，编码成**一条序列**：先列出全部问题，然后是 state，之后是每个问题的选项和读出标记。
+
+- **页面只读一次**：浏览器 agent 里一个页面常常超过 10k token，而一个问题只有几十个 token——分开问就要反复读页；
+- **先看问题清单再读 state**：模型带着"要问什么"去读证据；
+- **不静默截断**：超过 32k 的请求按段切分（每段带完整共享内容和问题清单）；单个问题装不下时直接显式报错。
+
+### Branch attention：共享计算、独立作答
+
+序列分两部分：**共享块**（系统轮次 + 问题清单 + state）和每个问题一个**分支**（问题 + 选项 + 读出标记）：
+
+- 分支能看到共享块和自己，**永远看不到别的分支**；共享块只读自己；
+- 每个分支的 **position ids 在共享块末尾重启**——每个问题看到的 state，与它单独被问时完全一样；
+- Gemma 4 的 60 层里，**10 个 global 层在可见范围内双向注意力，50 个 sliding-window 层保持因果**（窗口 1,024 token：分支只能读共享块的最后 1,023 个 token 和自己之前的 token）。
+
+工程实现占了大头：打包批次先做一次"计划"（每个分支的 query、可读的共享块 K/V、自己的 K/V，所有层共享这个计划）；分支对共享块的梯度**精确回传**（训练与推理是同一个可微前向）；sliding-window 层用 FlashAttention 4 的 varlen kernel，30k-token 分支布局 fwd+bwd 从 14.7ms 降到 8.5ms；global 层 head dim 512 超出 FlashAttention 上限，自写 Triton kernel 后 global attention 提速 1.8–2×；FP8 + CUDA graphs 把峰值显存从 80GB 降到约 60GB、最快路径中位延迟 73ms（7,100 tok/s）。
+
+:::note[致敬链]
+原文致谢里写明：question-list-first 的排布学自 **FlexDM** 与 jev-brain；"共享块 + 分支 + 双向 global 层"的规则学自 **Sieve-31B-v3**。社区方案是站在彼此肩膀上的——这也正是[蒸馏链与权重平均](../../overview.md)之外，另一条清晰的传承线。
+:::
 
 ## 结果
 
