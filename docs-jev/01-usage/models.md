@@ -229,4 +229,4 @@ uv run python -m kev.benchmark --remote http://127.0.0.1:8009 --suite evals/v4/t
 - [Introducing Clef](https://blog.cloudflare.com/clef-decision-models)——Cloudflare 的发布文章，训练方法写得最完整
 - [Kev](https://github.com/jaredpalmer/kev)、[Lev](https://huggingface.co/interfaze-ai/lev)、[Laya](https://huggingface.co/convaiinnovations/laya)、[OpenJev](https://huggingface.co/openjev/openjev)、[JEV-9B](https://huggingface.co/autotrust/AutoTrust-Decider-Mini-9B)、[Nimble](https://github.com/bespokelabsai/nimble)、[JevEmbed](https://github.com/HITsz-TMG/JevEmbed)
 - 中文教程与独立评测：[datawhalechina/jev-cookbook](https://github.com/datawhalechina/jev-cookbook)
-- 下一站：[快速上手](./quickstart.md)，跑通你的第一个请求。
+- 下一站：[三种原语](./primitives.md)，了解 Choice / Score / Noul 到底怎么问。

@@ -131,16 +131,6 @@ Jev 不是"更强的 LLM"，也不是"更小的 LLM"，而是另一类模型。�
 Jev 不会输出不合法的值，但它仍然会把概率分错。TypeSafe 发布时自己公布的工作流评测里，Jev 的准确率是 67.8%，低于最强的 LLM（74.1%）——它赢在快约两个数量级、便宜约两个数量级，而不是更准。选它是因为**在大量高频判断上，"够准 + 便宜 + 知道自己什么时候不准"比"最准"更值钱**。
 :::
 
-## 名字的由来
-
-- **System One** 取自卡尼曼《思考，快与慢》：系统 1 快速、直觉，系统 2 缓慢、审慎。今天的 LLM 靠思维链做多步推理，更像系统 2；而软件里的大多数决策只需要一次快速判断。
-- **Jev** 取自 19 世纪经济学家 William Stanley Jevons。他的"杰文斯悖论"说：蒸汽机效率提高，煤的消耗反而增加。TypeSafe 借此表达一个预期——智能的价格每下降一个数量级，用量会增加几个数量级。
-- **TypeSafe**（类型安全）则点明了它的设计目标：输出是给代码直接消费的。
-
-## 背景
-
-TypeSafe AI 是一家旧金山公司，2024 年由 Diogo Almeida、Erik Gafni、Sasha Sheng 创立。Almeida 此前在 OpenAI 工作约四年，参与过 RLHF、InstructGPT、ChatGPT 和 GPT-4 的工作。Jev 发布前在隐身状态下研发了约两年，发布同时宣布了由 DCVC 领投的 4000 万美元种子轮。
-
 ## 生态：官方与开源
 
 Jev 本身是闭源的，只能通过托管 API 使用，权重和训练细节都没有公开。但它发布后的三个月里，社区出现了一批开源的同类模型——Cloudflare 的 **Clef**、**Kev**、**Lev**、**Laya**、**OpenJev** 等。它们大多实现了与 Jev 相同的接口，把 SDK 的 `base_url` 改一下就能换成自己部署的模型。怎么选，见[模型选型](./01-usage/models.md)。
@@ -148,10 +138,9 @@ Jev 本身是闭源的，只能通过托管 API 使用，权重和训练细节�
 ## 接下来读什么
 
 1. [模型选型](./01-usage/models.md)——官方 Jev 和开源替代方案的对比，先决定用哪个。
-2. [快速上手](./01-usage/quickstart.md)——五分钟跑通第一个请求。
-3. [三种原语](./01-usage/primitives.md)——Choice / Score / Noul 到底怎么问、怎么读。
-4. [使用模式](./01-usage/patterns.md)——怎么把 Jev 用对，以及怎么和 LLM 配合。
-5. [Jev 是怎么训练出来的](./02-training/training-pipeline.md)——RLCD 的原理，以及开源复现的实践。
+2. [三种原语](./01-usage/primitives.md)——Choice / Score / Noul 到底怎么问、怎么读。
+3. [使用模式](./01-usage/patterns.md)——怎么把 Jev 用对，以及怎么和 LLM 配合。
+4. [Jev 是怎么训练出来的](./02-training/training-pipeline.md)——RLCD 的原理，以及开源复现的实践。
 
 ## 延伸阅读
 
