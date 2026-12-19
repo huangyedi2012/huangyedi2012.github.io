@@ -1,6 +1,6 @@
 ---
 slug: /open-source/strands-decider-v2
-sidebar_position: 2
+sidebar_position: 1
 title: Strands Decider v2
 description: AWS Strands 团队的 Strands Decider v2：17.5M 样本 answer-only CE，LoRA r=64 适配每个 routed expert，3-seed 权重平均 + 温度校准，Apache-2.0
 keywords: [Strands Decider, AWS, Gemma 4, LoRA, token readout, prefix-bidirectional, 校准温度, 路由]
@@ -17,6 +17,7 @@ AWS Strands 团队 2026-11-23 发布的 5 个 system one 模型（E2B / E4B / 12
 | 损失 | answer-only 交叉熵（比 v1 的 CE+蒸馏+KL 正则更简单） |
 | 校准 | 3 个随机 seed 权重平均 + held-out 拟合温度（打包进 checkpoint） |
 | 结果 | 6 个公开 text 基准平均 **82.1**（31B）；ECE **0.027**（v1 为 0.062） |
+| 榜单 | Decision Index 0.4.1 **#9** · Full 72.12 / Public 71.45 |
 
 ## 训练数据
 

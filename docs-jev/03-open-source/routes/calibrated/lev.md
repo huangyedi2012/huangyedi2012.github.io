@@ -1,6 +1,6 @@
 ---
 slug: /open-source/lev
-sidebar_position: 1
+sidebar_position: 3
 title: Lev
 description: Interfaze AI 的 Lev：200k 真实公开数据集样本，CE + Brier + ordinal 三项损失，按"题型 × 读出模式 × 选项数区间"分桶拟合温度，ECE 0.43 → 0.08
 keywords: [Lev, Interfaze, reflex-4b, Brier, ordinal loss, 分桶温度, S1Bench, 防污染]
@@ -17,6 +17,7 @@ Interfaze AI 的 Jev 式决策模型（发布 preset 称 **reflex-4b**），配�
 | 损失 | CE + 0.50 × Brier + 0.25 × ordinal |
 | 校准 | 按"题型 × 读出模式 × 选项数区间"分桶拟合温度 |
 | 结果 | reflex-4b S1Bench **0.719**；未调优 27B + label-token readout 0.7582 |
+| 榜单 | reflex-4b **#253** · Full 35.47 / Public 39.20（27B-FP8 实验版 #114 · Full 58.77） |
 
 ## 训练数据
 

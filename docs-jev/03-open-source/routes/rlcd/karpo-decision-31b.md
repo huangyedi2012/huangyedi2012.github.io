@@ -16,6 +16,7 @@ Karpo Research（MachinePulse）于 2026-11-13 发布的多模态决策模型，
 | 方法 | RSI 多轮循环 + Model Fusion + RLCD |
 | 校准 | RLCD + 按题型温度（held-out 拟合） |
 | 结果 | Decision Index 0.4.1 Full **73.9**（300 模型第 1）；Top-1 ECE **0.023**；JevBench Calibration 94.1 |
+| 榜单 | Decision Index 0.4.1 **#3** · Full 73.86 / Public 75.05 |
 
 ## 训练方法：RSI 循环
 

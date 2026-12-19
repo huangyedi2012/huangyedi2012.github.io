@@ -1,6 +1,6 @@
 ---
 slug: /open-source/nimble
-sidebar_position: 3
+sidebar_position: 2
 title: Nimble
 description: Bespoke Labs 的 Nimble：对比式数据构造（contrastive data curation）——2,676 对只差一个关键事实的样本，配小数据 LoRA + 温度拟合
 keywords: [Nimble, Bespoke, contrastive data curation, 对比数据, LoRA, 温度拟合, 决策模型]
@@ -17,6 +17,7 @@ Bespoke Labs 的 Bespoke-Nimble-9B，灵感源自 Bespoke-MiniCheck 与 Jev，�
 | 损失 | 候选 logits 上的交叉熵（硬标签） |
 | 校准 | 单温度 T=2.179（log loss 选、Brier 验） |
 | 结果 | 324 例一致率 **90.12%**（Jev 93.21%、未调优 27B 84.88%）；DI v4.1 总分 70.0 |
+| 榜单 | v4.1 Max（27B）**#26** · Full 70.03 / Public 72.74；9B v3 #170 · Full 51.06 |
 
 ## 对比式数据构造（contrastive data curation）
 

@@ -1,6 +1,6 @@
 ---
 slug: /open-source/clef
-sidebar_position: 2
+sidebar_position: 3
 title: Clef 与 Clef-flash
 description: Cloudflare 的 Clef：冻结 Qwen3.8-27B/3.5-9B + routing head + LoRA r=256，标签平滑 CE + Brier，RLCD 作次级目标；带 vision、64k context，Apache-2.0
 keywords: [Clef, Cloudflare, label smoothing, Brier, RLCD, LoRA r256, vision, Workers AI]
@@ -17,6 +17,7 @@ Cloudflare Workers AI 团队的 Jev-API 兼容决策模型，训练方法写得�
 | 损失 | 标签平滑交叉熵 + Brier；**RLCD 作次级优化目标** |
 | 校准 | 未公开细节 |
 | 结果 | BANKING77 macro-F1 **94.20**（Jev 79.74）；WorkflowEvals 4 项中 3 项胜 Jev |
+| 榜单 | Clef **#144** · Full 54.92 / Public 61.71（flash #211 · Full 44.43） |
 
 ## 训练方法
 

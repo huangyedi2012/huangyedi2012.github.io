@@ -1,6 +1,6 @@
 ---
 slug: /open-source/jebadiah
-sidebar_position: 5
+sidebar_position: 3
 title: Jebadiah
 description: AINode 的 Jebadiah：chat 基座 + LoRA r16 + label-CE（Score 用 ordinal kernel），按题型温度校准；公开合成数据的负结果和 teacher bake-off 很有参考价值
 keywords: [Jebadiah, AINode, LoRA, ordinal kernel, 温度校准, 合成数据负结果, teacher bake-off]
@@ -17,6 +17,7 @@ AINode（getainode）的开源 System One 决策模型，27B / 9B / 4B 三个尺
 | 损失 | 答案位置 label logits 上的 CE；Score 题向人类标签的 **ordinal kernel** 训练（相邻等级 0.2 权重） |
 | 校准 | 按 family hash 切 5% 校准切片，每题型拟合一个温度 |
 | 结果 | 27B headline **78.95**；DI 0.4.1 Full 64.4（并列 rank 5） |
+| 榜单 | 27B v2.1 **#72** · Full 64.40 / Public 60.46 |
 
 ## 配方要点
 

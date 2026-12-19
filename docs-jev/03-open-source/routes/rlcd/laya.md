@@ -1,6 +1,6 @@
 ---
 slug: /open-source/laya
-sidebar_position: 3
+sidebar_position: 4
 title: Laya
 description: Convai Innovations 的 Laya：ModernBERT 级别的 RLCD 实现——对加噪 logits 做 REINFORCE，奖励是恰当评分规则；2×T4 即可训练，Apache-2.0
 keywords: [Laya, RLCD, REINFORCE, GRPO, 恰当评分规则, ModernBERT, vega, 决策模型]
@@ -17,6 +17,7 @@ Convai Innovations 的开源实现，名字来自"Embedding Space 实验室"的�
 | 方法 | RLCD：对加噪 logits 做 REINFORCE（GRPO 风格基线），奖励是恰当评分规则 |
 | 校准 | 按（题型 × 选项数）分桶温度 + conformal prediction set + 弃权 |
 | 结果 | laya-typed-decisions 准确率 **0.766**（超过 Jev 1.13 的 0.727 与 teacher ceiling 0.735），Brier 0.062 |
+| 榜单 | Decision Index 0.4.1 **#369** · Full 9.21 / Public 6.19（395M encoder 与 31B 级同榜） |
 
 ## RLCD 怎么实现
 

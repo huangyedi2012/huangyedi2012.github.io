@@ -1,6 +1,6 @@
 ---
 slug: /open-source/flexdm
-sidebar_position: 3
+sidebar_position: 1
 title: FlexDM 与 FlexDM-LoRA
 description: 纯推理方法 FlexDM 与自蒸馏 LoRA：CE + KL + Brier 混合损失、按选项数拟合温度公式、question-first 排布，MIT/CC BY-SA 4.0
 keywords: [FlexDM, LoRA, 自蒸馏, Brier, 温度缩放, question-first, Gemma 4 31B, 推理优化]
@@ -16,6 +16,7 @@ KAIST 的 Hyunjae Cheon（FlexML Lab）的两个方案：**FlexDM**（纯推理�
 | 方法 | FlexDM：推理排布优化；FlexDM-LoRA：CE + KL + Brier 混合损失的自蒸馏 |
 | 校准 | 按选项数拟合温度 $T = 10.9757 - 1.7016 \ln n$（noul 为 10.732） |
 | 结果 | FlexDM Full **67.56**；FlexDM-LoRA v2.1 Full **71.61**（new-domain 62.57 全场第 2） |
+| 榜单 | FlexDM-LoRA v2.1 **#13** · Full 71.61 / Public 68.99；FlexDM 纯推理 #47 · Full 67.56 |
 
 ## FlexDM：纯推理的三板斧
 

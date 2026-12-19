@@ -1,6 +1,6 @@
 ---
 slug: /open-source/perplexity-decider
-sidebar_position: 4
+sidebar_position: 3
 title: Perplexity Decider
 description: Perplexity 的 Decider 家族（v1.3）：Qwen3.8-27B 全参微调 + 255 行 readout、非因果 full-attention，flash 版从 27B 蒸馏；权重 gated，训练细节未完整公开
 keywords: [Perplexity Decider, pplx-decider, Qwen3.8-27B, 蒸馏, readout, tasksource, gated]
@@ -17,6 +17,7 @@ Perplexity AI 的 Decider 决策模型家族，受 Jev 的"共享 state + 带选
 | 方法 | 全参微调 + 独立 readout；**flash 版明确标注从 27B 蒸馏** |
 | 校准 | held-out 校准数据上拟合的**单一温度**（`decision_config.json`） |
 | 结果 | 博客评测数字未能获取；v1.3 新增 Locate 能力，Apache-2.0（gated） |
+| 榜单 | v1.3（27B）**#44** · Full 67.67 / Public 69.72；flash #143 · Full 55.14 |
 
 ## 架构（README 可见部分）
 

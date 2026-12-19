@@ -1,6 +1,6 @@
 ---
 slug: /open-source/kev
-sidebar_position: 1
+sidebar_position: 4
 title: Kev
 description: Jared Palmer 的 Kev：0.8B–27B 全家桶，LoRA + pointer head + 温度校准，训练/微调/评测/部署全流程开源，是最容易动手改造的一份配方
 keywords: [Kev, Jared Palmer, pointer head, LoRA, 微调, decision-v7, 温度校准, Apache-2.0]
@@ -17,6 +17,7 @@ keywords: [Kev, Jared Palmer, pointer head, LoRA, 微调, decision-v7, 温度校
 | 损失 | 各问题选项上的交叉熵（带 soft targets 时用 soft targets） |
 | 校准 | 每个检查点拟合一个温度（最小化 NLL；温度不改变 argmax） |
 | 结果 | 27B transfer-v4 locked test **0.889**（Jev 0.857）；4B 微调单张 H100 约 56 分钟 |
+| 榜单 | 27B **#103** · Full 59.56 / Public 56.69（9B v2 #231） |
 
 ## 架构
 
