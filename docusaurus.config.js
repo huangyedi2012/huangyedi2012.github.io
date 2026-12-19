@@ -95,7 +95,7 @@ const config = {
         id: 'relaunch',
         content:
           '🎉 博客全新改版上线：暗色科技风主题，欢迎阅读与反馈',
-        backgroundColor: '#5b4ff0',
+        backgroundColor: '#1d4ed8',
         textColor: '#ffffff',
         isCloseable: true,
       },
