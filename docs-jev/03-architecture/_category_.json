@@ -1,8 +1,0 @@
-{
-  "label": "架构推断",
-  "position": 3,
-  "link": {
-    "type": "generated-index",
-    "description": "Jev 内部长什么样：从 API 黑盒行为反推架构的第三方研究"
-  }
-}

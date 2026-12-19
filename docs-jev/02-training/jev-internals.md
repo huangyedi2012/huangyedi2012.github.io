@@ -1,5 +1,5 @@
 ---
-sidebar_position: 1
+sidebar_position: 3
 sidebar_label: 架构推断
 title: 推断的架构：Jev 内部长什么样
 description: 第三方对 Jev（jev-1.13.0）的黑盒逆向：不生成文本直接读概率、共享 state 前缀与隔离的问题分支、选项交互式读出、校准训练目标，以及可能稀疏的 MoE 骨干——附主要发现、实验数据与证据强度
@@ -115,7 +115,7 @@ $$
 
 ## 5. 训练指向预测分布，置信度是事后算的
 
-RLCD 的具体配方没有公开；官方目标是"在 System One 任务上给出认识论上诚实的概率"。自然的训练目标就是**恰当评分规则**（log loss、Brier 分数）：在期望意义下，只有报告真实的条件分布，损失才最小（详见[训练原理](../02-training/training-pipeline.md#怎样训练才校准)）。
+RLCD 的具体配方没有公开；官方目标是"在 System One 任务上给出认识论上诚实的概率"。自然的训练目标就是**恰当评分规则**（log loss、Brier 分数）：在期望意义下，只有报告真实的条件分布，损失才最小（详见[训练原理](./training-pipeline.md#怎样训练才校准)）。
 
 **校准测量**（作者的基准数据）：
 
@@ -179,4 +179,4 @@ $K = 1$ 时单独返回 1。三个选项、最大概率 0.8 时算得 0.7——�
 - Hydragen（Juravsky et al., 2024）、DeFT（Yao et al., 2024）——共享前缀 / 树形注意力推理的先前工作
 - FIRST（Reddy et al., 2024）——listwise 排序读出头
 - Gneiting & Raftery, [*Strictly Proper Scoring Rules, Prediction, and Estimation*](https://doi.org/10.1198/016214506000001437)（2007）；Guo et al., [*On Calibration of Modern Neural Networks*](https://arxiv.org/abs/1706.04599)（2017）
-- 本主题相关：[Jev 是怎么训练出来的](../02-training/training-pipeline.md)、[开源复现实践](../02-training/open-source-practice.md)
+- 本主题相关：[Jev 是怎么训练出来的](./training-pipeline.md)、[开源复现实践](./open-source-practice.md)

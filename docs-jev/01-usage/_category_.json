@@ -1,8 +1,5 @@
 {
   "label": "基本用法",
   "position": 1,
-  "link": {
-    "type": "generated-index",
-    "description": "Jev 模型的安装与第一次调用、三种原语、使用模式与模型选型"
-  }
+  "collapsible": true
 }

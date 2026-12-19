@@ -164,6 +164,11 @@ const config = {
         redirects: [
           {from: '/llm', to: '/llm-basics'},
           {from: '/llm/:subpath*', to: '/llm-basics'},
+          // 架构推断移回训练原理目录、取消分类导航页后的旧链接兼容
+          {from: '/jev/architecture/jev-internals', to: '/jev/training/jev-internals'},
+          {from: '/jev/architecture', to: '/jev/training/jev-internals'},
+          {from: '/jev/training', to: '/jev/training/training-pipeline'},
+          {from: '/jev/usage', to: '/jev/usage/models'},
         ],
       },
     ],
