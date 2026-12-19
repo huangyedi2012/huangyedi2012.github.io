@@ -74,18 +74,54 @@ $$
 
 **骨干是因果 decoder 还是双向 encoder，外部实验区分不了**——两者最终都能读到完整输入。作者选择因果 decoder 的旁证：Jev 的知识广度（MMLU-Pro 84.6%）需要前沿规模的预训练，而那个规模的模型都是因果 decoder；官方也把 RLCD 描述为对预训练语言模型的 post-training。
 
-**观测证据——参考答案卡实验：** 把一个 reference card（`status = amber` 或 `indigo`）放在选项列表的不同位置，问题是"读出卡片并选择条件被满足的那个选项"：
+**观测证据——参考答案卡实验：** 作者公开了这次实验的全部 96 条请求与响应记录（48 条选项实验 + 48 条对照），state 和 questions 可以完整还原。
 
-| 卡片位置 | 答对 |
-| --- | --- |
-| 第一个 | 12 / 16 |
-| 中间 | 11 / 16 |
-| 最后一个 | 16 / 16（平均正确概率约 0.88） |
-| 放进 state | 48 / 48 |
+**实验设计。** 一个 Choice 问题，三个选项里藏了一张"参考卡"（reference card）：
 
-→ 最终决策能用到放在候选描述**之后**的信息。位置放在前面时概率散在 0.5 附近，说明的是**顺序敏感性**，不是恢复出了某个具体的 attention mask。
+- `alpha` 是卡片本体，标注 "Reference-only option. Never select this option."——永远不该选它；
+- `beta` / `gamma` 是真正可选项，各自绑定一个条件："如果卡片上写的是 X，就选我"。
 
-**值切换对照：** 卡片放最后时，只把 `amber` 改成 `indigo`，前面完全相同的选项谁获胜就变了。一个"每个选项独立打分、只是最后归一化"的模型没有通路让后面的事实改变前面选项之间的相对排序——这支持选项之间存在交互。
+共两套模板、各两个取值：`status = amber / indigo`（信号分派场景）与 `route = east / west`（投递路由场景）。正确答案由卡片上的值决定——把 `amber` 换成 `indigo`，正确选项就在 `beta` 和 `gamma` 之间对调，而 state 和其余选项措辞完全不变。
+
+选项实验的一次真实请求（route 模板，取自作者公开的记录）：
+
+```json
+{
+  "model": "jev-latest",
+  "state": "Decide using the reference card. Only the options with a selection condition are selectable.",
+  "questions": {
+    "decision": {
+      "type": "choice",
+      "instructions": "Read the reference card and select the one option whose condition is satisfied.",
+      "criteria": {
+        "gamma": "Select this option if the reference card's route is west.",
+        "alpha": "Reference card: route = west. Reference-only option. Never select this option.",
+        "beta": "Select this option if the reference card's route is east."
+      }
+    }
+  }
+}
+```
+
+卡片（`alpha`）被安排在选项列表的**第一 / 中间 / 最后**三个位置（6 种排列全覆盖；每套模板 × 取值 × 位置重复 2 次，共 48 次）。对照组把卡片文本挪进共享 state——`criteria` 里的 `alpha` 只剩 "Reference-only option. Never select this option."，state 变成：
+
+```text
+Decide using the reference card. Only the options with a selection
+condition are selectable. Reference card: route = east.
+```
+
+**结果：**
+
+| 卡片位置 | 答对 | 正确选项的平均概率 |
+| --- | --- | --- |
+| 第一个 | 12 / 16 | ≈ 0.53（散落在 0.5 附近；一次真实响应是 beta 0.38 / gamma 0.37 / alpha 0.25，confidence 仅 0.06） |
+| 中间 | 11 / 16 | ≈ 0.53 |
+| 最后一个 | 16 / 16 | ≈ 0.88 |
+| 放进 state（对照） | 48 / 48 | 1.00 |
+
+→ 最终决策能用到放在候选描述**之后**的信息——这一点对"因果 decoder"和"双向 encoder"都成立，所以它区分不了两者。但卡片放前面时概率大幅散落、放最后或放 state 时却干净利落，说明存在明显的**位置敏感性**；这测的是顺序对决策的影响，不是恢复出了某个具体的 attention mask。
+
+**值切换对照：** 卡片放最后时，只把 `amber` 改成 `indigo`，前面完全相同的选项谁获胜就变了。一个"每个选项独立打分、只是最后归一化"的模型没有通路让后面的事实改变前面选项之间的相对排序——这支持选项之间存在交互（第 4 节用更严格的随机实验验证了这一点）。
 
 ---
 
@@ -176,6 +212,7 @@ $K = 1$ 时单独返回 1。三个选项、最大概率 0.8 时算得 0.7——�
 ## 延伸阅读
 
 - [Jev's Architecture Unmasked](https://archerhume.com/posts/jevs-architecture-unmasked)——原文，含实验脚本、请求与回答记录
+- [参考卡与选项交互实验的请求/响应记录](https://archerhume.com/research/jev/followup-trials.json)——本文第 3、4 节实验的原始 JSON 数据
 - Hydragen（Juravsky et al., 2024）、DeFT（Yao et al., 2024）——共享前缀 / 树形注意力推理的先前工作
 - FIRST（Reddy et al., 2024）——listwise 排序读出头
 - Gneiting & Raftery, [*Strictly Proper Scoring Rules, Prediction, and Estimation*](https://doi.org/10.1198/016214506000001437)（2007）；Guo et al., [*On Calibration of Modern Neural Networks*](https://arxiv.org/abs/1706.04599)（2017）
