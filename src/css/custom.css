@@ -3,6 +3,8 @@
 @import '@fontsource/space-grotesk/700.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
+/* KaTeX 数学公式样式与字体 */
+@import 'katex/dist/katex.min.css';
 
 /* ============================================================
    站点全局主题 —— 深空科技风 v3（科技蓝·青）

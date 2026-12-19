@@ -5,6 +5,14 @@
 // See: https://docusaurus.io/docs/api/docusaurus-config
 
 import {themes as prismThemes} from 'prism-react-renderer';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+
+// 数学公式支持（LaTeX）：所有 docs 实例共用
+const mathPlugins = {
+  remarkPlugins: [remarkMath],
+  rehypePlugins: [rehypeKatex],
+};
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -92,6 +100,8 @@ const config = {
         path: 'docs-llm-basics',
         routeBasePath: 'llm-basics',
         sidebarPath: './sidebars-llm-basics.js',
+        ...mathPlugins,
+
         editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
       },
     ],
@@ -103,6 +113,8 @@ const config = {
         path: 'docs-llm-training',
         routeBasePath: 'llm-training',
         sidebarPath: './sidebars-llm-training.js',
+        ...mathPlugins,
+
         editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
       },
     ],
@@ -114,6 +126,8 @@ const config = {
         path: 'docs-llm-inference',
         routeBasePath: 'llm-inference',
         sidebarPath: './sidebars-llm-inference.js',
+        ...mathPlugins,
+
         editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
       },
     ],
@@ -125,6 +139,8 @@ const config = {
         path: 'docs-agents',
         routeBasePath: 'agents',
         sidebarPath: './sidebars-agents.js',
+        ...mathPlugins,
+
         editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
       },
     ],
@@ -136,6 +152,8 @@ const config = {
         path: 'docs-jev',
         routeBasePath: 'jev',
         sidebarPath: './sidebars-jev.js',
+        ...mathPlugins,
+
         editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
       },
     ],

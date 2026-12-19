@@ -170,12 +170,21 @@ RLCD 式的准确率最高，但交叉熵明显更差——它的概率输出和
 
 两个核心指标的定义：
 
-```text
-Brier 分数 = Σ_k ( p_k − o_k )²           p 是预测分布，o 是真实结果的 one-hot 向量
+**Brier 分数**：
 
-ECE = Σ_b ( n_b / N ) × abs( acc(b) − conf(b) )
-     把预测按置信度分成若干桶 b；n_b 是桶里的样本数，acc(b) 是桶内准确率，conf(b) 是桶内平均置信度
-```
+$$
+\mathcal{L}_{\text{Brier}}(\mathbf{p}, \mathbf{o}) = \sum_{k}\left(p_k - o_k\right)^2
+$$
+
+其中 $\mathbf{p}$ 是预测分布，$\mathbf{o}$ 是真实结果的 one-hot 向量。
+
+**ECE（期望校准误差）**：
+
+$$
+\text{ECE} = \sum_{b=1}^{B} \frac{n_b}{N}\,\left|\operatorname{acc}(b) - \operatorname{conf}(b)\right|
+$$
+
+把预测按置信度分成若干桶 $b$：$n_b$ 是桶里的样本数，$N$ 是总样本数，$\operatorname{acc}(b)$ 是桶内准确率，$\operatorname{conf}(b)$ 是桶内平均置信度。
 
 "自动化率"可能是最贴近业务的一个。直观的理解是：按置信度从高到低放行决策，直到错误率触及预算（Kev 的报告口径是 5%），看能放行多少。它直接回答了"这个模型能替我干多少活"。
 

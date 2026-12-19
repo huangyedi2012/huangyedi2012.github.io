@@ -79,10 +79,21 @@ Almeida 在播客里给了一个更具体的解释。要不出错地生成一长
 
 要让模型说实话，损失函数必须满足一个性质：**在期望意义下，只有报告真实的概率分布，损失才最小。** 这样的损失叫**严格恰当评分规则**（strictly proper scoring rule），Gneiting 和 Raftery 在 2007 年做了系统整理。两个最常见的例子：
 
-```text
-对数损失（log loss）:  −log p(y)            y 是实际发生的结果，p(y) 是模型赋给它的概率
-Brier 分数:            Σ_k ( p_k − o_k )²    p 是预测分布，o 是真实结果的 one-hot 向量
-```
+**对数损失（log loss）**：
+
+$$
+\mathcal{L}_{\text{log}}(y, p) = -\log p(y)
+$$
+
+其中 $y$ 是实际发生的结果，$p(y)$ 是模型赋给它的概率。
+
+**Brier 分数**：
+
+$$
+\mathcal{L}_{\text{Brier}}(\mathbf{p}, \mathbf{o}) = \sum_{k=1}^{K}\left(p_k - o_k\right)^2
+$$
+
+其中 $\mathbf{p}$ 是预测分布，$\mathbf{o}$ 是真实结果的 one-hot 向量。
 
 它们为什么会鼓励诚实：如果你只有六成把握却报 0.9，那 40% 的失败会被重罚；反过来，有九成把握却只报 0.6，也会白白吃亏。唯一不吃亏的策略就是报出真实的信念。
 
