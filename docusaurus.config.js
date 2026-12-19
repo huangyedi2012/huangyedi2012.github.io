@@ -1,0 +1,152 @@
+// @ts-check
+// `@type` JSDoc annotations allow editor autocompletion and type checking
+// (when paired with `@ts-check`).
+// There are various equivalent ways to declare your Docusaurus config.
+// See: https://docusaurus.io/docs/api/docusaurus-config
+
+import {themes as prismThemes} from 'prism-react-renderer';
+
+// This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
+
+// 主题列表：新增主题时在这里加一条 docs 实例 + 导航下拉项 + 首页卡片即可
+const topics = {
+  llm: {
+    label: 'LLM 原理与实践',
+    description: 'LLM 基础原理、训练、推理与 Agent 相关内容',
+    emoji: '🧠',
+  },
+  jev: {
+    label: 'JEV 模型',
+    description: 'JEV（System One 模型）的基本用法与开源训练原理',
+    emoji: '⚡',
+  },
+};
+
+/** @type {import('@docusaurus/types').Config} */
+const config = {
+  title: 'Huangyedi 的博客',
+  tagline: 'AI 主题博客：LLM / JEV 及更多',
+  favicon: 'img/favicon.ico',
+
+  // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
+  future: {
+    v4: true, // Improve compatibility with the upcoming Docusaurus v4
+  },
+
+  // 部署为用户主站 huangyedi2012.github.io，baseUrl 保持 '/'
+  url: 'https://huangyedi2012.github.io',
+  baseUrl: '/',
+
+  // GitHub pages deployment config.
+  organizationName: 'huangyedi2012',
+  projectName: 'huangyedi2012.github.io',
+
+  onBrokenLinks: 'throw',
+
+  i18n: {
+    defaultLocale: 'zh-Hans',
+    locales: ['zh-Hans'],
+  },
+
+  presets: [
+    [
+      'classic',
+      /** @type {import('@docusaurus/preset-classic').Options} */
+      ({
+        // 不使用默认 docs / blog 插件，改用下方多实例 docs 插件
+        docs: false,
+        blog: false,
+        theme: {
+          customCss: './src/css/custom.css',
+        },
+      }),
+    ],
+  ],
+
+  plugins: [
+    [
+      '@docusaurus/plugin-content-docs',
+      /** @type {import('@docusaurus/plugin-content-docs').Options} */
+      {
+        id: 'llm',
+        path: 'docs-llm',
+        routeBasePath: 'llm',
+        sidebarPath: './sidebars-llm.js',
+        editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      /** @type {import('@docusaurus/plugin-content-docs').Options} */
+      {
+        id: 'jev',
+        path: 'docs-jev',
+        routeBasePath: 'jev',
+        sidebarPath: './sidebars-jev.js',
+        editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
+      },
+    ],
+  ],
+
+  themeConfig:
+    /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
+    ({
+      image: 'img/docusaurus-social-card.jpg',
+      colorMode: {
+        respectPrefersColorScheme: true,
+      },
+      navbar: {
+        title: 'Huangyedi Blogs',
+        logo: {
+          alt: 'Site Logo',
+          src: 'img/logo.svg',
+        },
+        items: [
+          // 所有主题收进一个下拉菜单，扩展新主题不会挤占导航栏
+          {
+            type: 'dropdown',
+            label: '主题',
+            position: 'left',
+            items: [
+              {label: topics.llm.label, to: '/llm'},
+              {label: topics.jev.label, to: '/jev'},
+            ],
+          },
+          {to: '/', label: '首页', position: 'left'},
+          {
+            href: 'https://github.com/huangyedi2012',
+            label: 'GitHub',
+            position: 'right',
+          },
+        ],
+      },
+      footer: {
+        style: 'dark',
+        links: [
+          {
+            title: '主题',
+            items: [
+              {label: topics.llm.label, to: '/llm'},
+              {label: topics.jev.label, to: '/jev'},
+            ],
+          },
+          {
+            title: '更多',
+            items: [
+              {
+                label: 'GitHub',
+                href: 'https://github.com/huangyedi2012',
+              },
+            ],
+          },
+        ],
+        copyright: `Copyright © ${new Date().getFullYear()} huangyedi2012. Built with Docusaurus.`,
+      },
+      prism: {
+        theme: prismThemes.github,
+        darkTheme: prismThemes.dracula,
+      },
+    }),
+};
+
+export default config;
