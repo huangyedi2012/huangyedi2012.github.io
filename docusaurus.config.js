@@ -36,8 +36,8 @@ const topics = {
   },
   jev: {
     id: 'jev',
-    label: 'JEV 模型',
-    description: 'JEV（System One 模型）的基本用法与开源训练原理',
+    label: 'Jev 模型',
+    description: 'Jev（System One 模型）是什么、怎么用、模型怎么选，以及 RLCD 训练原理',
     emoji: '⚡',
   },
 };
@@ -45,7 +45,7 @@ const topics = {
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'Huangyedi 的博客',
-  tagline: 'AI 主题博客：LLM / JEV 及更多',
+  tagline: 'AI 主题博客：LLM / Jev 及更多',
   favicon: 'img/favicon.ico',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
@@ -173,7 +173,8 @@ const config = {
           src: 'img/logo.svg',
         },
         items: [
-          // 所有主题收进一个下拉菜单，扩展新主题不会挤占导航栏
+          // 所有主题收进一个下拉菜单。标题动态显示当前主题：
+          // src/theme/NavbarItem 会拦截 label 为「主题」的 dropdown，替换为动态组件
           {
             type: 'dropdown',
             label: '主题',

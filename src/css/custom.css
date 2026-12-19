@@ -131,9 +131,10 @@ div[class*='announcementBar'] button {
 .navbar__link:hover {
   background: rgba(var(--site-primary-rgb), 0.1);
 }
-.navbar__link--active {
-  color: var(--ifm-color-primary);
-  background: rgba(var(--site-primary-rgb), 0.12);
+/* 导航栏激活态不高亮：与普通链接外观一致 */
+.navbar .navbar__link--active {
+  color: var(--ifm-navbar-link-color);
+  background: transparent;
 }
 
 /* ========== 文档区排版 ========== */
@@ -183,6 +184,12 @@ article table {
   border-radius: var(--ifm-global-radius);
   overflow: hidden;
   border: 1px solid var(--site-border);
+}
+
+/* 宽表格：在 Markdown 里用 <div className="table-scroll"> 包住，窄屏可横向滚动而不被截断 */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ========== 侧边栏 ========== */

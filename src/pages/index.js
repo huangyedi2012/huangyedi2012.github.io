@@ -38,9 +38,9 @@ const TOPICS = [
   {
     id: 'jev',
     emoji: '⚡',
-    title: 'JEV 模型',
-    description: 'JEV（System One 模型）的基本用法与开源训练原理。',
-    tags: ['System One', '用法', '训练原理'],
+    title: 'Jev 模型',
+    description: 'Jev（System One 模型）是什么、怎么用、有哪些模型可选，以及 RLCD 训练原理。',
+    tags: ['System One', 'Choice / Score / Noul', 'RLCD'],
   },
 ];
 
@@ -84,16 +84,16 @@ function Terminal() {
       </div>
       <div className={styles.terminalBody}>
         <p>
-          <span className={styles.tPrompt}>$</span> pip install jev
+          <span className={styles.tPrompt}>$</span> pip install typesafe-sdk
         </p>
         <p className={styles.tDim}>
-          ✓ jev-0.1.0 installed successfully
+          ✓ typesafe-sdk installed successfully
         </p>
         <p>
-          <span className={styles.tPrompt}>$</span> python demo.py --topic jev
+          <span className={styles.tPrompt}>$</span> python route_ticket.py
         </p>
-        <p className={styles.tDim}>▸ loading jev-base ............ ok</p>
-        <p className={styles.tDim}>▸ system one 模型就绪</p>
+        <p className={styles.tDim}>▸ 1 state · 3 questions · 1 request</p>
+        <p className={styles.tDim}>▸ technical · score 0.59 · urgent 0.99</p>
         <p>
           <span className={styles.tPrompt}>$</span>{' '}
           <span className={styles.tCursor}>▊</span>

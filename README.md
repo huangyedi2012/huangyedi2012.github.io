@@ -12,7 +12,7 @@
 ├── docs-llm-training/         # 主题二：LLM 训练 → /llm-training（预训练、微调与对齐）
 ├── docs-llm-inference/        # 主题三：LLM 推理 → /llm-inference（解码策略、KV Cache…）
 ├── docs-agents/               # 主题四：Agent 开发 → /agents（工具调用、MCP…）
-├── docs-jev/                  # 主题五：JEV 模型 → /jev（基本用法、训练原理）
+├── docs-jev/                  # 主题五：Jev 模型 → /jev（Jev 是什么、用法与模型选型、RLCD 训练原理）
 ├── src/pages/index.js         # 首页 = 主题导航页（卡片）
 ├── docusaurus.config.js       # 站点配置（导航栏"主题"下拉菜单 + 重定向）
 └── .github/workflows/deploy.yml  # 推送到 main 自动构建部署

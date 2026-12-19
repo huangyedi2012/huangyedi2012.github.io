@@ -3,6 +3,6 @@
   "position": 2,
   "link": {
     "type": "generated-index",
-    "description": "JEV 的开源训练目标、数据与训练流程"
+    "description": "Jev 的 RLCD 训练原理，以及开源复现的配方与动手实践"
   }
 }
