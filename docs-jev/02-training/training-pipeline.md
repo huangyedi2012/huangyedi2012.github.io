@@ -12,7 +12,7 @@ TypeSafe **没有公开** Jev 的论文、架构细节、权重，也没有公�
 
 - **官方公开说的**——发布文章、官方文档、创始人的访谈与随笔；
 - **第三方推断的**——研究者通过探测 API 得出的推测，未经 TypeSafe 确认；
-- **开源复现实际做的**——各家公开的、可复现的配方，见下一篇[开源复现实践](./open-source-practice.md)。
+- **开源复现实际做的**——各家公开的、可复现的配方，见[开源复现实践](./open-source-practice.md)。
 :::
 
 ## 全貌
@@ -104,7 +104,7 @@ $$
 第三方分析者 Saulius 在[一篇分析](https://saulius.io/blog/jev-rlcd-decision-model-calibrated-probabilities)里给出的推测是：**"强化学习"最可能体现在数据和结果从哪里来，而不是在优化器里。** 他指了三个可能的地方：决策的结果往往要等模型行动之后才能观察到；有些结果来得更晚，并被多个问题共享（比如整个任务最终是否成功）；以及**数据循环**本身——生成任务，找出模型在哪里答错或校准得差，在那里生成更多任务，重新训练。这在和"RLHF 的数据收集"同样宽松的意义上算"强化学习"。
 
 :::caution[这是推测]
-以上是第三方的推断，不是 TypeSafe 的说法。开源复现们的做法也各不相同：有的就是带校准项的监督学习（Lev、Clef），有的实现了真正的策略梯度循环（Laya）。详见下一篇。
+以上是第三方的推断，不是 TypeSafe 的说法。开源复现们的做法也各不相同：有的就是带校准项的监督学习（Lev、Clef），有的实现了真正的策略梯度循环（Laya）。详见[开源复现实践](./open-source-practice.md)。
 :::
 
 ## 推断的架构：Jev 内部长什么样
@@ -184,4 +184,4 @@ TypeSafe 没有采用公开的分类基准，而是设计了一种"工作流评�
 - [Jev's Architecture Unmasked](https://archerhume.com/posts/jevs-architecture-unmasked)——第三方架构推断
 - [Jev and RLCD](https://saulius.io/blog/jev-rlcd-decision-model-calibrated-probabilities)——第三方对训练目标的分析
 - Gneiting & Raftery, [*Strictly Proper Scoring Rules, Prediction, and Estimation*](https://doi.org/10.1198/016214506000001437)（2007）；Guo et al., [*On Calibration of Modern Neural Networks*](https://arxiv.org/abs/1706.04599)（2017）
-- 下一篇：[开源复现实践](./open-source-practice.md)
+- 下一篇：[推断的架构：Jev 内部长什么样](./jev-internals.md)

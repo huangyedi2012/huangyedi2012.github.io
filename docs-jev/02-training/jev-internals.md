@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 2
 sidebar_label: 架构推断
 title: 推断的架构：Jev 内部长什么样
 description: 第三方对 Jev（jev-1.13.0）的黑盒逆向：不生成文本直接读概率、共享 state 前缀与隔离的问题分支、选项交互式读出、校准训练目标，以及可能稀疏的 MoE 骨干——附主要发现、实验数据与证据强度
@@ -179,4 +179,4 @@ $K = 1$ 时单独返回 1。三个选项、最大概率 0.8 时算得 0.7——�
 - Hydragen（Juravsky et al., 2024）、DeFT（Yao et al., 2024）——共享前缀 / 树形注意力推理的先前工作
 - FIRST（Reddy et al., 2024）——listwise 排序读出头
 - Gneiting & Raftery, [*Strictly Proper Scoring Rules, Prediction, and Estimation*](https://doi.org/10.1198/016214506000001437)（2007）；Guo et al., [*On Calibration of Modern Neural Networks*](https://arxiv.org/abs/1706.04599)（2017）
-- 本主题相关：[Jev 是怎么训练出来的](./training-pipeline.md)、[开源复现实践](./open-source-practice.md)
+- 上一篇：[Jev 是怎么训练出来的](./training-pipeline.md)；下一篇：[开源复现实践](./open-source-practice.md)

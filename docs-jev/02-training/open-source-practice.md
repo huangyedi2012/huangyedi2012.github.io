@@ -1,5 +1,5 @@
 ---
-sidebar_position: 2
+sidebar_position: 3
 title: 开源复现实践
 description: 自己训练一个 Jev 式模型：Kev、Clef、JEV-9B、Lev、Laya、Nimble 的公开配方对照，动手微调 Kev，决策数据的构造方法，以及 Brier、ECE 等评测指标怎么做
 keywords: [Jev 开源复现, Kev 微调, 决策模型训练, Brier score, ECE, 温度缩放, RLCD 实现]
@@ -21,7 +21,7 @@ Jev 的训练细节没有公开，但开源社区在三个月里给出了好几�
 ⑤ 校准与评测  拟合温度；准确率、Brier、ECE 一起看
 ```
 
-对照上一篇的 Jev 五步：第 ① 步对应"后训练"，第 ② 步对应"改造输出路径"，第 ③④ 步对应"合成数据 + RLCD"。
+对照[训练原理](./training-pipeline.md)里的 Jev 五步：第 ① 步对应"后训练"，第 ② 步对应"改造输出路径"，第 ③④ 步对应"合成数据 + RLCD"。
 
 ## 六套公开配方对照
 
@@ -219,4 +219,4 @@ jev-cookbook 第六章总结的六条规则，值得照抄进任何一份评测�
 - [Lev 的训练文档](https://github.com/InterfazeAI/lev/blob/main/docs/TRAINING.md)——关于校准集与分桶温度拟合的详细讨论
 - [Laya](https://github.com/NandhaKishorM/laya)、[JevEmbed](https://github.com/HITsz-TMG/JevEmbed)、[Nimble](https://github.com/bespokelabsai/nimble)——三种不同取向的开源实现
 - [jev-cookbook](https://github.com/datawhalechina/jev-cookbook) 第六章（评测方法）与第十章（本地模型微调，含中文数据集构造）
-- 回看：[Jev 是怎么训练出来的](./training-pipeline.md)
+- 上一篇：[推断的架构：Jev 内部长什么样](./jev-internals.md)；回看：[Jev 是怎么训练出来的](./training-pipeline.md)

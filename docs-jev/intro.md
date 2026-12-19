@@ -140,8 +140,9 @@ Jev 本身是闭源的，只能通过托管 API 使用，权重和训练细节�
 1. [模型选型](./01-usage/models.md)——官方 Jev 和开源替代方案的对比，先决定用哪个。
 2. [三种原语](./01-usage/primitives.md)——Choice / Score / Noul 到底怎么问、怎么读。
 3. [使用模式](./01-usage/patterns.md)——怎么把 Jev 用对，以及怎么和 LLM 配合。
-4. [Jev 是怎么训练出来的](./02-training/training-pipeline.md)——RLCD 的原理，以及开源复现的实践。
+4. [Jev 是怎么训练出来的](./02-training/training-pipeline.md)——RLCD 的原理：从预训练模型到校准的决策分布。
 5. [推断的架构：Jev 内部长什么样](./02-training/jev-internals.md)——从 API 黑盒行为反推内部结构：共享 state、隔离分支、读出头与可能的 MoE。
+6. [开源复现实践](./02-training/open-source-practice.md)——开源社区的复刻配方、训练流程与可复现评测。
 
 ## 延伸阅读
 
