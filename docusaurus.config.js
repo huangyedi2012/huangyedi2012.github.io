@@ -168,6 +168,7 @@ const config = {
           {from: '/jev/architecture/jev-internals', to: '/jev/training/jev-internals'},
           {from: '/jev/architecture', to: '/jev/training/jev-internals'},
           {from: '/jev/training', to: '/jev/training/training-pipeline'},
+          {from: '/jev/training/open-source-practice', to: '/jev/open-source/overview'},
           {from: '/jev/usage', to: '/jev/usage/models'},
         ],
       },
