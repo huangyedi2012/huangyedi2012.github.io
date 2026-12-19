@@ -91,6 +91,14 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      announcementBar: {
+        id: 'relaunch',
+        content:
+          '🎉 博客全新改版上线：暗色科技风主题，欢迎阅读与反馈',
+        backgroundColor: '#5b4ff0',
+        textColor: '#ffffff',
+        isCloseable: true,
+      },
       image: 'img/docusaurus-social-card.jpg',
       colorMode: {
         respectPrefersColorScheme: true,

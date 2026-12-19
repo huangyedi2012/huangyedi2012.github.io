@@ -1,7 +1,12 @@
-/**
- * 站点自定义样式 —— 暗色科技风（基于 Infima 变量精调默认主题）
- * 配色：紫罗兰主色 + 深空背景 + 青色点缀（亮暗两套都精心调整）
- */
+/* 自托管字体（打包进站点，无外部请求） */
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+/* ============================================================
+   站点全局主题 —— 深空科技风 v2（大改版）
+   ============================================================ */
 
 /* ========== 亮色模式 ========== */
 :root {
@@ -13,20 +18,29 @@
   --ifm-color-primary-lighter: #9c93f9;
   --ifm-color-primary-lightest: #c4befb;
 
-  /* 字体：中文优化系统字体栈 */
-  --ifm-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB',
+  --site-gradient: linear-gradient(115deg, #6b5bf5 0%, #8b5cf6 45%, #22d3ee 100%);
+  --site-aurora-1: rgba(107, 91, 245, 0.2);
+  --site-aurora-2: rgba(34, 211, 238, 0.16);
+  --site-aurora-3: rgba(217, 70, 239, 0.08);
+  --site-grid-line: rgba(107, 91, 245, 0.09);
+  --site-surface: #ffffff;
+  --site-border: rgba(60, 60, 100, 0.14);
+
+  --ifm-font-family-base: 'Space Grotesk', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei',
+    'Noto Sans SC', sans-serif;
+  --ifm-heading-font-family: 'Space Grotesk', 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', 'Noto Sans SC', sans-serif;
-  --ifm-font-family-monospace: ui-monospace, SFMono-Regular, 'JetBrains Mono',
-    Menlo, Consolas, 'Liberation Mono', monospace;
+  --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, SFMono-Regular,
+    Menlo, Consolas, monospace;
   --ifm-heading-font-weight: 700;
   --ifm-code-font-size: 95%;
 
-  --ifm-navbar-background-color: rgba(255, 255, 255, 0.82);
-  --ifm-footer-background-color: #0d1017;
+  --ifm-navbar-background-color: rgba(255, 255, 255, 0.75);
+  --ifm-footer-background-color: #0a0c12;
   --ifm-card-background-color: #ffffff;
 
-  --ifm-global-radius: 0.6rem;
+  --ifm-global-radius: 0.75rem;
   --docusaurus-highlighted-code-line-bg: rgba(148, 138, 251, 0.25);
 }
 
@@ -40,58 +54,198 @@
   --ifm-color-primary-lighter: #b7b2fd;
   --ifm-color-primary-lightest: #d9d6fe;
 
-  --ifm-background-color: #0b0d14;
+  --site-gradient: linear-gradient(115deg, #a49efc 0%, #8b5cf6 45%, #5eead4 100%);
+  --site-aurora-1: rgba(107, 91, 245, 0.32);
+  --site-aurora-2: rgba(34, 211, 238, 0.18);
+  --site-aurora-3: rgba(217, 70, 239, 0.12);
+  --site-grid-line: rgba(139, 124, 246, 0.08);
+  --site-surface: #12151f;
+  --site-border: rgba(160, 160, 200, 0.14);
+
+  --ifm-background-color: #08090f;
   --ifm-background-surface-color: #12151f;
   --ifm-card-background-color: #12151f;
-  --ifm-navbar-background-color: rgba(11, 13, 20, 0.78);
-  --ifm-footer-background-color: #090b11;
+  --ifm-navbar-background-color: rgba(8, 9, 15, 0.7);
+  --ifm-footer-background-color: #06070c;
 
   --ifm-font-color-base: #d7dbe6;
   --ifm-font-color-secondary: #9aa1b2;
-  --ifm-heading-color: #f2f4f9;
+  --ifm-heading-color: #f4f6fb;
 
-  --ifm-color-emphasis-100: #161927;
-  --ifm-color-emphasis-200: #1f2333;
+  --ifm-color-emphasis-100: #141724;
+  --ifm-color-emphasis-200: #1e2231;
   --ifm-color-emphasis-300: #2a2f44;
 
-  --ifm-toc-border-color: #1f2333;
+  --ifm-toc-border-color: #1e2231;
   --ifm-table-border-color: #242940;
   --ifm-menu-color: #aab1c2;
   --ifm-menu-color-active: #b7b2fd;
   --ifm-navbar-link-color: #b6bccb;
-  --ifm-navbar-link-hover-color: #e8eaf2;
+  --ifm-navbar-link-hover-color: #eef0f7;
 
   --docusaurus-highlighted-code-line-bg: rgba(148, 138, 251, 0.28);
 }
 
-/* ========== 全局细节 ========== */
-
-/* 导航栏毛玻璃效果 */
-.navbar {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(128, 128, 160, 0.12);
+/* ========== 公告栏：渐变横幅 ========== */
+div[class*='announcementBar'] {
+  background: linear-gradient(90deg, #5b4ff0, #8b5cf6 50%, #0ea5c9) !important;
+  color: #fff !important;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+div[class*='announcementBar'] button {
+  color: #fff !important;
 }
 
-/* 文章标题排版 */
+/* ========== 导航栏：玻璃拟态 ========== */
+.navbar {
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom: 1px solid var(--site-border);
+  box-shadow: none;
+}
+
+.navbar__title {
+  background: var(--site-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* 导航链接：胶囊悬停态 */
+.navbar__link {
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.7rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.navbar__link:hover {
+  background: rgba(139, 124, 246, 0.1);
+}
+.navbar__link--active {
+  color: var(--ifm-color-primary);
+  background: rgba(139, 124, 246, 0.12);
+}
+
+/* ========== 文档区排版 ========== */
 article h1 {
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  font-size: 2.1rem;
 }
 
 article h2 {
   letter-spacing: -0.015em;
-  margin-top: 2.4rem;
+  margin-top: 2.6rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--site-border);
 }
 
-/* 表格：圆角与分隔线 */
+article h2 .hash-link,
+article h1 .hash-link {
+  color: var(--ifm-color-primary);
+}
+
+/* 正文链接：渐变下划线 */
+.markdown a {
+  text-decoration: none;
+  background-image: linear-gradient(90deg, var(--ifm-color-primary), #22d3ee);
+  background-size: 0% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.2s ease;
+  padding-bottom: 1px;
+}
+.markdown a:hover {
+  background-size: 100% 2px;
+}
+
+/* 行内代码 */
+.markdown code {
+  border: 1px solid rgba(139, 124, 246, 0.25);
+  background: rgba(139, 124, 246, 0.08);
+  border-radius: 0.4rem;
+  padding: 0.15em 0.4em;
+}
+
+/* 表格 */
 article table {
   display: table;
   width: 100%;
   border-radius: var(--ifm-global-radius);
   overflow: hidden;
+  border: 1px solid var(--site-border);
 }
 
-/* 细滚动条（WebKit） */
+/* ========== 侧边栏 ========== */
+.menu__link {
+  border-radius: 0.55rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.menu__link:hover {
+  background: rgba(139, 124, 246, 0.08);
+}
+.menu__link--active:not(.menu__list-item-collapsed) {
+  background: linear-gradient(
+    90deg,
+    rgba(107, 91, 245, 0.16),
+    rgba(34, 211, 238, 0.08)
+  );
+  color: var(--ifm-menu-color-active);
+  font-weight: 600;
+}
+.menu__caret:before {
+  opacity: 0.6;
+}
+
+/* ========== 右侧目录（TOC） ========== */
+.table-of-contents__link--active {
+  color: var(--ifm-color-primary);
+  font-weight: 600;
+}
+.table-of-contents__link:hover {
+  color: var(--ifm-color-primary-light);
+}
+
+/* ========== 分页（上一页/下一页） ========== */
+.pagination-nav__link {
+  border: 1px solid var(--site-border);
+  border-radius: 0.85rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+.pagination-nav__link:hover {
+  border-color: rgba(139, 124, 246, 0.55);
+  box-shadow: 0 8px 24px rgba(107, 91, 245, 0.16);
+  transform: translateY(-2px);
+}
+
+/* ========== 面包屑 ========== */
+.breadcrumbs__item--active .breadcrumbs__link {
+  background: rgba(139, 124, 246, 0.12);
+  color: var(--ifm-color-primary);
+  border-radius: 999px;
+}
+.breadcrumbs__link {
+  border-radius: 999px;
+}
+
+/* ========== 代码块：始终深色 ========== */
+.theme-code-block {
+  border-radius: 0.9rem !important;
+  border: 1px solid rgba(139, 124, 246, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* ========== 页脚 ========== */
+.footer {
+  border-top: 2px solid transparent;
+  border-image: linear-gradient(90deg, #5b4ff0, #8b5cf6 50%, #0ea5c9) 1;
+  font-family: var(--ifm-font-family-base);
+}
+
+/* ========== 细滚动条 ========== */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -107,9 +261,11 @@ article table {
   background: transparent;
 }
 
-/* ========== 代码块：始终深色（科技风） ========== */
-.theme-code-block {
-  border-radius: 0.75rem !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+/* ========== 无障碍：减少动态效果 ========== */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-

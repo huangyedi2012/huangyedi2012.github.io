@@ -11,21 +11,122 @@ const TOPICS = [
     id: 'llm',
     emoji: '🧠',
     title: 'LLM 原理与实践',
-    description: 'LLM 基础原理、训练（预训练 / 微调 / 对齐）、推理加速与 Agent 相关内容。',
+    description:
+      '从 Transformer 到 Agent：基础原理、预训练与对齐、推理加速、智能体开发，构建完整的 LLM 知识体系。',
     tags: ['Transformer', '预训练', '推理', 'Agent'],
+    accent: 'violet',
   },
   {
     id: 'jev',
     emoji: '⚡',
     title: 'JEV 模型',
-    description: 'JEV（System One 模型）的基本用法与开源训练原理。',
+    description:
+      'JEV（System One 模型）的基本用法、核心能力与开源训练原理，快速上手并理解其内部机制。',
     tags: ['System One', '用法', '训练原理'],
+    accent: 'cyan',
   },
 ];
 
+const FEATURES = [
+  {
+    emoji: '🧭',
+    title: '原理深挖',
+    description: '不止 How，更讲 Why。用直觉化的方式拆解模型内部机制。',
+  },
+  {
+    emoji: '🛠️',
+    title: '实践导向',
+    description: '可复现的代码、流程与踩坑记录，读完就能上手。',
+  },
+  {
+    emoji: '🔄',
+    title: '持续更新',
+    description: '跟进开源社区最新进展，内容随技术演进迭代。',
+  },
+];
+
+function Aurora() {
+  return (
+    <div className={styles.aurora} aria-hidden="true">
+      <div className={clsx(styles.blob, styles.blob1)} />
+      <div className={clsx(styles.blob, styles.blob2)} />
+      <div className={clsx(styles.blob, styles.blob3)} />
+      <div className={styles.gridBg} />
+    </div>
+  );
+}
+
+function Terminal() {
+  return (
+    <div className={styles.terminal}>
+      <div className={styles.terminalHeader}>
+        <span className={clsx(styles.dot, styles.dotRed)} />
+        <span className={clsx(styles.dot, styles.dotYellow)} />
+        <span className={clsx(styles.dot, styles.dotGreen)} />
+        <span className={styles.terminalTitle}>timliao@blog — zsh</span>
+      </div>
+      <div className={styles.terminalBody}>
+        <p>
+          <span className={styles.tPrompt}>$</span> pip install jev
+        </p>
+        <p className={styles.tDim}>
+          ✓ jev-0.1.0 installed successfully
+        </p>
+        <p>
+          <span className={styles.tPrompt}>$</span> python demo.py --topic jev
+        </p>
+        <p className={styles.tDim}>▸ loading jev-base ............ ok</p>
+        <p className={styles.tDim}>▸ system one 模型就绪</p>
+        <p>
+          <span className={styles.tPrompt}>$</span>{' '}
+          <span className={styles.tCursor}>▊</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Hero() {
+  const {siteConfig} = useDocusaurusContext();
+  return (
+    <header className={styles.hero}>
+      <Aurora />
+      <div className={clsx('container', styles.heroInner)}>
+        <div className={styles.heroText}>
+          <span className={styles.heroBadge}>
+            🚀 AI 主题博客 · 全新改版上线
+          </span>
+          <Heading as="h1" className={clsx('hero__title', styles.heroTitle)}>
+            {siteConfig.title}
+          </Heading>
+          <p className={styles.heroSubtitle}>
+            {siteConfig.tagline}
+            深入原理，动手实践，一起搞懂 AI 的底层逻辑。
+          </p>
+          <div className={styles.heroButtons}>
+            <Link className={clsx('button', styles.btnPrimary)} to="/llm">
+              开始阅读 →
+            </Link>
+            <Link
+              className={clsx('button', styles.btnGhost)}
+              href="https://github.com/huangyedi2012">
+              GitHub
+            </Link>
+          </div>
+        </div>
+        <div className={styles.heroVisual}>
+          <Terminal />
+        </div>
+      </div>
+    </header>
+  );
+}
+
 function TopicCard({topic}) {
   return (
-    <Link className={clsx('card', styles.topicCard)} to={`/${topic.id}`}>
+    <Link
+      className={clsx('card', styles.topicCard, styles[topic.accent])}
+      to={`/${topic.id}`}>
       <div className="card__header">
         <Heading as="h2" className={styles.topicTitle}>
           <span className={styles.topicEmoji}>{topic.emoji}</span> {topic.title}
@@ -35,38 +136,67 @@ function TopicCard({topic}) {
         <p>{topic.description}</p>
         <div className={styles.tagRow}>
           {topic.tags.map((tag) => (
-            <span key={tag} className={`badge badge--secondary ${styles.tag}`}>
+            <span key={tag} className={styles.tag}>
               {tag}
             </span>
           ))}
         </div>
+        <span className={styles.readMore}>阅读主题 →</span>
       </div>
     </Link>
+  );
+}
+
+function Features() {
+  return (
+    <section className={styles.features}>
+      <div className="container">
+        <div className={styles.featureGrid}>
+          {FEATURES.map((f) => (
+            <div key={f.title} className={styles.featureItem}>
+              <span className={styles.featureEmoji}>{f.emoji}</span>
+              <h3 className={styles.featureTitle}>{f.title}</h3>
+              <p className={styles.featureDesc}>{f.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GithubCta() {
+  return (
+    <section className={styles.ctaSection}>
+      <div className="container">
+        <div className={styles.ctaBox}>
+          <div>
+            <h3 className={styles.ctaTitle}>在 GitHub 上关注本站</h3>
+            <p className={styles.ctaDesc}>
+              所有文章内容开源，发现错误或想补充内容欢迎提 Issue / PR。
+            </p>
+          </div>
+          <Link
+            className={clsx('button', styles.btnPrimary)}
+            href="https://github.com/huangyedi2012/huangyedi2012.github.io">
+            ⭐ 访问仓库
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }
 
 export default function Home() {
   const {siteConfig} = useDocusaurusContext();
   return (
-    <Layout
-      title="首页"
-      description="AI 主题博客：LLM / JEV 及更多">
-      <header className={clsx('hero', styles.heroBanner)}>
-        <div className="container">
-          <span className={styles.heroBadge}>🚀 AI 主题博客 · 持续更新中</span>
-          <Heading as="h1" className={clsx('hero__title', styles.heroTitle)}>
-            {siteConfig.title}
-          </Heading>
-          <p className={clsx('hero__subtitle', styles.heroSubtitle)}>
-            {siteConfig.tagline}
-          </p>
-        </div>
-      </header>
+    <Layout title="首页" description={siteConfig.tagline}>
+      <Hero />
       <main>
         <section className={styles.topics}>
           <div className="container">
             <Heading as="h2" className={styles.sectionTitle}>
-              主题
+              探索主题
             </Heading>
             <div className={styles.topicGrid}>
               {TOPICS.map((topic) => (
@@ -75,6 +205,8 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <Features />
+        <GithubCta />
       </main>
     </Layout>
   );
