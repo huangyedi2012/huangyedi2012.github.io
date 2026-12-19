@@ -8,23 +8,20 @@
 
 ```
 .
-├── docs-llm/                  # 主题一：LLM 原理与实践 → /llm
-│   ├── 01-principles/         # 基础原理（Transformer、Scaling Law…）
-│   ├── 02-training/           # 训练（预训练、微调与对齐）
-│   ├── 03-inference/          # 推理（解码策略、KV Cache…）
-│   └── 04-agents/             # Agent
-├── docs-jev/                  # 主题二：JEV 模型 → /jev
-│   ├── 01-usage/              # 基本用法
-│   └── 02-training/           # 训练原理
+├── docs-llm-basics/           # 主题一：LLM 基础 → /llm-basics（Transformer、Scaling Law…）
+├── docs-llm-training/         # 主题二：LLM 训练 → /llm-training（预训练、微调与对齐）
+├── docs-llm-inference/        # 主题三：LLM 推理 → /llm-inference（解码策略、KV Cache…）
+├── docs-agents/               # 主题四：Agent 开发 → /agents（工具调用、MCP…）
+├── docs-jev/                  # 主题五：JEV 模型 → /jev（基本用法、训练原理）
 ├── src/pages/index.js         # 首页 = 主题导航页（卡片）
-├── docusaurus.config.js       # 站点配置（导航栏"主题"下拉菜单）
+├── docusaurus.config.js       # 站点配置（导航栏"主题"下拉菜单 + 重定向）
 └── .github/workflows/deploy.yml  # 推送到 main 自动构建部署
 ```
 
 ## 如何新增一个主题（如 `foo`）
 
 1. 新建目录 `docs-foo/`，放入文章（侧边栏按目录自动生成）
-2. 新建 `sidebars-foo.js`（可复制 `sidebars-llm.js`，改个 key 名）
+2. 新建 `sidebars-foo.js`（可复制 `sidebars-jev.js`，改个 key 名）
 3. 在 `docusaurus.config.js` 的 `plugins` 中复制一个 docs 实例：
    `id: 'foo'`, `path: 'docs-foo'`, `routeBasePath: 'foo'`, `sidebarPath: './sidebars-foo.js'`
 4. 在 navbar 的「主题」dropdown 和 footer 中各加一行 `{label: 'Foo', to: '/foo'}`

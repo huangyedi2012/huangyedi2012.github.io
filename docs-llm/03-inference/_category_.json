@@ -1,8 +1,0 @@
-{
-  "label": "推理",
-  "position": 3,
-  "link": {
-    "type": "generated-index",
-    "description": "解码策略、KV Cache、量化与推理加速"
-  }
-}

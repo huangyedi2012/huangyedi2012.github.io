@@ -10,12 +10,32 @@ import {themes as prismThemes} from 'prism-react-renderer';
 
 // 主题列表：新增主题时在这里加一条 docs 实例 + 导航下拉项 + 首页卡片即可
 const topics = {
-  llm: {
-    label: 'LLM 原理与实践',
-    description: 'LLM 基础原理、训练、推理与 Agent 相关内容',
+  llmBasics: {
+    id: 'llm-basics',
+    label: 'LLM 基础',
+    description: 'Transformer、注意力机制、Scaling Law 等大语言模型基本原理',
     emoji: '🧠',
   },
+  llmTraining: {
+    id: 'llm-training',
+    label: 'LLM 训练',
+    description: '预训练、微调（SFT）与对齐（RLHF / DPO）等训练技术',
+    emoji: '🏋️',
+  },
+  llmInference: {
+    id: 'llm-inference',
+    label: 'LLM 推理',
+    description: '解码策略、KV Cache、量化与推理加速',
+    emoji: '🚀',
+  },
+  agents: {
+    id: 'agents',
+    label: 'Agent 开发',
+    description: '工具调用、规划、记忆与多智能体协作',
+    emoji: '🤖',
+  },
   jev: {
+    id: 'jev',
     label: 'JEV 模型',
     description: 'JEV（System One 模型）的基本用法与开源训练原理',
     emoji: '⚡',
@@ -68,10 +88,43 @@ const config = {
       '@docusaurus/plugin-content-docs',
       /** @type {import('@docusaurus/plugin-content-docs').Options} */
       {
-        id: 'llm',
-        path: 'docs-llm',
-        routeBasePath: 'llm',
-        sidebarPath: './sidebars-llm.js',
+        id: 'llm-basics',
+        path: 'docs-llm-basics',
+        routeBasePath: 'llm-basics',
+        sidebarPath: './sidebars-llm-basics.js',
+        editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      /** @type {import('@docusaurus/plugin-content-docs').Options} */
+      {
+        id: 'llm-training',
+        path: 'docs-llm-training',
+        routeBasePath: 'llm-training',
+        sidebarPath: './sidebars-llm-training.js',
+        editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      /** @type {import('@docusaurus/plugin-content-docs').Options} */
+      {
+        id: 'llm-inference',
+        path: 'docs-llm-inference',
+        routeBasePath: 'llm-inference',
+        sidebarPath: './sidebars-llm-inference.js',
+        editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      /** @type {import('@docusaurus/plugin-content-docs').Options} */
+      {
+        id: 'agents',
+        path: 'docs-agents',
+        routeBasePath: 'agents',
+        sidebarPath: './sidebars-agents.js',
         editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
       },
     ],
@@ -84,6 +137,16 @@ const config = {
         routeBasePath: 'jev',
         sidebarPath: './sidebars-jev.js',
         editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
+      },
+    ],
+    // 旧 /llm 路径重定向到新的 /llm-basics
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        redirects: [
+          {from: '/llm', to: '/llm-basics'},
+          {from: '/llm/:subpath*', to: '/llm-basics'},
+        ],
       },
     ],
   ],
@@ -116,7 +179,10 @@ const config = {
             label: '主题',
             position: 'left',
             items: [
-              {label: topics.llm.label, to: '/llm'},
+              {label: topics.llmBasics.label, to: '/llm-basics'},
+              {label: topics.llmTraining.label, to: '/llm-training'},
+              {label: topics.llmInference.label, to: '/llm-inference'},
+              {label: topics.agents.label, to: '/agents'},
               {label: topics.jev.label, to: '/jev'},
             ],
           },
@@ -134,7 +200,10 @@ const config = {
           {
             title: '主题',
             items: [
-              {label: topics.llm.label, to: '/llm'},
+              {label: topics.llmBasics.label, to: '/llm-basics'},
+              {label: topics.llmTraining.label, to: '/llm-training'},
+              {label: topics.llmInference.label, to: '/llm-inference'},
+              {label: topics.agents.label, to: '/agents'},
               {label: topics.jev.label, to: '/jev'},
             ],
           },

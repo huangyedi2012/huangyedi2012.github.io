@@ -1,8 +1,0 @@
-{
-  "label": "Agent",
-  "position": 4,
-  "link": {
-    "type": "generated-index",
-    "description": "工具调用、规划与多智能体协作"
-  }
-}

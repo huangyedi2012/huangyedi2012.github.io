@@ -1,8 +1,0 @@
-{
-  "label": "训练",
-  "position": 2,
-  "link": {
-    "type": "generated-index",
-    "description": "预训练、微调与对齐技术"
-  }
-}

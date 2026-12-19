@@ -8,22 +8,39 @@ import styles from './index.module.css';
 // 主题目录：新增主题时加一条即可自动出现在首页
 const TOPICS = [
   {
-    id: 'llm',
+    id: 'llm-basics',
     emoji: '🧠',
-    title: 'LLM 原理与实践',
-    description:
-      '从 Transformer 到 Agent：基础原理、预训练与对齐、推理加速、智能体开发，构建完整的 LLM 知识体系。',
-    tags: ['Transformer', '预训练', '推理', 'Agent'],
-    accent: 'violet',
+    title: 'LLM 基础',
+    description: 'Transformer、注意力机制、Scaling Law 等大语言模型基本原理。',
+    tags: ['Transformer', '注意力机制', 'Scaling Law'],
+  },
+  {
+    id: 'llm-training',
+    emoji: '🏋️',
+    title: 'LLM 训练',
+    description: '预训练、微调（SFT）与对齐（RLHF / DPO）等训练技术。',
+    tags: ['预训练', 'SFT', 'RLHF / DPO'],
+  },
+  {
+    id: 'llm-inference',
+    emoji: '🚀',
+    title: 'LLM 推理',
+    description: '解码策略、KV Cache、量化与推理加速。',
+    tags: ['解码策略', 'KV Cache', '量化'],
+  },
+  {
+    id: 'agents',
+    emoji: '🤖',
+    title: 'Agent 开发',
+    description: '工具调用、规划、记忆与多智能体协作。',
+    tags: ['ReAct', 'MCP', '多智能体'],
   },
   {
     id: 'jev',
     emoji: '⚡',
     title: 'JEV 模型',
-    description:
-      'JEV（System One 模型）的基本用法、核心能力与开源训练原理，快速上手并理解其内部机制。',
+    description: 'JEV（System One 模型）的基本用法与开源训练原理。',
     tags: ['System One', '用法', '训练原理'],
-    accent: 'cyan',
   },
 ];
 
@@ -104,7 +121,7 @@ function Hero() {
             深入原理，动手实践，一起搞懂 AI 的底层逻辑。
           </p>
           <div className={styles.heroButtons}>
-            <Link className={clsx('button', styles.btnPrimary)} to="/llm">
+            <Link className={clsx('button', styles.btnPrimary)} to="/llm-basics">
               开始阅读 →
             </Link>
             <Link
@@ -124,9 +141,7 @@ function Hero() {
 
 function TopicCard({topic}) {
   return (
-    <Link
-      className={clsx('card', styles.topicCard, styles[topic.accent])}
-      to={`/${topic.id}`}>
+    <Link className={clsx('card', styles.topicCard)} to={`/${topic.id}`}>
       <div className="card__header">
         <Heading as="h2" className={styles.topicTitle}>
           <span className={styles.topicEmoji}>{topic.emoji}</span> {topic.title}
