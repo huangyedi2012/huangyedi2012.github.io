@@ -8,6 +8,7 @@ const TOPICS = [
   {id: 'llm-training', label: 'LLM 训练'},
   {id: 'llm-inference', label: 'LLM 推理'},
   {id: 'agents', label: 'Agent 开发'},
+  {id: 'models', label: '基座模型'},
   {id: 'jev', label: 'Jev 模型'},
 ];
 
