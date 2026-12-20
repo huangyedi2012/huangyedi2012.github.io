@@ -36,6 +36,8 @@ Shanghua Gao 的**递归自我改进研究循环**（AutoScientists 的下一代
 
 `effort` 参数控制读到第几层：`low`（16 层，中位 24 ms）、`medium`（20 层）、`high`（32 层）、`auto`（首个足够自信的层退出，27B 对应 48/56/64 层）。
 
+循环的谱系、适用条件与已知边界，见本站[自我改进循环与研究自动化](../../../02-training/rsi-loops.md)。
+
 ## 原文
 
 - [RSI-Jev 仓库](https://github.com/Shanghua-Gao/RSI-Jev)

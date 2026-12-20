@@ -105,6 +105,8 @@ $$
 原文致谢里写明：question-list-first 的排布学自 **FlexDM** 与 jev-brain；"共享块 + 分支 + 双向 global 层"的规则学自 **Sieve-31B-v3**。社区方案是站在彼此肩膀上的——这也正是[蒸馏链与权重平均](../../overview.md)之外，另一条清晰的传承线。
 :::
 
+RSI 的谱系（从 I.J. Good 的思想实验到 agent 跑研究）、为什么决策模型特别适合这种循环、以及它的已知边界，见训练原理主题下的[自我改进循环与研究自动化](../../../02-training/rsi-loops.md)。
+
 ## 结果
 
 - Decision Index 0.3 public（37 benchmarks）**75.0**（官方 kit）；

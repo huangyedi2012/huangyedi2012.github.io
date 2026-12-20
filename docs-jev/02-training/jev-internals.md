@@ -216,4 +216,4 @@ $K = 1$ 时单独返回 1。三个选项、最大概率 0.8 时算得 0.7——�
 - Hydragen（Juravsky et al., 2024）、DeFT（Yao et al., 2024）——共享前缀 / 树形注意力推理的先前工作
 - FIRST（Reddy et al., 2024）——listwise 排序读出头
 - Gneiting & Raftery, [*Strictly Proper Scoring Rules, Prediction, and Estimation*](https://doi.org/10.1198/016214506000001437)（2007）；Guo et al., [*On Calibration of Modern Neural Networks*](https://arxiv.org/abs/1706.04599)（2017）
-- 上一篇：[Jev 是怎么训练出来的](./training-pipeline.md)；下一篇：[开源复现综述](../03-open-source/overview.md)
+- 上一篇：[Jev 是怎么训练出来的](./training-pipeline.md)；下一篇：[自我改进循环与研究自动化](./rsi-loops.md)

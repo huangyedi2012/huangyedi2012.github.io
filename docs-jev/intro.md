@@ -142,7 +142,8 @@ Jev 本身是闭源的，只能通过托管 API 使用，权重和训练细节�
 3. [使用模式](./01-usage/patterns.md)——怎么把 Jev 用对，以及怎么和 LLM 配合。
 4. [Jev 是怎么训练出来的](./02-training/training-pipeline.md)——RLCD 的原理：从预训练模型到校准的决策分布。
 5. [推断的架构：Jev 内部长什么样](./02-training/jev-internals.md)——从 API 黑盒行为反推内部结构：共享 state、隔离分支、读出头与可能的 MoE。
-6. [开源复现综述](./03-open-source/overview.md)——开源社区的复刻配方、训练流程与可复现评测，内含各模型方案子章节。
+6. [自我改进循环与研究自动化](./02-training/rsi-loops.md)——RSI 的谱系、纪律与边界：Karpo 和 RSI-Jev 是怎么"自己超越自己"的。
+7. [开源复现综述](./03-open-source/overview.md)——开源社区的复刻配方、训练流程与可复现评测，内含各模型方案子章节。
 
 ## 延伸阅读
 
