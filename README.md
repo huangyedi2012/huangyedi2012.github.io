@@ -9,6 +9,7 @@
 ```
 .
 ├── docs-llm-basics/           # 主题一：LLM 基础 → /llm-basics（Transformer、Scaling Law…）
+├── docs-models/               # 主题六：基座模型 → /models（Gemma 4、Qwen3.8 架构解读）
 ├── docs-llm-training/         # 主题二：LLM 训练 → /llm-training（预训练、微调与对齐）
 ├── docs-llm-inference/        # 主题三：LLM 推理 → /llm-inference（解码策略、KV Cache…）
 ├── docs-agents/               # 主题四：Agent 开发 → /agents（工具调用、MCP…）

@@ -42,6 +42,12 @@ const topics = {
     description: '工具调用、规划、记忆与多智能体协作',
     emoji: '🤖',
   },
+  models: {
+    id: 'models',
+    label: '基座模型',
+    description: 'Gemma 4、Qwen3.8 等开源基座模型的架构解读',
+    emoji: '🏛️',
+  },
   jev: {
     id: 'jev',
     label: 'Jev 模型',
@@ -148,6 +154,19 @@ const config = {
       '@docusaurus/plugin-content-docs',
       /** @type {import('@docusaurus/plugin-content-docs').Options} */
       {
+        id: 'models',
+        path: 'docs-models',
+        routeBasePath: 'models',
+        sidebarPath: './sidebars-models.js',
+        ...mathPlugins,
+
+        editUrl: 'https://github.com/huangyedi2012/huangyedi2012.github.io/edit/main/',
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      /** @type {import('@docusaurus/plugin-content-docs').Options} */
+      {
         id: 'jev',
         path: 'docs-jev',
         routeBasePath: 'jev',
@@ -208,6 +227,7 @@ const config = {
               {label: topics.llmTraining.label, to: '/llm-training'},
               {label: topics.llmInference.label, to: '/llm-inference'},
               {label: topics.agents.label, to: '/agents'},
+              {label: topics.models.label, to: '/models'},
               {label: topics.jev.label, to: '/jev'},
             ],
           },
@@ -229,6 +249,7 @@ const config = {
               {label: topics.llmTraining.label, to: '/llm-training'},
               {label: topics.llmInference.label, to: '/llm-inference'},
               {label: topics.agents.label, to: '/agents'},
+              {label: topics.models.label, to: '/models'},
               {label: topics.jev.label, to: '/jev'},
             ],
           },

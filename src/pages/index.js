@@ -36,6 +36,13 @@ const TOPICS = [
     tags: ['ReAct', 'MCP', '多智能体'],
   },
   {
+    id: 'models',
+    emoji: '🏛️',
+    title: '基座模型',
+    description: 'Gemma 4、Qwen3.8 等开源基座模型的架构解读，以及决策模型为什么选它们。',
+    tags: ['Gemma 4', 'Qwen3.8', '混合注意力'],
+  },
+  {
     id: 'jev',
     emoji: '⚡',
     title: 'Jev 模型',
