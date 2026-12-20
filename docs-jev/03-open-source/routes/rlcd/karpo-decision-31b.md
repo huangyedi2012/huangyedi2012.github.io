@@ -20,11 +20,17 @@ Karpo Research（MachinePulse）于 2026-11-13 发布的多模态决策模型，
 
 ## 训练方法：RSI 循环
 
-**RSI（recursive self-improvement）** 多轮循环，每轮三步：
+**RSI（recursive self-improvement）** 是团队给这套循环起的名字：一轮接一轮地跑，每个决策都尽量在模型没见过的问题上做。
 
-1. **训练候选**：full fine-tuning 与 LoRA 两种 regime 各训若干候选；
-2. **打分**：public suite 与自建 unseen-domain 评测集按 **6:4** 加权——unseen-domain 集（10 categories、283 subcategories）**只用于打分、不用于训练**，防止过拟合到评测；
-3. **Model Fusion**：把 5 个 checkpoint 做 uniform average（model soup）——3 个来自全参微调、2 个来自 LoRA（LoRA 权重先 fold 再平均）。**只在加权分胜过当前模型时才替换**，融合后不再继续训练。
+![RSI 循环图：① 训练候选 → ② 打分 → ③ 融合 → ④ 与当前模型比较；只有领先才替换](/img/karpo-rsi-loop.svg)
+
+*图：一轮 RSI——训练候选、逐一打分、融合出候选、与当前模型比较（源自 Karpo 原文）*
+
+**怎么读这张图：**
+
+- **四个步骤**：① 训练候选——full fine-tuning 与 LoRA 两种 regime、多个训练长度各出若干候选；② 在 public suite 与 unseen domains 上给每个候选打分——unseen-domain 评测集（10 categories、283 subcategories）**只用于打分、不用于训练**，防止过拟合到评测；③ 把入选的 checkpoint 融合成一组权重（fused candidate）——本轮是 5 个 checkpoint 的 uniform average（model soup）：3 个来自全参微调、2 个来自 LoRA（LoRA 权重先 fold 再平均），融合后不再继续训练；④ 与当前模型比较——同技能结果（public suite）占 **60%**、新领域结果（unseen domains）占 **40%**，与 Decision Index Full 分的口径一致；
+- **第 4 步的两种结果**：领先（Ahead）才升级，且下一轮必须打败它；没领先（Not ahead）就维持现状，fused candidate 直接丢弃；
+- **图底结论**："新模型只有在打败当前模型时才被替换"。Karpo Decision 31B 是第一个这样升级出来的模型；发布后的每一轮都没有再打败过它。
 
 纪律细节：接受规则先于运行固定；每臂 2 个随机 seed，差异落在 seed 噪声内视为平局（同 recipe 不同 seed 差 1.4 点：72.05% vs 70.62%）；TIES/DARE/layer-wise scaling/进化搜索 merge 都试过，均不超过 uniform average。
 
