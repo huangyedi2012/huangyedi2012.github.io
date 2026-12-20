@@ -32,12 +32,39 @@ Karpo Research（MachinePulse）于 2026-11-13 发布的多模态决策模型，
 - **第 4 步的两种结果**：领先（Ahead）才升级，且下一轮必须打败它；没领先（Not ahead）就维持现状，fused candidate 直接丢弃；
 - **图底结论**："新模型只有在打败当前模型时才被替换"。Karpo Decision 31B 是第一个这样升级出来的模型；发布后的每一轮都没有再打败过它。
 
-纪律细节：接受规则先于运行固定；每臂 2 个随机 seed，差异落在 seed 噪声内视为平局（同 recipe 不同 seed 差 1.4 点：72.05% vs 70.62%）；TIES/DARE/layer-wise scaling/进化搜索 merge 都试过，均不超过 uniform average。
+纪律细节：接受规则先于运行固定；每臂 2 个随机 seed，差异落在 seed 噪声内视为平局（同 recipe 不同 seed 差 1.4 点：72.05% vs 70.62%）。
 
-## RLCD 与损失
+## Model Fusion：五个 checkpoint 平均成一个
 
-- **RLCD**（Reinforcement Learning for Calibrated Decisions）：reward 是对完整概率分布的 **strictly proper scoring rule**；标签有分歧时保留分布、不让它塌缩成 one-hot。
-- **校准**：RLCD 之外，在 held-out 集上按题型拟合温度（per-question-type temperature）；未做 base-rate 校正（提及 EM prior correction 为可选项）。
+RSI 第 ③ 步的融合，学术名叫 **model soup**：把 5 个 checkpoint 的权重**逐个参数取平均**，得到一个候选。本轮的 5 个里，3 个来自全参微调 run、2 个来自独立的 LoRA run——LoRA 训练的是小矩阵（低秩）更新，平均前先把这些更新折入（fold）主干权重。
+
+**为什么平均有效？**
+
+- **早期 checkpoint 泛化更好，后期更特化。** 跨训练阶段平均，等于同时保留两者的长处——原文的数据：公开分持平于最终 checkpoint（75.07 对 75.09），unseen-domain 准确率却是早期 checkpoint 的水平（**72.3% 对 70.7%，+1.6 点**）；
+- **LoRA 负责"多样性"。** LoRA 学得少、忘得也少；来自独立 run 的 checkpoint 彼此差异大于同一 run 内前后 checkpoint，而差异大恰恰有利于权重平均；
+- **融合出来的仍是普通模型**——架构、参数量、推理成本都和单个 checkpoint 一样。
+
+| 模型 | DI public（37 benchmarks） | 内部评测集 | 推理成本 |
+| --- | --- | --- | --- |
+| 最佳单 checkpoint | 75.09 | 70.7% | 1× |
+| **Model Fusion**（5 个平均，发布版） | 75.07 | **72.3%** | 1× |
+
+公开分上，融合版与最终 checkpoint 持平、比进入平均的另外四个高 **0.8–2.5 点**；在比较过的 7 个候选里，没有任何一个在知识准确率或安全性上超过融合版。
+
+**试过但没用的：** TIES、DARE、按层缩放微调更新都没有明确胜过 uniform average；对逐层组合并系数做进化搜索，只在搜索用的那几百题上涨分、held-out 上不涨——搜索本身过拟合了。调整融合权重的六种组合（换权重/换成员/加成员）收益全部落在 seed 噪声内（unseen 72.4–72.7% 对 72.3%），视为平局，保留 uniform average。**融合之后继续训练，每次都更差**——发布后不再训练。
+
+## RLCD：为校准而强化学习
+
+**RLCD**（Reinforcement Learning for Calibrated Decisions）这个词源自 TypeSafe 的发布文章；Karpo 把它落成了具体的训练配方。
+
+- **奖励是对完整概率分布的恰当评分规则。** 与 log loss、Brier 同族（原理见[训练原理](../02-training/training-pipeline.md)）：只有报告真实的置信度才能拿最高分——奖励结构本身在逼模型"诚实"。
+- **标签有分歧时，目标保留分布。** 多个标注不一致的样本不塌缩成 one-hot，而是训练模型输出一个铺开的分布——"这个问题有争议"本身是要学的内容。
+- **"对错奖励"为什么不够。** 对先推理、再输出决策的 LLM，用对/错奖励做强化学习会提升准确率，但同时留下**极端过自信**；在决策概率本身再加一项损失，即可消除这种极端过自信（Yaldiz et al. 2026 的结论，Karpo 采用了）。
+- **按题型拟合温度。** 训练结束后，每个题型在 held-out 集上各拟合一个温度，作为推理期的最后校准。
+
+**校准的边界条件。** 校准只在它被测量的基率（base rate）上成立：部署时基率漂移，置信度会跟着漂移，固定阈值就不再意味着同样的事。发布版**未做基率校正**；一个免标注的可选项是 EM prior correction——用模型在参考数据上的平均预测充当先验做校正，Karpo 尚未在其上测量。
+
+成绩：JevBench 公开题目上 Top-1 ECE **0.023**（置信-准确平均差 2.3 个百分点）；JevBench 校准轴得分 **94.1**，在 261 个排名模型中排第 2。
 
 ## 模型设计
 
