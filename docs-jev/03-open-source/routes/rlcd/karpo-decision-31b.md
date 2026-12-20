@@ -39,7 +39,7 @@ $$
 z = Wh, \qquad p(k) = \frac{\exp(z_k / T)}{\sum_{j \in \text{本题选项}} \exp(z_j / T)}
 $$
 
-softmax 只在当前问题自己的选项上做；$T$ 是**按题型拟合的温度**；logit softcap 沿用基座（见下节第 2 条的展开）。
+softmax 只在当前问题自己的选项上做；$T$ 是**按题型拟合的温度**。
 
 ### 三个实现细节
 
@@ -61,7 +61,7 @@ $$
 2. **数值有界。** logits 永远落在 $[-c, c]$，训练更稳，极端激活不会把损失炸掉；
 3. **置信度封顶。** softmax 之后概率永远到不了数学上严格的 0 或 1——再自信也不会给出"100.0%"，极端过自信被压住。对决策模型这正是想要的性质：永远给"不确定"和翻盘留一条缝。
 
-读出头沿用基座同一个 softcap（kudhab 也是这么做的，$30\tanh(x/30)$，见[蒸馏一章](../distilled/kudhab.md)），从第 0 步起就与基座的数值行为保持一致。
+kudhab 的 readout 同样保留 $30\tanh(x/30)$ 的 softcap（见[蒸馏一章](../distilled/kudhab.md)）——这是 Gemma 系方案的通行做法。
 
 ### 多问题一次前向：先列问题，再读 state
 
@@ -84,7 +84,33 @@ $$
 - **右图，50 个 sliding-window 层**：同一个矩阵，但只允许窗口内读取（真实窗口 1,024 token，图里画成 4）——共享块只读窗口内**更早**的 token（因果）；分支读共享块的**最后 1,023 个 token** 加上自己之前的 token。
 - **图底结论**：页面无论多少问题都只读一次；没有任何问题能看到另一个问题的选项。
 
-工程实现占了大头：打包批次先做一次"计划"（每个分支的 query、可读的共享块 K/V、自己的 K/V，所有层共享这个计划）；分支对共享块的梯度**精确回传**（训练与推理是同一个可微前向）；sliding-window 层用 FlashAttention 4 的 varlen kernel，30k-token 分支布局 fwd+bwd 从 14.7ms 降到 8.5ms；global 层 head dim 512 超出 FlashAttention 上限，自写 Triton kernel 后 global attention 提速 1.8–2×；FP8 + CUDA graphs 把峰值显存从 80GB 降到约 60GB、最快路径中位延迟 73ms（7,100 tok/s）。
+### 工程实现：训练侧
+
+Branch attention 的工程量大头在训练时，五个要点：
+
+- **先计划、后执行。** 每个打包批次只做一次"规划"：列出每个分支的 query、它允许读取的共享块 K/V、以及它自己的 K/V——60 层与激活重算全部复用这一份计划，不再逐层重新决定谁读谁。
+- **梯度精确回传。** 分支读取共享块的 K/V 时，反向传播把每个分支的梯度**精确累加**回共享块，没有任何近似——训练与推理跑的是同一个可微前向。
+- **sliding-window 层：FlashAttention 4 的 varlen kernel。** 整个批次一次调用，query/key 边界各自独立；每个分支能看到共享块的**最后 1,023 个 token**。30k-token 分支布局上，前向 + 反向从 14.7ms 降到 **8.5ms**。
+- **global 层：cuDNN 新 attention kernel。** Gemma 4 的 global 层 head dim 是 512，超出 FlashAttention 支持的 256；改用 cuDNN 的新 kernel，按长度分桶预编译、前向 padding 以保证梯度精确。16k-token 批次上，前向 + 反向比 memory-efficient attention 快约 **4×**。
+- **数值对齐。** 输出与梯度对齐参考实现，误差只在 bf16 舍入范围内。
+
+### 工程实现：推理侧（Serving）
+
+- **一次前向、零解码。** 所有问题的概率出自一次前向，输出 token 为 0；最后一个 global attention 层只在各读出标记处运行，不跑整条序列。
+- **共享 KV 跨问题复用。** 共享块的 K/V 每个请求只算一次，每个分支只追加自己的部分——问题越多，单题越便宜：1k–4k token 的请求里，1 个问题中位 371ms，16–63 个问题合计 653ms（约合每题 10–41ms）。
+- **变长打包，无 padding。** 序列首尾相接打进一次前向（varlen attention，互相不可见）；60 层里 50 层只看最后 1,024 token，所以长请求的注意力成本与 KV 显存大头来自那 10 个 global 层。
+- **FP8 + CUDA graphs。** 线性投影跑 FP8；单问题请求回放启动时捕获的 CUDA graphs，去掉逐 kernel 启动开销。峰值显存 80GB → 约 60GB；全量公开套件 75.0 分与 bf16 相同。
+- **自写 Triton global attention。** RTX PRO 6000（sm_120）上没有支持 head dim 512 的现成 kernel，global 层一度占 32k-token 请求的一半 GPU 时间；自写 flash-attention 前向后提速 1.8–2×，32k 请求从 10.4s 降到 8.0s，答案只有 bf16 噪声级差异（99.8% 相同首选）。
+
+三条 serving 路径在 2,000 请求分层样本（单张 RTX PRO 6000、逐请求）上的实测：
+
+| 路径 | 中位 | 均值 | p80 | p95 | 吞吐 |
+| --- | --- | --- | --- | --- | --- |
+| bf16 | 94 ms | 278 ms | 239 ms | 603 ms | 4,577 tok/s |
+| FP8 + CUDA graphs | 74 ms | 201 ms | 152 ms | 382 ms | 6,344 tok/s |
+| + Triton global attention | **73 ms** | **179 ms** | **148 ms** | **362 ms** | **7,100 tok/s** |
+
+超过 8k token 的请求收益最大：均值延迟从 bf16 的 6.1s 降到 3.6s。
 
 :::note[致敬链]
 原文致谢里写明：question-list-first 的排布学自 **FlexDM** 与 jev-brain；"共享块 + 分支 + 双向 global 层"的规则学自 **Sieve-31B-v3**。社区方案是站在彼此肩膀上的——这也正是[蒸馏链与权重平均](../../overview.md)之外，另一条清晰的传承线。
