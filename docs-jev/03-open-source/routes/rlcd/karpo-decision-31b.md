@@ -88,11 +88,16 @@ $$
 
 ### Branch attention：共享计算、独立作答
 
-序列分两部分：**共享块**（系统轮次 + 问题清单 + state）和每个问题一个**分支**（问题 + 选项 + 读出标记）：
+![Branch attention 示意图：一条序列 = 共享块（system turn + 问题清单 + state）+ 每个问题一个分支；左侧是 10 个 global 层的注意力矩阵，右侧是 50 个 sliding-window 层的注意力矩阵](/img/karpo-branch-attention.svg)
 
-- 分支能看到共享块和自己，**永远看不到别的分支**；共享块只读自己；
-- 每个分支的 **position ids 在共享块末尾重启**——每个问题看到的 state，与它单独被问时完全一样；
-- Gemma 4 的 60 层里，**10 个 global 层在可见范围内双向注意力，50 个 sliding-window 层保持因果**（窗口 1,024 token：分支只能读共享块的最后 1,023 个 token 和自己之前的 token）。
+*图：Branch attention 的注意力矩阵——行是"谁在读"，列是"被谁读"，有色格子 = 该行 token 能读该列 token（源自 Karpo 原文）*
+
+**怎么读这张图：**
+
+- **顶部序列条**：一次请求就是一条序列——**共享块**（system turn + 问题清单 + 常常 10k+ token 的页面 state），之后每个问题一个**分支**（问题 + 选项 + 读出标记）。两条箭头标出 **position ids 在共享块末尾重启**：每个分支从 0 重新数位置，所以每个问题看到的 state，与它单独被问时完全一样。
+- **左图，10 个 global attention 层**：共享块内部的 token 互相可读（双向），但**永远读不到任何分支**；分支能读共享块 + 自己（双向），**读不到别的分支**——深蓝格子是分支 1 读自己，橙红格子是分支 2 读自己，跨分支的区域全是空白。
+- **右图，50 个 sliding-window 层**：同一个矩阵，但只允许窗口内读取（真实窗口 1,024 token，图里画成 4）——共享块只读窗口内**更早**的 token（因果）；分支读共享块的**最后 1,023 个 token** 加上自己之前的 token。
+- **图底结论**：页面无论多少问题都只读一次；没有任何问题能看到另一个问题的选项。
 
 工程实现占了大头：打包批次先做一次"计划"（每个分支的 query、可读的共享块 K/V、自己的 K/V，所有层共享这个计划）；分支对共享块的梯度**精确回传**（训练与推理是同一个可微前向）；sliding-window 层用 FlashAttention 4 的 varlen kernel，30k-token 分支布局 fwd+bwd 从 14.7ms 降到 8.5ms；global 层 head dim 512 超出 FlashAttention 上限，自写 Triton kernel 后 global attention 提速 1.8–2×；FP8 + CUDA graphs 把峰值显存从 80GB 降到约 60GB、最快路径中位延迟 73ms（7,100 tok/s）。
 
