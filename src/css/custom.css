@@ -138,6 +138,11 @@ div[class*='announcementBar'] button {
   color: var(--ifm-navbar-link-color);
   background: transparent;
 }
+/* 移动端抽屉：当前主题高亮，便于在「主题」列表里识别当前位置 */
+.navbar-sidebar .topic-dropdown__item--active {
+  color: var(--ifm-color-primary);
+  font-weight: 700;
+}
 
 /* ========== 文档区排版 ========== */
 article h1 {
