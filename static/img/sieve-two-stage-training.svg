@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 892" role="img" aria-label="Sieve-31B-v4 两阶段训练流程：Stage 1 两个 seed 各做 60 层全部线性投影的全量微调（CE + 0.3 Brier，7,914 步，8×A100 约 108 小时），从 21 个候选中按内部测试集选出 0.35/0.35/0.30 混合；Stage 2 在 Stage 1 权重上训 rank-32 LoRA 300 步（新数据 5,580 条 + replay 与蒸馏项），发布权重 = Stage 1 + 0.75 × (Stage 2 − Stage 1)，最后在校准 split 上拟合全局与 22 个分类温度。">
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">两阶段训练：双 seed 全参微调混合 → rank-32 LoRA 定向改进 → 0.75 合并</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#555555">Stage 1 约 1,735 GPU-hours（8×A100-40GB × 2 runs）· Stage 2 37 GPU-hours（6×A100）· 发布前再拟合温度</text>
+<rect x="22" y="72" width="956" height="220" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="44" cy="96" r="12" fill="#3b82f6"/>
+<text x="44" y="100.5" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="64" y="101" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">Stage 1 · 全量微调（两个 seed 并行，1 epoch）</text>
+<text x="958" y="101" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="end">约 1,735 GPU-hours</text>
+<line x1="38" y1="114" x2="962" y2="114" stroke="#e6eaef" stroke-width="1"/>
+<rect x="40" y="126" width="172" height="122" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="126.0" y="148" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">数据</text>
+<text x="52" y="168" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">1,012,882 条记录</text>
+<text x="52" y="183" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">1,307,608 个问题</text>
+<text x="52" y="198" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">增强：选项置换 / none 增广</text>
+<text x="52" y="213" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">/ 无关干扰项 / 最小对</text>
+<text x="52" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">≤16,384 token 打包；超长丢弃</text>
+<text x="52" y="243" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">（从未截断，实际 0 条丢弃）</text>
+<rect x="232" y="126" width="158" height="122" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="311.0" y="148" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">训练范围</text>
+<text x="244" y="168" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">60 层 decoder 全部</text>
+<text x="244" y="183" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">linear projections</text>
+<text x="244" y="198" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">29.29B 参数</text>
+<text x="244" y="213" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">冻结：token embedding</text>
+<text x="244" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">（与输出层 tied）与所有 norm</text>
+<rect x="410" y="126" width="166" height="122" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="493.0" y="148" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">损失与注意力</text>
+<text x="422" y="168" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">CE（选项标签 logits）</text>
+<text x="422" y="183" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">+ 0.3 × multi-class Brier</text>
+<text x="422" y="198" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">10 global 层双向</text>
+<text x="422" y="213" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">50 滑窗层因果（1,024）</text>
+<text x="422" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">128 记录 / 步</text>
+<rect x="596" y="126" width="166" height="122" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="679.0" y="148" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">优化与数值</text>
+<text x="608" y="168" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">AdamW · lr 2e-6</text>
+<text x="608" y="183" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">betas (0.9, 0.95) · wd 0.01</text>
+<text x="608" y="198" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">裁剪 1.0 · 5% warmup</text>
+<text x="608" y="213" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">→ cosine 衰减到 0.1×</text>
+<text x="608" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">bf16 权重 + Kahan 更新</text>
+<text x="608" y="243" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">Adam 矩 fp32 放 CPU 内存</text>
+<rect x="782" y="126" width="178" height="122" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="871.0" y="148" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">两个随机种子</text>
+<text x="794" y="168" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">seed 0 与 seed 1 各跑一次</text>
+<text x="794" y="183" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">8×NVIDIA A100-SXM4-40GB</text>
+<text x="794" y="198" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">约 108 h / run（108.1 / 108.7）</text>
+<text x="794" y="213" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">7,914 步 = 1 epoch</text>
+<text x="794" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">梯度检查点</text>
+<path d="M 212 187.0 L 230 187.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="230,187.0 224,183.5 224,190.5" fill="#555555"/>
+<path d="M 390 187.0 L 408 187.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="408,187.0 402,183.5 402,190.5" fill="#555555"/>
+<path d="M 576 187.0 L 594 187.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="594,187.0 588,183.5 588,190.5" fill="#555555"/>
+<path d="M 762 187.0 L 780 187.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="780,187.0 774,183.5 774,190.5" fill="#555555"/>
+<text x="40" y="271" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">held-out 监控（6,000 题样本，step 7,914）：seed 0 acc 0.9203 · NLL 0.2045；seed 1 acc 0.9158 · NLL 0.2097 —— 不用于选择权重</text>
+<rect x="22" y="304" width="956" height="144" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="44" cy="328" r="12" fill="#3b82f6"/>
+<text x="44" y="332.5" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="64" y="333" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">权重混合：21 个候选 → W_stage1（内部测试集选，公开榜单不参与）</text>
+<line x1="38" y1="346" x2="962" y2="346" stroke="#e6eaef" stroke-width="1"/>
+<rect x="40" y="358" width="452" height="78" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="54" y="378" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">候选网格：{seed 0, seed 1} × {50%, 100% 步数} × 与基座混合 {0.5, 0.7, 0.85, 1.0} = 16</text>
+<text x="54" y="398" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">{两个终版 run 的平均} × 同 4 档混合 = 4；另加 1 个逐层混合（per-layer blend）= 1</text>
+<text x="54" y="418" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">合计 21 个候选，全部在内部测试集上比较；Decision Index 基准未参与选择</text>
+<path d="M 492 396 L 512 396" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="512,396 506,392.5 506,399.5" fill="#555555"/>
+<rect x="514" y="358" width="446" height="78" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+<text x="737" y="386" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W_stage1 = 0.35 × seed 0 + 0.35 × seed 1 + 0.30 × backbone</text>
+<text x="737" y="412" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="middle">seed 0 / seed 1 都取 step 7,914，与基座按 fp32 加权平均</text>
+<rect x="22" y="460" width="956" height="256" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="44" cy="484" r="12" fill="#3b82f6"/>
+<text x="44" y="488.5" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="64" y="489" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">Stage 2 · rank-32 LoRA 定向改进（起点 = W_stage1）</text>
+<text x="958" y="489" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="end">37 GPU-hours</text>
+<line x1="38" y1="502" x2="962" y2="502" stroke="#e6eaef" stroke-width="1"/>
+<rect x="40" y="514" width="200" height="158" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<rect x="256" y="514" width="376" height="158" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<rect x="648" y="514" width="156" height="158" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<rect x="820" y="514" width="140" height="158" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="140.0" y="536" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">LoRA 适配器</text>
+<text x="52" y="558" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">rank 32 · alpha 32</text>
+<text x="52" y="574" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">fp32 adapters · dropout 0</text>
+<text x="52" y="590" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">decoder projections</text>
+<text x="52" y="606" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">训练后合并进 dense 权重</text>
+<text x="52" y="622" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">同一损失 CE + 0.3×Brier</text>
+<text x="52" y="638" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">同一注意力规则</text>
+<text x="444.0" y="536" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">混合数据 96,000 条（750 步排程，实跑 300 步 × 128 = 38,400 条）</text>
+<text x="270" y="558" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">新数据 5,580 条（占 14.5%）：</text>
+<text x="270" y="575" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">· 钓鱼邮件（链接判定）1,600  ·  stance（VAST train）1,800</text>
+<text x="270" y="592" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">· BANKING77 intents 900  ·  群组排序 780（Habermas 训练队列）</text>
+<text x="270" y="609" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">· 和弦质量 500</text>
+<text x="270" y="626" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">其余约 32,820 条 replay Stage 1 训练数据；其中 1,600 条</text>
+<text x="270" y="643" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">replay 另加 0.2 权重的蒸馏项（朝基座与 Stage 1 权重的缓存预测）</text>
+<text x="270" y="662" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1a1a1a">技能按 Stage 1 权重逐 benchmark 复查选定；未用任何 DI 测试题训练</text>
+<text x="726.0" y="536" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">优化</text>
+<text x="660" y="558" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">AdamW · lr 3e-5</text>
+<text x="660" y="574" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">4% warmup → cosine 0.1×</text>
+<text x="660" y="590" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">按 750 步排程，实跑 300 步</text>
+<text x="660" y="606" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">6×A100-SXM4-40GB</text>
+<text x="660" y="622" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">6 h 10 min</text>
+<text x="890.0" y="536" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">产出</text>
+<text x="890.0" y="562" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1e4e8c" text-anchor="middle">W_stage2</text>
+<text x="830" y="584" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">LoRA delta =</text>
+<text x="830" y="600" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">W_stage2 − W_stage1</text>
+<text x="830" y="624" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">（delta 在合并时</text>
+<text x="830" y="640" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">再乘 0.75）</text>
+<path d="M 240 593.0 L 256 593.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="256,593.0 250,589.5 250,596.5" fill="#555555"/>
+<path d="M 632 593.0 L 648 593.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="648,593.0 642,589.5 642,596.5" fill="#555555"/>
+<path d="M 804 593.0 L 820 593.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="820,593.0 814,589.5 814,596.5" fill="#555555"/>
+<text x="40" y="694" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">Stage 2 数据划分：校准 10,634 记录 / 15,972 题（用于发布温度）· held-out 10,971 记录 / 16,379 题</text>
+<rect x="22" y="728" width="956" height="150" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="44" cy="752" r="12" fill="#3b82f6"/>
+<text x="44" y="756.5" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="64" y="757" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">发布权重与温度（Stage 2 训练结束后）</text>
+<line x1="38" y1="770" x2="962" y2="770" stroke="#e6eaef" stroke-width="1"/>
+<rect x="40" y="782" width="476" height="80" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="56" y="808" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a">W_release = W_stage1 + 0.75 × (W_stage2 − W_stage1)</text>
+<text x="56" y="832" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">fp32 计算，bf16 只舍入一次；步数 300 与强度 0.75 在 Stage 2 训练前已固定</text>
+<text x="56" y="852" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">发布权重已包含 Stage 2 更新：没有外挂 adapter</text>
+<path d="M 516 822 L 536 822" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="536,822 530,818.5 530,825.5" fill="#555555"/>
+<rect x="538" y="782" width="422" height="80" rx="6" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="554" y="808" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">温度：在 Stage 2 校准 split（15,972 题）按两序读法拟合 NLL</text>
+<text x="554" y="830" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">→ 全局 T = 1.167 + 22 个分类温度（0.850–1.333）</text>
+<text x="554" y="850" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">分类 = 题型 × 选项数分桶 × state 种类（空 / 文本 / JSON）</text>
+</svg>

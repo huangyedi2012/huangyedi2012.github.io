@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 742" role="img" aria-label="Sieve-31B-v4 模型结构：prompt 由 shared block 与问题块组成，60 层 decoder 中 10 层 global 双向、50 层滑窗因果，在各问题 Answer: ( 位置用模型自己的输出层读选项标签 logits，经 softcap 与分类温度 softmax 得到选项概率。">
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">Sieve-31B-v4：一条 prompt 进，一次前向读出每个问题的选项概率</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">基座 gemma-4-31B-it（60 层 decoder）· 不生成文本 · 读出沿用模型自己的输出层与选项标签 token</text>
+<text x="30" y="88" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3b82f6">① 输入：Gemma chat template（thinking off），一条请求 = 一个 shared block + 每个问题一个块</text>
+<rect x="30" y="100" width="136" height="62" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="98.0" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">system turn</text>
+<text x="98.0" y="142" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">决策引擎指令</text>
+<rect x="172" y="100" width="252" height="62" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="298.0" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">user turn：问题清单 + state</text>
+<text x="298.0" y="142" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">文本或 JSON，可达 10k+ token</text>
+<text x="298.0" y="157" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e4e8c" text-anchor="middle">Answer: (</text>
+<rect x="440" y="100" width="164" height="62" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="522.0" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">问题 1 块</text>
+<text x="522.0" y="142" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">指令 + 选项 A / B / …</text>
+<text x="522.0" y="157" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e4e8c" text-anchor="middle">Answer: (</text>
+<rect x="620" y="100" width="164" height="62" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="702.0" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">问题 2 块</text>
+<text x="702.0" y="142" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">指令 + 选项 A / B / …</text>
+<text x="702.0" y="157" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1e4e8c" text-anchor="middle">Answer: (</text>
+<rect x="800" y="100" width="170" height="62" rx="4" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="885" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">每个问题一个读出位</text>
+<text x="885" y="143" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">问题之间看不到</text>
+<text x="885" y="158" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">彼此的选项</text>
+<path d="M 30 166 V 173 H 424 V 166" fill="none" stroke="#555555" stroke-width="1"/>
+<text x="227" y="184" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="middle">shared block · 段 0（system + 问题清单 + state）</text>
+<path d="M 440 166 V 173 H 604 V 166" fill="none" stroke="#555555" stroke-width="1"/>
+<text x="522" y="184" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="middle">问题 1 · 段 1</text>
+<path d="M 620 166 V 173 H 784 V 166" fill="none" stroke="#555555" stroke-width="1"/>
+<text x="702" y="184" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="middle">问题 2 · 段 2</text>
+<rect x="22" y="206" width="956" height="224" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="42" y="232" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">② 骨干：Gemma 4 31B 的 60 层 decoder（10 个 global + 50 个 sliding-window）</text>
+<text x="42" y="252" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">global 层位于第 5、11、…、59 层（每 6 层 1 个）；训练与推理都保持 global 双向、滑窗因果</text>
+<rect x="44" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="48" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="59" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="70" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="81" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="92" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="103" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="135" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="139" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="150" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="161" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="172" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="183" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="194" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="226" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="230" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="241" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="252" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="263" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="274" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="285" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="317" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="321" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="332" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="343" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="354" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="365" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="376" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="408" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="412" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="423" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="434" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="445" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="456" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="467" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="499" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="503" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="514" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="525" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="536" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="547" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="558" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="590" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="594" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="605" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="616" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="627" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="638" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="649" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="681" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="685" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="696" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="707" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="718" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="729" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="740" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="772" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="776" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="787" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="798" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="809" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="820" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="831" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="863" y="268" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="867" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="878" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="889" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="900" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="911" y="272" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="922" y="272" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="48" y="350" width="12" height="12" rx="2" fill="#1e4e8c"/>
+<text x="66" y="360" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">10 个 global 层：双向 · head dim 512 · 4 KV heads · V 复用 K 投影（attention_k_eq_v，无独立 v_proj）</text>
+<rect x="48" y="370" width="12" height="12" rx="2" fill="#c9d6e8"/>
+<text x="66" y="380" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">50 个 sliding-window 层：因果 · 窗口 1,024 token · head dim 256 · 16 KV heads</text>
+<text x="48" y="408" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">hidden 5,376 · 32 个 Q head · MLP 21,504（GELU tanh）· RMSNorm ε=1e-6 · RoPE：global partial 0.25 / θ=1e6，sliding θ=10⁴</text>
+<text x="48" y="428" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#1a1a1a">可训练：60 层全部 linear projections（29.29B）· 冻结：token embedding（与输出层 tied，262,144 词表）与所有 norm</text>
+<rect x="22" y="448" width="956" height="254" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="42" y="474" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">③ 读出：在每个 Answer: ( 处取输出层 logits，只对本题的选项标签做 softmax——模型不生成 token</text>
+<rect x="42" y="492" width="162" height="72" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="123.0" y="514" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">末位隐状态 h</text>
+<text x="123.0" y="534" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">Answer: ( 位置</text>
+<text x="123.0" y="551" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每个问题一个 slot</text>
+<rect x="224" y="492" width="176" height="72" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="312.0" y="514" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">输出层（与 embedding tied）</text>
+<text x="312.0" y="534" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">262,144 词表 logits</text>
+<text x="312.0" y="551" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">权重冻结，只读不训练</text>
+<rect x="420" y="492" width="158" height="72" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="499.0" y="514" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">只取选项标签</text>
+<text x="499.0" y="534" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">A、B、…、AA、AB、…</text>
+<text x="499.0" y="551" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">最多 255 个标签</text>
+<rect x="598" y="492" width="140" height="72" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="668.0" y="514" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">softcap</text>
+<text x="668.0" y="534" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">30 · tanh(z / 30)</text>
+<rect x="758" y="492" width="198" height="72" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="857.0" y="514" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">按类别温度 softmax</text>
+<text x="857.0" y="534" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">只在本题 K 个选项上归一</text>
+<text x="857.0" y="551" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">T_c 来自 head.pt</text>
+<path d="M 204 528.0 L 224 528.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="224,528.0 218,524.5 218,531.5" fill="#555555"/>
+<path d="M 400 528.0 L 420 528.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="420,528.0 414,524.5 414,531.5" fill="#555555"/>
+<path d="M 578 528.0 L 598 528.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="598,528.0 592,524.5 592,531.5" fill="#555555"/>
+<path d="M 738 528.0 L 758 528.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="758,528.0 752,524.5 752,531.5" fill="#555555"/>
+<text x="42" y="588" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">p(k) ∝ exp( softcap(z_ℓk) / T_c )，k 遍及本题的 K 个选项；T_c 按「题型 × 选项数 × state 种类」查表，未命中则用全局 T = 1.167</text>
+<rect x="42" y="604" width="916" height="82" rx="6" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="58" y="626" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">两序读法：可重排的 choice 题读两次——原序 + 循环移位一半；两序的对数概率逐项平均，抵消标签位置偏好</text>
+<text x="58" y="647" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">标 permute:false 的问题保持原序只读一次；noul 为 yes / no 两选项；score（2–10 级）走同一套读出，但训练数据里没有 score</text>
+<text x="58" y="667" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">温度 T_c 只改变概率、不改变 argmax；load_sieve(..., temperature=1.0) 返回未校准的原始概率</text>
+<text x="500" y="724" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle">10 个 global 层双向 + 50 个滑窗层因果；多问题按块隔离（见注意力图）；shared block ≥ 2,048 token 时 K/V 只算一次并复用。</text>
+</svg>

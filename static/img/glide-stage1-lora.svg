@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 618" role="img" aria-label="Stage 1 两轮 LoRA 训练流程：冻结 Qwen3.8-27B 基座，仅训练 rank-64 LoRA（适配器 ΔW 从 0 起步，但监督损失非零会更新）。第一轮用约 6,400 条推理后答对的成功轨迹做拒绝采样 SFT，监督推理文本 next-token 与最终答案交叉熵，得到会先推理的推理教师；用它对约 135K 道新题生成推理并停在答案 token 之前，在答案前缀位置读取候选选项 token 的 logits 并归一化得到 q_think（argmax 是自回归会输出的硬答案，但采集保留完整分布），不推理直接作答得到 q_direct；第二轮 LoRA 以 q_think 为软目标，训练教师不写推理直接预测分布，成品教师可在带推理和不带推理两种模式下提供 q_think 与 q_direct，供 Stage 2 按置信度路由蒸馏。" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+  <text x="30" y="32" font-size="17" font-weight="700" fill="#1a1a1a">Stage 1：两轮 LoRA 训练推理教师</text>
+  <text x="30" y="54" font-size="13.5" fill="#555555">基座 Qwen3.8-27B 权重冻结，只训练 rank-64 LoRA；推理文本只用于训练期采集分布，学生永远看不到</text>
+
+  <!-- Round 1 panel -->
+  <rect x="22" y="76" width="956" height="156" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+  <circle cx="48" cy="102" r="12" fill="#3b82f6"/>
+  <text x="48" y="106.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+  <text x="68" y="107" font-size="14" font-weight="700" fill="#1a1a1a">第一轮 LoRA：先教模型“写出推理并答对”</text>
+  <text x="958" y="106" font-size="11" fill="#555555" text-anchor="end">基座冻结 · rank-64 LoRA（ΔW 从 0 起步再训练更新）</text>
+  <line x1="38" y1="120" x2="962" y2="120" stroke="#d9dde3"/>
+
+  <rect x="40" y="140" width="148" height="76" rx="6" fill="#eef1f5" stroke="#d9dde3"/>
+  <text x="114" y="168" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">训练问题</text>
+  <text x="114" y="189" font-size="11" fill="#555555" text-anchor="middle">问题 + 候选选项</text>
+
+  <line x1="192" y1="178" x2="202" y2="178" stroke="#555555"/>
+  <polygon points="202,174 202,182 208,178" fill="#555555"/>
+
+  <rect x="208" y="140" width="160" height="76" rx="6" fill="#f7f8fa" stroke="#d9dde3"/>
+  <text x="288" y="168" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">采样推理轨迹</text>
+  <text x="288" y="189" font-size="11" fill="#555555" text-anchor="middle">让基座模型写出推理</text>
+
+  <line x1="372" y1="178" x2="382" y2="178" stroke="#555555"/>
+  <polygon points="382,174 382,182 388,178" fill="#555555"/>
+
+  <rect x="388" y="140" width="164" height="76" rx="6" fill="#fff7e6" stroke="#e6c77a"/>
+  <text x="470" y="166" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">筛出推理后答对的样本</text>
+  <text x="470" y="187" font-size="11" fill="#555555" text-anchor="middle">约 6,400 条</text>
+
+  <line x1="556" y1="178" x2="566" y2="178" stroke="#555555"/>
+  <polygon points="566,174 566,182 572,178" fill="#555555"/>
+
+  <rect x="572" y="140" width="190" height="76" rx="6" fill="#f7f8fa" stroke="#d9dde3"/>
+  <text x="667" y="164" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">第一轮 LoRA（rank 64）</text>
+  <text x="667" y="184" font-size="11" fill="#555555" text-anchor="middle">推理文本 next-token 预测</text>
+  <text x="667" y="201" font-size="11" fill="#555555" text-anchor="middle">+ 最终答案交叉熵</text>
+
+  <line x1="766" y1="178" x2="776" y2="178" stroke="#555555"/>
+  <polygon points="776,174 776,182 782,178" fill="#555555"/>
+
+  <rect x="782" y="140" width="176" height="76" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="870" y="168" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">推理教师（LoRA 1）</text>
+  <text x="870" y="189" font-size="11" fill="#555555" text-anchor="middle">先推理，再作答</text>
+
+  <!-- Round 2 panel -->
+  <rect x="22" y="248" width="956" height="350" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+  <circle cx="48" cy="274" r="12" fill="#3b82f6"/>
+  <text x="48" y="278.5" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+  <text x="68" y="279" font-size="14" font-weight="700" fill="#1a1a1a">第二轮 LoRA：先采集 post-thinking 分布，再教模型不写推理直接预测</text>
+  <line x1="38" y1="292" x2="962" y2="292" stroke="#d9dde3"/>
+
+  <text x="40" y="314" font-size="12" font-weight="700" fill="#3b82f6">① 采集分布：用第一轮教师跑约 135K 道新题</text>
+
+  <rect x="40" y="322" width="120" height="84" rx="6" fill="#eef1f5" stroke="#d9dde3"/>
+  <text x="100" y="357" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">约 135K</text>
+  <text x="100" y="376" font-size="11" fill="#555555" text-anchor="middle">道新题</text>
+
+  <path d="M 160 339 H 182 M 160 387 H 182" fill="none" stroke="#555555" stroke-width="1"/>
+  <polygon points="182,335 182,343 190,339" fill="#555555"/>
+  <polygon points="182,383 182,391 190,387" fill="#555555"/>
+
+  <rect x="190" y="320" width="150" height="38" rx="5" fill="#f7f8fa" stroke="#d9dde3"/>
+  <text x="265" y="344" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">写推理 r（思考模式）</text>
+
+  <line x1="344" y1="339" x2="354" y2="339" stroke="#555555"/>
+  <polygon points="354,335 354,343 360,339" fill="#555555"/>
+
+  <rect x="360" y="320" width="250" height="38" rx="5" fill="#f7f8fa" stroke="#d9dde3"/>
+  <text x="485" y="335" font-size="10" fill="#1a1a1a" text-anchor="middle">停在答案 token 之前</text>
+  <text x="485" y="350" font-size="10" fill="#555555" text-anchor="middle">读答案前缀处选项 logits → 候选集归一化</text>
+
+  <line x1="614" y1="339" x2="624" y2="339" stroke="#555555"/>
+  <polygon points="624,335 624,343 630,339" fill="#555555"/>
+
+  <rect x="630" y="320" width="150" height="38" rx="5" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="705" y="344" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">q_think 软标签</text>
+
+  <rect x="190" y="368" width="150" height="38" rx="5" fill="#f7f8fa" stroke="#d9dde3"/>
+  <text x="265" y="392" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">不写推理直接作答</text>
+
+  <line x1="344" y1="387" x2="354" y2="387" stroke="#555555"/>
+  <polygon points="354,383 354,391 360,387" fill="#555555"/>
+
+  <rect x="360" y="368" width="250" height="38" rx="5" fill="#f7f8fa" stroke="#d9dde3"/>
+  <text x="485" y="391.5" font-size="11.5" fill="#1a1a1a" text-anchor="middle">同样在答案位置读取选项概率并归一化</text>
+
+  <line x1="614" y1="387" x2="624" y2="387" stroke="#555555"/>
+  <polygon points="624,383 624,391 630,387" fill="#555555"/>
+
+  <rect x="630" y="368" width="150" height="38" rx="5" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="705" y="392" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">q_direct</text>
+
+  <rect x="800" y="322" width="158" height="84" rx="6" fill="#fff7e6" stroke="#e6c77a"/>
+  <text x="879" y="341" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">保留分布，不取硬 token</text>
+  <text x="879" y="360" font-size="9.5" fill="#555555" text-anchor="middle">argmax = 自回归会输出的选项</text>
+  <text x="879" y="378" font-size="9.5" fill="#555555" text-anchor="middle">推理 r 用后即弃 · 学生看不到</text>
+  <text x="879" y="396" font-size="9.5" fill="#555555" text-anchor="middle">答案未知 → q 只是教师软标签</text>
+
+  <text x="40" y="442" font-size="12" font-weight="700" fill="#3b82f6">② 第二轮 LoRA：用上面采集的 q_think 作软目标，训练“不写推理直接预测”</text>
+
+  <rect x="40" y="456" width="220" height="88" rx="6" fill="#f7f8fa" stroke="#d9dde3"/>
+  <text x="150" y="486" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">输入：题 + q_think 软目标</text>
+  <text x="150" y="508" font-size="11" fill="#555555" text-anchor="middle">约 135K 道题及采集分布</text>
+
+  <line x1="264" y1="500" x2="284" y2="500" stroke="#555555"/>
+  <polygon points="284,496 284,504 292,500" fill="#555555"/>
+
+  <rect x="292" y="456" width="220" height="88" rx="6" fill="#f7f8fa" stroke="#d9dde3"/>
+  <text x="402" y="482" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">第二轮 LoRA（rank 64）</text>
+  <text x="402" y="502" font-size="11" fill="#555555" text-anchor="middle">学习匹配 q_think 分布</text>
+  <text x="402" y="521" font-size="11" fill="#555555" text-anchor="middle">输出时不再生成推理文本</text>
+
+  <line x1="516" y1="500" x2="544" y2="500" stroke="#555555"/>
+  <polygon points="544,496 544,504 552,500" fill="#555555"/>
+
+  <rect x="552" y="456" width="190" height="88" rx="6" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="647" y="482" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">Stage 1 成品教师</text>
+  <text x="647" y="502" font-size="11" fill="#555555" text-anchor="middle">可带推理 → q_think</text>
+  <text x="647" y="521" font-size="11" fill="#555555" text-anchor="middle">可不带推理 → q_direct</text>
+
+  <line x1="746" y1="500" x2="766" y2="500" stroke="#555555"/>
+  <polygon points="766,496 766,504 774,500" fill="#555555"/>
+
+  <rect x="774" y="456" width="184" height="88" rx="6" fill="#eef1f5" stroke="#d9dde3"/>
+  <text x="866" y="482" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">交给 Stage 2 蒸馏</text>
+  <text x="866" y="502" font-size="11" fill="#555555" text-anchor="middle">两模式分布 + 置信度路由</text>
+  <text x="866" y="521" font-size="11" fill="#555555" text-anchor="middle">阈值 η = 0.8</text>
+
+  <text x="500" y="566" font-size="10.5" fill="#555555" text-anchor="middle">取概率位置：推理 r 之后、答案前缀末尾的下一 token 分布；argmax 是自回归会输出的硬答案，但采集保留完整向量。</text>
+  <text x="500" y="586" font-size="10.5" fill="#555555" text-anchor="middle">答案未知不影响：q 是教师的后验软标签（非金标）；其错误风险由后续金标 CE、gold anchoring 与多教师池化约束。</text>
+</svg>

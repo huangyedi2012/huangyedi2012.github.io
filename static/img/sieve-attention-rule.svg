@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 632" role="img" aria-label="Sieve-31B-v4 注意力规则：10 个 global 层在块内双向——shared block 只读自己，每个问题块读 shared 与自身，问题之间屏蔽；50 个 sliding-window 层保持因果，窗口 1,024 token。训练与推理规则一致，shared block 的 K/V 可复用。">
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">注意力规则：global 层块内双向，sliding-window 层因果滑窗</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#555555">token 顺序：shared block（system + 问题清单 + state）→ 问题 1 块 → 问题 2 块；规则写入 head.pt，训练与推理一致</text>
+<rect x="22" y="72" width="470" height="470" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="42" y="100" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1a1a1a">10 个 global 层：块内双向</text>
+<text x="42" y="120" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">行 = 发起注意的 token，列 = 被注意的 token；矩阵画成每段 3 个 token</text>
+<text x="139.0" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">S</text>
+<text x="211.0" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">Q1</text>
+<text x="283.0" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">Q2</text>
+<text x="92" y="205.0" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="end">S</text>
+<text x="92" y="277.0" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="end">Q1</text>
+<text x="92" y="349.0" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="end">Q2</text>
+<rect x="104" y="166" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="166" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="166" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="104" y="190" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="190" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="190" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="104" y="214" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="214" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="214" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="104" y="238" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="238" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="238" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="238" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="238" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="238" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="238" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="238" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="238" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="104" y="262" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="262" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="262" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="262" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="262" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="262" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="262" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="262" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="262" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="104" y="286" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="286" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="286" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="286" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="286" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="286" width="20" height="20" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="286" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="286" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="286" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="104" y="310" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="310" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="310" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="310" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="310" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="310" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="310" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="310" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="310" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="104" y="334" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="334" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="334" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="334" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="334" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="334" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="334" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="334" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="334" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="104" y="358" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="128" y="358" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="152" y="358" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="176" y="358" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="200" y="358" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="224" y="358" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="248" y="358" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="272" y="358" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="296" y="358" width="20" height="20" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="330" y="155" width="12" height="12" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<text x="350" y="166" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">shared 内容</text>
+<rect x="330" y="177" width="12" height="12" rx="2" fill="#1e4e8c" stroke="#d9dde3" stroke-width="0.8"/>
+<text x="350" y="188" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">问题 1 内容</text>
+<rect x="330" y="199" width="12" height="12" rx="2" fill="#e8734a" stroke="#d9dde3" stroke-width="0.8"/>
+<text x="350" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">问题 2 内容</text>
+<rect x="330" y="221" width="12" height="12" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<text x="350" y="232" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">屏蔽（不能读）</text>
+<text x="42" y="400" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a">allow(i,j)  ⇔  seg_j = 0  ∨  seg_i = seg_j</text>
+<text x="42" y="430" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">S 行（shared）：只读 shared，两个方向互读；</text>
+<text x="42" y="451" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">Q1 / Q2 行：读 shared 与自己块内的全部 token（双向）；</text>
+<text x="42" y="472" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">问题块之间互相屏蔽：Q1 永远看不到 Q2 的选项，反之亦然；</text>
+<text x="42" y="493" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">只有一个问题时：整条 prompt 是一个块，全部双向互读。</text>
+<text x="42" y="522" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a">注意：global 层没有因果项（j ≤ i 被去掉）——这正是“双向化”的含义。</text>
+<rect x="508" y="72" width="470" height="470" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="528" y="100" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1a1a1a">50 个 sliding-window 层：因果 + 窗口 1,024</text>
+<text x="528" y="120" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">同一序列；行 i 只能读列 j ≤ i 且 i − j &lt; 1,024（图中窗口画成 4 个 token 便于展示）</text>
+<text x="621.0" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">S</text>
+<text x="693.0" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">Q1</text>
+<text x="765.0" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">Q2</text>
+<text x="574" y="205.0" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="end">S</text>
+<text x="574" y="277.0" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="end">Q1</text>
+<text x="574" y="349.0" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="end">Q2</text>
+<rect x="586" y="166" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="166" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="586" y="190" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="190" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="190" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="586" y="214" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="214" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="214" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="214" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="586" y="238" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="238" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="238" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="238" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="238" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="238" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="238" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="238" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="238" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="586" y="262" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="262" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="262" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="262" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="262" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="262" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="262" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="262" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="262" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="586" y="286" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="286" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="286" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="286" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="286" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="286" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="286" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="286" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="286" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="586" y="310" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="310" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="310" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="310" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="310" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="310" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="310" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="310" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="310" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="586" y="334" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="334" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="334" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="334" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="334" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="334" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="334" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="334" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="334" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="586" y="358" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="610" y="358" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="634" y="358" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="658" y="358" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="682" y="358" width="20" height="20" rx="2" fill="#ffffff" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="706" y="358" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="730" y="358" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="754" y="358" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<rect x="778" y="358" width="20" height="20" rx="2" fill="#c9d6e8" stroke="#d9dde3" stroke-width="0.8"/>
+<text x="802" y="176" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">允许：j ≤ i 且</text>
+<text x="802" y="194" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">i − j &lt; 1,024</text>
+<text x="802" y="218" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">滑窗跨过 shared 尾部</text>
+<text x="802" y="236" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">与本分支前文，但始终</text>
+<text x="802" y="254" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">保持因果。</text>
+<text x="528" y="400" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a">allow(i,j)  ⇔  j ≤ i  ∧  i − j &lt; 1,024</text>
+<text x="528" y="430" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">滑窗层沿用基座的因果 mask，不享受双向；也不按问题块隔离。</text>
+<text x="528" y="451" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">每个位置只读自己之前的 1,024 个 token。</text>
+<text x="528" y="472" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">问题块按顺序排在同一条序列里：问题 2 的窗口会覆盖紧邻</text>
+<text x="528" y="493" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">它之前的问题 1 尾部 token——global 层则不会（块隔离）。</text>
+<rect x="22" y="558" width="956" height="62" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="40" y="580" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">训练与推理使用同一套注意力规则：head.pt 记录规则，sieve 加载模型时设置。</text>
+<text x="40" y="603" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">多问题且 shared block ≥ 2,048 token：shared 的 K/V 只算一次，复用于每个问题与两种选项序（结果与逐题计算等价）。</text>
+</svg>
