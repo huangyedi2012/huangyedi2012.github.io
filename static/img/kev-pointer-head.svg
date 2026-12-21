@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-label="Kev 的指针头：读出标记的隐状态作为查询，每个选项结尾的隐状态作为键，双线性点积打分后经温度 softmax 得到概率。">
+<text x="30" y="38" font-size="16" font-weight="700" fill="#1a1a1a">指针头（PointerHead）：从头训练的读出层</text>
+<text x="30" y="59" font-size="15" fill="#555555">打分的是「&lt;decide&gt; 的隐状态」和「每个 &lt;/opt&gt; 的隐状态」；词表头整个丢弃——Kev 从不生成文本</text>
+<rect x="30" y="86" width="40" height="34" rx="3" fill="#4b5563"/><text x="50.0" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">&lt;q&gt;</text>
+<rect x="70" y="86" width="168" height="34" rx="2" fill="#eef1f5"/>
+<text x="154" y="108" font-size="14" fill="#1a1a1a" text-anchor="middle">这是重复扣款吗？</text>
+<rect x="238" y="86" width="42" height="34" rx="3" fill="#4b5563"/><text x="259.0" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">&lt;opt&gt;</text>
+<rect x="280" y="86" width="140" height="34" rx="2" fill="#eef1f5"/>
+<text x="350" y="108" font-size="14" fill="#1a1a1a" text-anchor="middle">是——重复扣款</text>
+<rect x="420" y="86" width="46" height="34" rx="3" fill="#4b5563"/><text x="443.0" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">&lt;/opt&gt;</text>
+<rect x="466" y="86" width="42" height="34" rx="3" fill="#4b5563"/><text x="487.0" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">&lt;opt&gt;</text>
+<rect x="508" y="86" width="146" height="34" rx="2" fill="#eef1f5"/>
+<text x="581" y="108" font-size="14" fill="#1a1a1a" text-anchor="middle">否——其他原因</text>
+<rect x="654" y="86" width="46" height="34" rx="3" fill="#4b5563"/><text x="677.0" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">&lt;/opt&gt;</text>
+<rect x="700" y="86" width="66" height="34" rx="3" fill="#3b82f6"/><text x="733.0" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">&lt;decide&gt;</text>
+<line x1="421" y1="120" x2="421" y2="150" stroke="#555555" stroke-width="1.25"/>
+<polygon points="418,149 424,149 421,156" fill="#555555"/>
+<rect x="387" y="158" width="68" height="34" rx="17" fill="#dbe7f6"/>
+<text x="421" y="180" font-family="'STIX Two Text', 'STIX Two Math', KaTeX_Main, 'Times New Roman', serif" font-size="17" fill="#1a1a1a" text-anchor="middle" font-style="italic">h₁</text>
+<line x1="644" y1="120" x2="644" y2="150" stroke="#555555" stroke-width="1.25"/>
+<polygon points="641,149 647,149 644,156" fill="#555555"/>
+<rect x="610" y="158" width="68" height="34" rx="17" fill="#dbe7f6"/>
+<text x="644" y="180" font-family="'STIX Two Text', 'STIX Two Math', KaTeX_Main, 'Times New Roman', serif" font-size="17" fill="#1a1a1a" text-anchor="middle" font-style="italic">h₂</text>
+<line x1="733" y1="120" x2="733" y2="150" stroke="#555555" stroke-width="1.25"/>
+<polygon points="730,149 736,149 733,156" fill="#555555"/>
+<rect x="699" y="158" width="68" height="34" rx="17" fill="#dbe7f6"/>
+<text x="733" y="180" font-family="'STIX Two Text', 'STIX Two Math', KaTeX_Main, 'Times New Roman', serif" font-size="17" fill="#1a1a1a" text-anchor="middle" font-style="italic">h_dec</text>
+<rect x="250" y="222" width="220" height="40" rx="4" fill="#eef1f5" stroke="#d9dde3"/>
+<text x="360" y="247" font-size="14" fill="#1a1a1a" text-anchor="middle">W_k：d × 256（每个选项）</text>
+<rect x="620" y="222" width="220" height="40" rx="4" fill="#eef1f5" stroke="#d9dde3"/>
+<text x="730" y="247" font-size="14" fill="#1a1a1a" text-anchor="middle">W_q：d × 256（读出位置）</text>
+<line x1="421" y1="192" x2="330" y2="222" stroke="#555555" stroke-width="1"/>
+<line x1="644" y1="192" x2="420" y2="222" stroke="#555555" stroke-width="1"/>
+<line x1="733" y1="192" x2="720" y2="222" stroke="#555555" stroke-width="1"/>
+<text x="500" y="316" font-family="'STIX Two Text', 'STIX Two Math', KaTeX_Main, 'Times New Roman', serif" font-size="24" fill="#1a1a1a" text-anchor="middle"><tspan font-style="italic">z</tspan><tspan font-size="14" dy="5" font-style="italic">i</tspan><tspan dy="-5"> = ( </tspan><tspan font-style="italic">W</tspan><tspan font-size="14" dy="5" font-style="italic">k</tspan><tspan dy="-5" font-style="italic"> h</tspan><tspan font-size="14" dy="5" font-style="italic">i</tspan><tspan dy="-5"> )</tspan><tspan font-size="18" dy="-4">⊤</tspan><tspan dy="4"> ( </tspan><tspan font-style="italic">W</tspan><tspan font-size="14" dy="5" font-style="italic">q</tspan><tspan dy="-5" font-style="italic"> h</tspan><tspan font-size="14" dy="5" font-style="italic">decide</tspan><tspan dy="-5"> )  /  √256</tspan></text>
+<text x="500" y="345" font-size="14" fill="#555555" text-anchor="middle">z 是每个选项一个分数；随后 softmax 前会除以温度 T</text>
+<text x="560" y="408" font-size="14" fill="#1a1a1a">是——重复扣款</text>
+<rect x="700" y="392" width="150" height="20" rx="3" fill="#eef1f5"/>
+<rect x="700" y="392" width="148" height="20" rx="3" fill="#3b82f6"/>
+<text x="866" y="408" font-size="14" font-weight="700" fill="#1a1a1a" text-anchor="end">0.99</text>
+<text x="560" y="446" font-size="14" fill="#1a1a1a">否——其他原因</text>
+<rect x="700" y="430" width="150" height="20" rx="3" fill="#eef1f5"/>
+<rect x="700" y="430" width="2" height="20" rx="3" fill="#3b82f6"/>
+<text x="866" y="446" font-size="14" font-weight="700" fill="#1a1a1a" text-anchor="end">0.01</text>
+<text x="700" y="476" font-size="13" fill="#999999">p = softmax(z / T)；示例值</text>
+<text x="30" y="386" font-size="15" font-weight="700" fill="#1a1a1a">三个设计要点</text>
+<text x="30" y="410" font-size="14" fill="#555555">1. 打分是双线性点积，不是从词表里挑行——选项集合每次请求都由调用方给定；</text>
+<text x="30" y="434" font-size="14" fill="#555555">2. 每个选项的 &lt;/opt&gt; 最后一个 token 充当该选项的汇总表示，&lt;decide&gt; 充当问题汇总；</text>
+<text x="30" y="458" font-size="14" fill="#555555">3. 指针头从头训练（head_dim 默认 256），可用 --head_lr 单独设置学习率。</text>
+<text x="30" y="500" font-family="'STIX Two Text', 'STIX Two Math', KaTeX_Main, 'Times New Roman', serif" font-size="18" fill="#1a1a1a" font-style="italic">T</text>
+<text x="48" y="500" font-size="14" fill="#555555">由开发集拟合、随检查点发布；训练时恒为 1——温度不改 argmax</text>
+<rect x="30" y="518" width="3" height="20" fill="#3b82f6"/>
+<text x="44" y="533" font-size="15" fill="#1a1a1a">推理路径还有一步：state 先编码一次缓存，问题分支从缓存继续——与训练里的共享前缀形式精确等价。</text>
+</svg>
