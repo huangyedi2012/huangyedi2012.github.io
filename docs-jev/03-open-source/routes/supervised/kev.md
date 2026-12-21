@@ -21,58 +21,84 @@ keywords: [Kev, Jared Palmer, pointer head, LoRA, 微调, decision-v7, 温度校
 | 结果 | 27B transfer-v4 locked test **0.889**（Jev 0.857）；4B 微调单张 H100 约 56 分钟 |
 | 榜单 | 27B **=15**（同组含 Jev 1.13 参照）· Full 59.56 / Public 56.69；9B v2 =33 · Full 40.91 |
 
+下文先给出架构速览，再按训练主线展开「实现细节」，最后给出评测结果与可复制的微调步骤。
+
 ## 架构
 
-prefill-only + **pointer head**：把每个选项的 `</opt>` 隐状态与问题的 `<decide>` 隐状态打分后 softmax。27B 是 64 层混合架构（48 Gated DeltaNet + 16 full attention）。各型号出厂温度：0.8B T=2.35 / 4B T=2.41 / 9B T=2.19 / 27B T=1.32。
+prefill-only（只做前缀前向，不逐 token 生成）+ **pointer head**：把每个选项的 `</opt>` 隐状态与问题的 `<decide>` 隐状态打分后 softmax（打包与读出细节见下文「模型结构」）。27B 是 64 层混合架构（48 Gated DeltaNet + 16 full attention）。各型号出厂温度：0.8B T=2.35 / 4B T=2.41 / 9B T=2.19 / 27B T=1.32。
 
-## 数据管线
+## 实现细节：从训练入口到损失
 
-- 基础集 `decision-v7`：10 个公开分类数据集各 1,000 条 + 896 条生成 policy minimal pairs（9 个模板族）+ 1,680 条来自 60 个随机生成 rule 结构——**标签由代码计算**；
-- 进阶阶段：日期/缺失证据案例、CFPB 金融投诉（5,219 条，双 teacher 一致才保留）、hard-v1 技能数据、devtools-v1 代码数据；
-- 27B 专属私有语料 145,840 records（含 prompt injection、agent 会话、PII、grounding 等），训练前对 102 个评测分区做污染筛查，移除 6,388 条。
+本节基于官方开源仓库 jaredpalmer/kev（Apache-2.0）。训练主线可以压缩成三步：取数 → 编码成训练样本 → 前向打分、求损并反向更新。下面按三步展开：先看**取数**（样本格式、三个训练来源、数据增强），再看**编码与打分**（记录打包、块因果掩码、指针头），最后看**损失与训练工程**。
 
-## 训练与校准
+### 样本格式：带标签的 API 请求
 
-- 小型号：LoRA rank 16/α32，CE，2 epochs，lr 1e-4（0.8B）/ 5e-5（4B/9B），one-cycle；选项乱序 + "none of the above" + 干扰项增强；
-- 27B：8×H200（FSDP2）1 epoch，backbone lr 2e-6、head lr 1e-4，1,140 步，约 129 GPU-hours；v2 = 全量微调与 v1 LoRA 版按 **0.85:0.15 权重平均**；
-- 校准：单温度最小化 NLL（held-out 拟合，refit 评估后维持原值）。
+训练样本就是 API 请求体加上标签，一行一个 JSON：
 
-## 源码拆解：kev.train.py 里发生了什么
-
-本节读自官方仓库 `jaredpalmer/kev`（Apache-2.0）：`train.py` 是训练入口，`model.py` 定义编码与架构，`data.py` 定义数据构建与增强。前面几节讲"是什么"，这里把"怎么实现"摊开。
-
-### 样本输入：带标签的 API 请求
-
-训练样本就是 API 请求体加上标签，一行一个 JSON（`kev.data.load_records`）：
-
-```jsonl
-{"state": "我看到两笔 #4411 的扣款……",
- "questions": {
-   "team":     {"type": "choice", "instructions": "Which team should handle this ticket?",
-                "criteria": {"billing": "Payments and refunds", "shipping": "Delivery problems", "other": null},
-                "label": "billing"},
-   "angry":    {"type": "noul",  "instructions": "Is the customer angry?", "label": false},
-   "priority": {"type": "score", "criteria": ["low", "normal", "high"], "label": 2}}}
+```json
+{
+  "state": "我看到两笔 #4411 的扣款……",
+  "questions": {
+    "team": {
+      "type": "choice",
+      "instructions": "Which team should handle this ticket?",
+      "criteria": {
+        "billing": "Payments and refunds",
+        "shipping": "Delivery problems",
+        "other": null
+      },
+      "label": "billing"
+    },
+    "angry": {
+      "type": "noul",
+      "instructions": "Is the customer angry?",
+      "label": false
+    },
+    "priority": {
+      "type": "score",
+      "criteria": [
+        "low",
+        "normal",
+        "high"
+      ],
+      "label": 2
+    }
+  }
+}
 ```
 
-标签规则：Choice 填选项名、Noul 填 true/false、Score 填等级序号（从 0 起）。`materialize` 之后，内部记录与 `/v1/systemone` 的服务路径字节一致（走同一个 `api.to_record`）——**训练格式与服务格式不可能是两套**。
+标签规则：Choice 填选项名，Noul 填 true/false，Score 填等级序号（从 0 起）。训练与在线服务共用同一套记录转换逻辑，不存在两套数据格式。
 
-三个训练来源（`training_requests`）：
+### 三个训练来源
 
-1. **冻结套件的训练分区**（`--suite evals/v7/decision-v7`）：套件清单记录基座 pin、可训练源与 eval-only 源；
-2. **现场从公开数据集构建**（`--n_per_source`）：seed 决定采样与排列，每条记录带行级 sha256 溯源；
-3. **你自己的 JSONL**（`--data`）：可与 `--replay` 混入套件训练分区，delta 微调不忘旧配方。
+样本格式统一后，接下来看训练数据从哪里来。Kev 支持三个训练来源，产出的样本格式完全一致，都会进入同一套编码、增强与损失计算，区别只在数据来源和用途：
 
-防污染是硬约束：eval-only 源（MMLU、emotion、tweet_offensive、qnli、paws、sciq）一旦出现在训练集，训练函数**直接抛错**——MMLU 被永久列为知识探针，不靠自觉。
+| 来源 | 怎么触发 | 作用 | 内容 |
+| --- | --- | --- | --- |
+| 冻结套件 | `--suite` | 官方研究与复现用的主训练集 | 冻结的训练分区（v7 共 12,576 条），涵盖全部可训练公开源与合成策略数据；带 sha256 校验、基座版本 pin 与训练/评测来源清单 |
+| 现场构建 | 默认（两者都不给） | 冒烟测试 / 数据消融 | 按 seed 从 6 个核心公开源各采 1,000 条当场生成，不依赖套件 |
+| 自有 JSONL | `--data` | 领域适配 / delta 微调 | 自己的带标签请求，可带软目标；通常配合 `--init_from` 从发布权重暖启动 |
 
-### 数据处理：形状随机化 + 三层增强
+默认按「自有数据 → 套件 → 现场构建」的优先级只走一条路径；唯一的混合情形是 `--data` 配合 `--replay N`：在自有数据之外，从套件训练分区按 seed 抽 N 条掺入，避免 delta 微调忘掉原有配方（同时要给 `--suite`）。如果 `--data` 与 `--suite` 同时给但不加 `--replay`，仍然只训练自有记录，套件只提供清单、基座 pin 与来源校验。
 
-公开数据集先被"渲染"成各种 API 形状（`data.py` 的转换器）：
+选定路径后统一做上下文长度过滤、评测源禁入检查和可选的数据配比消融，再进入每个 epoch 的洗牌与增强。防污染是硬约束：eval-only 源（MMLU、emotion、tweet_offensive、qnli、paws、sciq）一旦出现在训练集，训练函数**直接报错**——MMLU 被永久列为知识探针，不靠自觉。
 
-- state 形状：15% `{"document": …}`、10% ticket 对象、7% 消息列表、其余纯文本；
-- instructions：15% 附带 focus 提示；选项描述：30% 留 null、10% 结构化对象——模型对 schema 形状鲁棒，而不是只会读一种模板。
+来源选定后，记录还会在进入模型前经过每个 epoch 重新抽取的增强。
 
-Choice 问题的增强（`augment`，每个 epoch 重新抽取）：
+### 数据增强：形状随机化与最小对
+
+公开数据会先被随机套上一层「真实 API 调用」的状态外壳，同一段文本可能以四种形态出现：
+
+| 形态 | 占比 | state 的写法（示意） |
+| --- | --- | --- |
+| 纯文本 | 68% | `"我看到两笔 #4411 的扣款……"` |
+| document 对象 | 15% | `{"document": "我看到两笔 #4411 的扣款……"}` |
+| ticket 对象 | 10% | `{"ticket": {"channel": "email", "body": "我看到两笔 #4411 的扣款……"}}` |
+| 消息列表 | 7% | `[{"role": "customer", "content": "我看到两笔 #4411 的扣款……"}]` |
+
+`channel` 随机取 email / chat / web form，正文仍是原始文本；进入模型前，字段名会被保留并展平成 `document: …`、`ticket: / channel: / body:`、`- role: customer / content: …` 这样的文本。同理，15% 的指令会写成带 `question` + `focus` 的对象（focus 如 "Use only the information given."），30% 的选项描述留空、10% 包成 `{"what": 描述}`。这些只是给同一段信息换 JSON 外壳，并不增加新信息——目的是让模型对 schema 形状鲁棒，而不是只认一种模板。
+
+Choice 题的增强每个 epoch 重新抽取：
 
 | 概率 | 操作 |
 | --- | --- |
@@ -81,104 +107,186 @@ Choice 问题的增强（`augment`，每个 epoch 重新抽取）：
 | 0.12 | 加入 none 作为**错误干扰项** |
 | 0.15 | 加入完全无关的干扰项（坏天气、紫色、煎饼、报税） |
 
-none 措辞有 13 种变体——第一版训练真的学到过"这种措辞 ⇒ 选它"的捷径。更妙的是 `none_pair` 最小对：同一 state 渲染两次，唯一差异是真实选项是否还在列表里（none 一次错、一次对），逼模型只能靠"证据是否匹配某个选项"作答。带软目标的样例（如"不可知"的均匀分布）只做排列增强——插入或移除选项会改变软目标的含义。
+none 措辞有 13 种变体——第一版训练真的学到过"这种措辞 ⇒ 选它"的捷径。为此还构造了 none 最小对：同一 state 渲染两次，唯一差异是真实选项是否还在列表里（none 一次错、一次对），迫使模型只能靠"证据是否匹配某个选项"作答。带软目标的样例（如"不可知"的均匀分布）只做选项排列——插入或移除选项会改变软目标的含义。
 
-### 模型架构：打包、块因果掩码与指针头
+数据准备好后，下一步是把记录编码成模型输入：先打包成单条 token 序列，再叠加掩码隔离问题，最后由指针头读出分数。
 
-编码（`model.encode`）把一条记录压成一个序列：
+### 模型结构：打包、块因果掩码与指针头
 
-```text
-[<state>] 工单正文……
-[<q>] 该交给哪个团队？ [<opt>] 账单 [</opt>] [<opt>] 物流 [</opt>] [<decide>]
-[<q>] 客户生气吗？                                     [<decide>]
-  seg:  0 0 0 …      1 1 1 1 1 1 1 1 1 1            2 2 … 2
-```
+打包时，一条记录被编码成**单个 token 序列**：先是 `<state>` 与 state 正文，然后按问题顺序依次拼接每个问题的分支——`<q>`、指令、每个选项（`<opt> 选项 </opt>`）、最后是 `<decide>`。第二个问题在序列里紧接在第一个问题分支之后；多个问题「共享 state、互不可见」靠的是下面的掩码，而不是 token 的位置。五个分隔符复用 Qwen 已有的特殊 token（不新增 embedding），调用方正文里的特殊标记会先被改写再分词，选项边界无法用文本伪造。
 
-五个分隔符复用 Qwen 现成特殊 token（`<|fim_prefix|>`、`<|fim_middle|>`、`<|box_start|>`、`<|box_end|>`、`<|fim_suffix|>`），不新增 embedding；调用方文本先被改写（`<|x|>` → `<¦x¦>`）再分词——**选项边界无法用正文伪造**。
+![Kev 的记录打包：同一条 token 序列由 state 前缀和按顺序拼接的两个问题分支配成，seg 0 对应 state，seg 1 / seg 2 对应两个问题分支](/img/kev-packing.svg)
 
-![Kev 的记录打包与块因果掩码：state 段对所有问题分支可见，分支之间互相不可见，分支内部保持因果](/img/kev-packing-mask.svg)
+编码时每个 token 还带两个辅助字段：
 
-- **块因果掩码**按段计算：
+- `seg`：整数段号——state 段全部为 0，第 k 个问题从 `<q>` 到 `<decide>` 的整条分支（指令 + 全部选项 + `<decide>`）全部为 k；
+- 位置 id：每个问题分支开头都从 state 末尾重新计数，使每个问题看到的 state 位置与单独提问逐位一致。
+
+块因果掩码只由 `seg` 和因果性生成：对 query 位置 i 和 key 位置 j，允许注意当且仅当
 
 $$
 \text{allow}(i,j) \iff j \le i \ \wedge\ \big(\mathrm{seg}_j = 0 \ \lor\ \mathrm{seg}_j = \mathrm{seg}_i\big)
 $$
 
-- **位置 id 从 state 末尾继续**：每个问题看到的 state 与单独提问时逐位一致——这是 Archer Hume 架构图里"分支各自带一份 state 副本"的等价实现；
-- **无词表头**：`AutoModelForCausalLM(...).model` 只取主干，Kev 从不生成文本。
+公式可读作：位置 i 可以注意位置 j，**当且仅当** j 不在 i 之后（$j \le i$），**并且**（位置 j 属于 state 段 $\mathrm{seg}_j = 0$，**或者**位置 j 与位置 i 在同一个问题分支 $\mathrm{seg}_j = \mathrm{seg}_i$）。其中 $\iff$ 表示「当且仅当」，$\wedge$ 表示逻辑「且」，$\vee$ 表示逻辑「或」，$\mathrm{seg}_j$、$\mathrm{seg}_i$ 分别是位置 j、i 的段号。
 
-![Kev 的指针头：读出标记的隐状态作为查询，每个选项结尾的隐状态作为键，双线性点积打分后经温度 softmax 得到概率](/img/kev-pointer-head.svg)
+![Kev 的块因果掩码：示例 state 5 token、分支 1 6 token、分支 2 4 token，蓝格为允许注意，灰格为屏蔽](/img/kev-block-mask.svg)
 
-指针头（`PointerHead`）是双线性打分，从零训练：
+图中示例的 state 有 5 个 token、分支 1 有 6 个、分支 2 有 4 个：state 行只能看到自己和之前的 state token；每个问题分支的每一行都能看到全部 5 个 state token，再加上本分支中位于它之前的 token；不同分支之间互相屏蔽。实现时在允许处填 0、禁止处填 −∞，得到加性掩码；batch 右侧补齐的 padding 不属于任何段，真实 token 永远看不到它。
 
-$$
-z_i = \frac{(W_k h_i)^\top\,(W_q h_{\text{decide}})}{\sqrt{d_p}}, \qquad p = \operatorname{softmax}\!\left(\frac{z}{T}\right), \quad d_p = 256
-$$
+掩码决定每个位置能看到什么；模型只取主干、没有词表输出头，从不生成文本，最终预测由下面的轻量读出层给出。
 
-- $h_{\text{decide}}$ 是 `<decide>` 的最终隐状态（查询），$h_i$ 是每个选项 `</opt>` 的最终隐状态（键）；
-- 温度 $T$ 训练时恒为 1，发布前在开发集上拟合、随检查点发布（`head.pt`）——只影响推理，不改 argmax；
-- 实现细节：混合骨干（Qwen3.5 的 Gated DeltaNet 层）执行不了块因果掩码，改为**逐问题一行**（state + 该问题分支）；`--shared_prefix` 让 state 只跑一次、梯度仍流回 state，与逐行形式精确一致（fp32 下约 1e-5，有测试保证）。
+指针头（PointerHead）是从零训练的轻量读出层：`<decide>` 的最终隐状态充当问题汇总（查询），每个选项 `</opt>` 的最终隐状态充当该选项的汇总表示（键）。两者各经过一个线性投影（默认指针维度 $d_p = 256$），再做双线性点积，给每个选项一个分数：
 
-### 损失函数：交叉熵为核，四个可选修正
-
-核心是每个问题选项 logits 上的交叉熵，对一条记录取问题平均（`question_loss`）：
+![Kev 的指针头结构：decide 隐状态经 W_q 投影作为查询，各选项 /opt 隐状态经 W_k 投影作为键，双线性点积后除以 sqrt(d_p) 得到每个选项的分数 z_i](/img/kev-pointer-head.svg)
 
 $$
-\mathcal{L}_{\text{CE}} = -\log p_\theta(y)
+z_i = \frac{(W_k h_i)^\top (W_q h_{\text{decide}})}{\sqrt{d_p}}, \qquad p = \operatorname{softmax}\!\left(\frac{z}{T}\right), \quad d_p = 256
 $$
 
-带软目标时（`target` 字段，如"不可知"的均匀分布）换成软目标交叉熵：
+各符号的形状如下（$d$ 为主干隐藏维度，$d_p = 256$ 为指针头维度，$K$ 为选项个数）：
+
+| 符号 | 形状 | 含义 |
+| --- | --- | --- |
+| $h_i$ | $[d]$ | 第 $i$ 个选项结尾 `</opt>` 的最终隐状态 |
+| $h_{\text{decide}}$ | $[d]$ | `<decide>` 的最终隐状态（问题汇总） |
+| $h_{\text{opts}}$ | $[K,d]$ | 该问题的 $K$ 个选项隐状态 $h_i$ 堆叠 |
+| $W_k$ | $[d_p,d]$ | 键投影，$h_i \mapsto k_i = W_k h_i \in \mathbb{R}^{d_p}$ |
+| $W_q$ | $[d_p,d]$ | 查询投影，$h_{\text{decide}} \mapsto q = W_q h_{\text{decide}} \in \mathbb{R}^{d_p}$ |
+| $k_i$ | $[d_p]$ | 第 $i$ 个选项的键表示 |
+| $q$ | $[d_p]$ | 问题的查询表示 |
+| $z_i$ | 标量（共 $K$ 个） | $z_i = k_i^\top q / \sqrt{d_p}$，每个选项一个分数 |
+
+两个线性层实际各带一个 $[d_p]$ 的偏置（公式中省略），所有问题和选项共用同一对 $W_k$、$W_q$，只有输入的隐状态不同。$d_p$ 是指针头的内部投影维度（读出层的容量），不是选项数量的上限：选项数 $K$ 可以大于也可以小于 256，指针头只是把每个选项独立投影到 $d_p$ 维后各算一个标量分数，softmax 在这 $K$ 个分数上归一化。$d_p$ 会随检查点保存，加载或续训时需与 `--head_dim` 一致。式中除以 $\sqrt{d_p} = \sqrt{256} = 16$ 是 scaled dot-product 的常规缩放：两个 $d_p$ 维向量的点积方差随维度线性增长，不缩放会让分数随维度变大、softmax 饱和、梯度变小。$d_p$ 是由 `--head_dim` 控制的指针头维度（默认 256），独立于主干隐藏维度。指针头从头训练，可用 `--head_lr` 单独设学习率；它给每次请求中调用方给出的每个选项打分，而不是从固定词表里挑类别。
+
+![Kev 指针头的 softmax：每个选项的分数 z 除以温度 T 后经 softmax 得到概率 p，示例两个选项为 0.99 和 0.01](/img/kev-pointer-softmax.svg)
+
+温度 $T$ 训练时恒为 1，发布前在开发集上拟合并随检查点发布，只影响概率校准、不改变 argmax。
+
+推理与混合骨干的实现还有两点等价形式：
+
+- **共享前缀缓存**：推理时先把 state 编码一次并缓存，问题分支从缓存继续，与训练里的共享前缀形式精确等价；
+- **混合骨干逐行**：Qwen3.5 的 Gated DeltaNet 层无法执行块因果掩码，改为逐问题一行；开启共享前缀后 state 只前向一次、梯度仍会回传，与逐行形式等价。
+
+指针头给出每个选项的分数和概率，接下来看它们如何进入损失函数。
+
+### 损失函数：交叉熵为核，修正项按需开启
+
+> 标签平滑、Brier 分数、Focal Loss、Ranked Probability Score、KL 辅助损失与温度校准的背景和直觉，见 LLM 训练主题的损失函数专题：[交叉熵与 KL 散度](/llm-training/loss-functions/cross-entropy)、[标签平滑](/llm-training/loss-functions/label-smoothing)、[Brier 分数](/llm-training/loss-functions/brier-score)、[Focal Loss](/llm-training/loss-functions/focal-loss)、[Ranked Probability Score](/llm-training/loss-functions/ranked-probability-score)、[KL 辅助损失](/llm-training/loss-functions/auxiliary-kl)、[温度缩放与 ECE](/llm-training/loss-functions/calibration)。
+
+核心是每个问题选项上的交叉熵，对一条记录取问题平均：
 
 $$
-\mathcal{L}_{\text{soft}} = -\sum_k t_k \log p_\theta(k)
+\mathcal{L}_{\text{record}}
+= \frac{1}{Q}\sum_{q=1}^{Q}\mathcal{L}^{(q)}_{\text{CE}},
+\qquad
+\mathcal{L}^{(q)}_{\text{CE}} = -\log p_\theta(y_q)
 $$
 
-三个**互斥**的修饰项——源码强制一次只能开一个：
-
-| 开关 | 作用 |
-| --- | --- |
-| `--label_smoothing ε` | 目标变为 $(1-\varepsilon)\,\mathrm{onehot} + \varepsilon/K$ |
-| `--brier_w λ_B` | $\mathcal{L} = \mathcal{L}_{\text{CE}} + \lambda_B \sum_k (p_k - o_k)^2$（$o$ 为 one-hot） |
-| `--focal_gamma γ` | $\mathcal{L} = (1-p_y)^{\gamma}\,\mathcal{L}_{\text{CE}}$ |
-
-Score 题可加 **ranked probability score**（`--ord_w`），对有序等级惩罚概率质量的错位分布：
+这里 $y_q$ 是问题 $q$ 正确选项的类别下标，数学上等价于 $K$ 个选项上的 one-hot 目标；实现上直接把类别下标交给交叉熵，只有 Brier 项会显式构造 one-hot。带软目标时（如「不可知」的均匀分布）改用软目标交叉熵，$t_{q,k}$ 不一定非要是 one-hot：
 
 $$
-\mathcal{L}_{\text{ord}} = \lambda_{\text{ord}} \cdot \frac{1}{K-1}\sum_{c=1}^{K-1}\Big(\sum_{k\le c} p_k \;-\; \mathbb{1}[y \le c]\Big)^2
+\mathcal{L}^{(q)}_{\text{soft}} = -\sum_{k=1}^{K} t_{q,k}\log p_\theta(k)
 $$
 
-另有两个默认关闭的**辅助损失**（研究开关）：
+此时已有的软目标不受 `--label_smoothing` 影响。
 
-- **锚定损失** `--anchor_w`：对带 target 的记录，把冻结基座的 zero-shot 分布当老师——$\lambda_a \cdot D_{\mathrm{KL}}(p^{\text{base}} \,\|\, p_\theta)$，选项集合不一致时自动跳过；
-- **排列 KL** `--perm_kl`：同一问题在两种选项顺序下各前向一次，$\tfrac{1}{2}\big(D_{\mathrm{KL}}(p_1\|p_2) + D_{\mathrm{KL}}(p_2\|p_1)\big)$，默认作用于 30% 的合格记录——直接对着"选项顺序敏感性"训练。
+训练时一条源记录可能对应多个样本变体（variant），例如开启 none 最小对时额外生成的兄弟样本；损失对每个变体先算自身的问题平均，再按积累组里的**源记录数**归一，因此 none 最小对产生的兄弟样本不会膨胀权重。
 
-归一化也有讲究：none-pair 兄弟样本不会膨胀某条记录的权重——损失按积累组里的**源记录数**归一。
+有三类**互斥**的 CE 修饰项——源码强制一次最多开一个：
 
-### 训练工程：显存账本
+**标签平滑**（`--label_smoothing ε`）：把硬标签目标改成平滑分布，只作用于硬标签：
 
-变长记录 + 自定义掩码用不了现成 collator，`train.py` 自带一套排程：
+$$
+\tilde{o}_{q,k} = (1-\varepsilon)\,o_{q,k} + \frac{\varepsilon}{K},
+\qquad
+\mathcal{L}^{(q)}_{\text{LS}} = -\sum_{k=1}^{K}\tilde{o}_{q,k}\log p_\theta(k)
+$$
 
-- `--length_sort 1`：每步的记录按长度发牌、二分搜索切出均衡 micro-batch——SFT 语料上关键路径从 4.3× 压到 1.4× 真实 token 数；
-- `--pass_tokens_max`：按精确 token 形状给每次前向设上限，超了自动加 micro-batch；
-- `--row_budget`："长 state × 多问题"的记录可按问题拆成多次前向；
-- `--full_ft 1`：全量微调用 bf16 权重 + fp32 master（单卡 master 放主存，多卡 FSDP2）——27B 的 129 GPU-hours 走的就是这条路径；
-- 优化器 AdamW（weight decay 0.01、梯度裁剪 1.0）+ OneCycleLR（10% warmup）；指针头可单独设 `--head_lr`（27B 配方：backbone 2e-6 / head 1e-4）；
-- 训练上下文默认 state ≤384 / 分支 ≤1024 / 整条 ≤2048 token，超限记录被丢弃并打印数量；服务端上限则是 64k state + 8k 分支；
-- 检查点携带 `training_config.json`（全部参数 + 套件 sha256 + 基座 pin）——"可复现"三个字的字面含义。
+**Brier 项**（`--brier_w λ_B`）：在交叉熵上再加一项概率平方误差，其中 $o_{q,k}$ 为 one-hot 目标：
+
+$$
+\mathcal{L}^{(q)}_{\text{Brier}}
+= \mathcal{L}^{(q)}_{\text{CE}}
++ \lambda_B\sum_{k=1}^{K}\big(p_\theta(k)-o_{q,k}\big)^2
+$$
+
+**Focal 项**（`--focal_gamma γ`）：用正确选项的概率 $p_\theta(y_q)$ 对交叉熵加权：
+
+$$
+\mathcal{L}^{(q)}_{\text{focal}}
+= \big(1-p_\theta(y_q)\big)^{\gamma}\,\mathcal{L}^{(q)}_{\text{CE}}
+$$
+
+Score 题还可叠加 **ranked probability score**（`--ord_w`）。其中 $c$ 是等级切分点，$\mathbb{1}[\cdot]$ 为指示函数：
+
+$$
+\mathcal{L}^{(q)}_{\text{ord}}
+= \frac{\lambda_{\text{ord}}}{K-1}
+\sum_{c=1}^{K-1}
+\left(\sum_{k=1}^{c}p_\theta(k)-\mathbb{1}[y_q\le c]\right)^2
+$$
+
+除了上面的 CE 修饰项与 RPS，还有两个默认关闭的辅助损失，用来约束模型不要偏离冻结基座、或对选项顺序过于敏感：
+
+#### 锚定损失（`--anchor_w λ_a`，默认关闭）
+
+锚定损失只在同时给出 `--anchor` JSON 与 `--anchor_w > 0` 时启用。JSON 里保存的是冻结基座在训练集每个问题上通过 next-token 字母概率读出的 zero-shot 分布，按记录、问题和选项键索引，因此能和训练时的选项重排自动对齐。
+
+对当前记录里命中锚点的问题，取教师分布 $t$（对齐到当前选项键后裁剪最小概率并归一化），计算教师到学生的 KL 散度：
+
+$$
+\mathcal{L}^{(q)}_{\text{anchor}}
+= D_{\mathrm{KL}}\!\left(t \;\|\; p_\theta^{(q)}\right)
+= \sum_{k=1}^{K} t_k \log\frac{t_k}{p_\theta(k)}
+$$
+
+一条样本变体内对所有命中锚点的问题取平均，再乘权重 $\lambda_a$ 加入总损失。如果当前选项集合与教师不一致（例如增强时插入或移除了 none 选项），这道题直接跳过；`--anchor_sources` 可限制只对指定来源做锚定。它约束微调后的分布不要偏离冻结基座已有的 zero-shot 判断。
+
+#### 排列 KL（`--perm_kl λ_perm`，默认关闭）
+
+启用 `--perm_kl > 0` 后，每个 epoch 以 `--perm_frac`（默认 0.3）的概率抽取包含至少一个「$K\ge 3$ 的 Choice 题」的记录，构造一份选项重排后的副本：所有满足条件的 Choice 题都重新排列选项并同步更新标签，原记录和重排副本各做一次前向。
+
+比较时把重排副本的预测概率映射回原选项顺序，得到 $p_1$（原顺序）和 $p_2$（重排后对齐）：
+
+$$
+\mathcal{L}_{\text{perm}}
+= \frac{1}{2}\Big(D_{\mathrm{KL}}(p_1\,\|\,p_2) + D_{\mathrm{KL}}(p_2\,\|\,p_1)\Big)
+= \frac{1}{2}\sum_{k=1}^{K}\big(p_1(k)-p_2(k)\big)\log\frac{p_1(k)}{p_2(k)}
+$$
+
+对一条被抽中的记录，先对所有 $K\ge 3$ 的 Choice 题求平均，再乘权重 $\lambda_{\text{perm}}$（即 `--perm_kl`）加入总损失。两个分布对应同一个问题和同一组选项，只是选项顺序不同；对称 KL 直接惩罚模型对选项顺序的敏感性。这个损失需要额外一次前向，因此不能与 `--row_budget` 或 `--pass_tokens_max` 同时开启。
+
+损失项定义完后，最后看训练工程：排程、显存与可复现。
+
+### 训练工程：排程、显存与可复现
+
+- **变长记录排程**：按长度均衡 micro-batch（SFT 语料上关键路径从 4.3× 压到 1.4× 真实 token），也可限制单次前向的 token 上限、或把"长 state × 多问题"的记录按问题拆成多次前向，避免长样例撑爆显存；
+- **全量微调**：bf16 权重 + fp32 master 权重（单卡 master 放主存，多卡 FSDP2）；27B 的 129 GPU-hours 走的就是这条路径；
+- **优化器与上下文**：AdamW（weight decay 0.01、梯度裁剪 1.0）+ OneCycle（10% warmup），指针头可单独设学习率（27B：backbone 2e-6、head 1e-4）；训练上下文默认 state ≤384 / 分支 ≤1024 / 整条 ≤2048 token，超出丢弃并打印数量，线上上限则是 64k state + 8k 分支；
+- **可复现**：检查点附带训练配置（全部参数、套件 sha256、基座 pin）。
 
 :::note[与架构推断的对应]
-Archer Hume 推断的三个组件在 Kev 里各有对应：**块因果掩码** = "共享 state、隔离分支"；**row form / 共享前缀** = "state 编码一次"；**指针头** = 他比较的两种读出设计中的 pointer-style scorer。Kev 是把那份架构推断变成可运行代码的第一个完整实现。
+[Archer Hume 的架构推断](/jev/training/jev-internals)中的三个组件在 Kev 里各有对应：**块因果掩码** = "共享 state、隔离分支"；**row form / 共享前缀** = "state 编码一次"；**指针头** = 他比较的两种读出设计中的 pointer-style scorer。Kev 是把那份架构推断变成可运行代码的第一个完整实现。
 :::
+
+实现细节到此为止，下面回到结果层面看评测。
 
 ## 评测
 
+评测从三个层面看：锁定测试集上的决策准确率、温度校准前后的概率校准，以及社区榜单位置。
+
 - transfer-v4 locked test：0.8B 0.697 → 4B 0.838 → 9B 0.852 → **27B 0.889**（Jev 0.857）；
-- 9B 校准后 ECE 0.103→0.041，confident errors 8.2%→2.4%；
+- 9B 校准后 ECE（期望校准误差）0.103→0.041，高置信错误（confident errors）8.2%→2.4%；
 - Community Decision Index：27B 52.3（Jev 54.0）。
+
+各型号出厂温度见开头概览表；ECE、温度缩放与校准的更多说明见[温度缩放与 ECE](/llm-training/loss-functions/calibration)。
 
 ## 自己动手微调
 
-数据格式和 API 请求完全一样，只是每个问题多一个 `label`（Choice 是选项名、Noul 是 true/false、Score 是等级序号），留出 10–20% 做评测：
+想在自己的数据上试一遍，可以按「准备数据 → 训练 → 评测 → 启动服务」的流程走。数据格式就是上文「样本格式」：API 请求体加标签，每个问题多一个 `label`（Choice 是选项名、Noul 是 true/false、Score 是等级序号），留出 10–20% 做评测。
+
+下面三条命令依次完成训练、在留出集上评测和启动本地服务：
 
 ```bash
 uv run python -m kev.train --data train.jsonl --base Qwen/Qwen3.5-4B-Base --init_from jaredpalmer/kev-4b \
