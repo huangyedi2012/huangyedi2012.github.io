@@ -8,7 +8,7 @@ keywords: [Laya, RLCD, REINFORCE, GRPO, 恰当评分规则, ModernBERT, vega, �
 
 # Laya
 
-**开发方 · Convai Innovations**：印度喀拉拉邦的 AI 公司（Convai Innovations Pvt. Ltd.，Kerala Startup Mission 孵化），创始人/CEO Nandakishor Mukkunnoth，做隐私优先、可本地部署的 AI 产品。Laya 的前身是他 2025 年 3 月发表的非自回归决策模型论文——Jev 发布后，他把这套思路重做成了完全开源的 Laya。
+> **开发方 · Convai Innovations**：印度喀拉拉邦的 AI 公司（Convai Innovations Pvt. Ltd.，Kerala Startup Mission 孵化），创始人/CEO Nandakishor Mukkunnoth，做隐私优先、可本地部署的 AI 产品。Laya 的前身是他 2025 年 3 月发表的非自回归决策模型论文——Jev 发布后，他把这套思路重做成了完全开源的 Laya。
 
 Convai Innovations 的开源实现，名字来自"Embedding Space 实验室"的梗。它是**从零研究 RLCD 本身**的最佳材料：训练代码里能直接看到策略梯度循环。论文：*From Laya to Vega: Open Non-Autoregressive Decision Models with Calibrated Probabilities*。Apache-2.0。
 

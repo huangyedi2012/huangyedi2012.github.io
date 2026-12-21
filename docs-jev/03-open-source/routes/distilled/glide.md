@@ -8,7 +8,7 @@ keywords: [GLiDE, 蒸馏, reasoning teacher, KL 散度, log-linear pooling, Gate
 
 # GLiDE：从推理教师蒸馏决策模型
 
-**开发方 · Fastino Labs**：加州 Palo Alto 的应用研究实验室（2024 年创立，CEO Ash Lewis、COO George Hurn-Maloney），以开源信息抽取模型家族 GLiNER 起家（下载量 30M+，NVIDIA、Meta、Airbnb 等在生产使用），累计融资约 2,500 万美元（Khosla Ventures、微软 M12、Insight Partners），主打"小而专"的任务模型与自动训练 agent Pioneer——GLiDE 是其决策模型产品线。
+> **开发方 · Fastino Labs**：加州 Palo Alto 的应用研究实验室（2024 年创立，CEO Ash Lewis、COO George Hurn-Maloney），以开源信息抽取模型家族 GLiNER 起家（下载量 30M+，NVIDIA、Meta、Airbnb 等在生产使用），累计融资约 2,500 万美元（Khosla Ventures、微软 M12、Insight Partners），主打"小而专"的任务模型与自动训练 agent Pioneer——GLiDE 是其决策模型产品线。
 
 Fastino Labs 的论文（arXiv [2611.26509](https://arxiv.org/html/2611.26509v1)，2026-11-19，CC BY 4.0）：**GLiDE: A Fast, Calibrated Decision Model Distilled from Reasoning Teachers**。家族覆盖 0.4B–27B。它是所有公开方案里数学写得最全的一篇，本页把架构和公式整理出来。
 

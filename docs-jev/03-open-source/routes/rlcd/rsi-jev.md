@@ -8,7 +8,7 @@ keywords: [RSI-Jev, recursive self-improvement, NDCG reranking, early-exit, 权�
 
 # RSI-Jev
 
-**开发方 · Shanghua Gao**：哈佛大学博士后研究员（Marinka Zitnik 实验室，医学院生物医学信息学系），南开大学博士；代表作包括 Res2Net、TxAgent、ToolUniverse 与 NeurIPS 2026 的 AutoScientists。RSI-Jev 是他把"自我改进 agent 团队"的方法搬到决策模型训练上的产物。
+> **开发方 · Shanghua Gao**：哈佛大学博士后研究员（Marinka Zitnik 实验室，医学院生物医学信息学系），南开大学博士；代表作包括 Res2Net、TxAgent、ToolUniverse 与 NeurIPS 2026 的 AutoScientists。RSI-Jev 是他把"自我改进 agent 团队"的方法搬到决策模型训练上的产物。
 
 Shanghua Gao 的**递归自我改进研究循环**（AutoScientists 的下一代）：75 天发布 10 个 release（v1.0 → v7.1-VL），**912 个实验全部记录（含失败）**。代码 MIT、权重 Apache-2.0，全部 14 个版本公开。
 

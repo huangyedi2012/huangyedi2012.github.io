@@ -8,7 +8,7 @@ keywords: [Perplexity Decider, pplx-decider, Qwen3.8-27B, 蒸馏, readout, tasks
 
 # Perplexity Decider
 
-**开发方 · Perplexity AI**：旧金山的 AI 搜索公司，以答案引擎闻名；Decider 是其官方开源的决策模型家族（Apache-2.0，权重 gated），面向 agent 路由、分类这类内部高频判断。
+> **开发方 · Perplexity AI**：旧金山的 AI 搜索公司，以答案引擎闻名；Decider 是其官方开源的决策模型家族（Apache-2.0，权重 gated），面向 agent 路由、分类这类内部高频判断。
 
 Perplexity AI 的 Decider 决策模型家族，受 Jev 的"共享 state + 带选项问题"协议启发。这里整理自官方 HuggingFace README（官方博客页面在抓取时被反爬拦截，训练损失的细节未完整公开）。
 

@@ -8,7 +8,7 @@ keywords: [Karpo Decision 31B, RSI, recursive self-improvement, Model Fusion, mo
 
 # Karpo Decision 31B
 
-**开发方 · Karpo Research**：MachinePulse 旗下的 agent 决策模型团队（新加坡注册的 MachinePulse PTE.LTD），运营 karpo.ai 平台对外提供 Karpo Decision 托管 API；开源权重发布在 Hugging Face 的 MachinePulseAI 组织下，推理代码在 machinepulse-ai 的 GitHub 上。
+> **开发方 · Karpo Research**：MachinePulse 旗下的 agent 决策模型团队（新加坡注册的 MachinePulse PTE.LTD），运营 karpo.ai 平台对外提供 Karpo Decision 托管 API；开源权重发布在 Hugging Face 的 MachinePulseAI 组织下，推理代码在 machinepulse-ai 的 GitHub 上。
 
 Karpo Research（MachinePulse）于 2026-11-13 发布的多模态决策模型，基座 **Gemma 4 31B**，另有 0.8B–12B 共 6 个尺寸开源。是训练细节公开得最丰富的社区方案之一。
 

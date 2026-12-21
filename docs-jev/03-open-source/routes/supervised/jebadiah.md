@@ -8,7 +8,7 @@ keywords: [Jebadiah, AINode, LoRA, ordinal kernel, 温度校准, 合成数据负
 
 # Jebadiah
 
-**开发方 · Jason Brashear / Frontier Infra**：德州 Austin 的资深工程师（Titanium Computing CTO，三十年生产系统经验）的个人开源计划——权重经非营利组织 Frontier Infra（frontierinfra.org）发布，训练与服务都跑在自己的 AINode 本地 AI 平台上，口号是 "Made in Texas"。
+> **开发方 · Jason Brashear / Frontier Infra**：德州 Austin 的资深工程师（Titanium Computing CTO，三十年生产系统经验）的个人开源计划——权重经非营利组织 Frontier Infra（frontierinfra.org）发布，训练与服务都跑在自己的 AINode 本地 AI 平台上，口号是 "Made in Texas"。
 
 AINode（getainode）的开源 System One 决策模型，27B / 9B / 4B 三个尺寸（代码 Apache-2.0，权重全公开，含 GGUF/MLX 量化版）。训练记录详尽，**负结果也公开**，这点很少见。
 
