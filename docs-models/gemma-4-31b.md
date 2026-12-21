@@ -55,6 +55,8 @@ Gemma 4 是 Google 的开源模型家族，决策模型社区一半以上的强�
 Gemma 系权重受 **Gemma 使用条款**约束（不是 Apache-2.0），商用部署前需要自行核对条款——这也是不少团队把基座换成 Qwen 的直接原因。
 :::
 
+与 Qwen3.8 的架构对比（混合注意力路线之争），见 [Qwen3.8-27B 与 Qwen3.5 系列](./qwen3-8-27b.md)。
+
 ## 原文
 
 - Gemma 4 Technical Report（arXiv:2607.02770）
