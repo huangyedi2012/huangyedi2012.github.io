@@ -1,63 +1,62 @@
 ---
 sidebar_position: 1
 title: Gemma 4 31B 架构
-description: Google 的开源旗舰基座：60 层混合注意力（10 global 双向能力 + 50 sliding-window 因果）、head dim 512、logit softcap，以及决策模型社区在它身上做的改造
-keywords: [Gemma 4, Gemma 4 31B, 混合注意力, sliding-window, global attention, head dim 512, softcap, Karpo, Sieve]
+description: Google 的开源旗舰基座深度解读：60 层混合注意力（10 global + 50 sliding-window）的布局与取舍、head dim 512、logit softcap、原生多模态与部署工程坑
+keywords: [Gemma 4, Gemma 4 31B, 混合注意力, sliding-window, global attention, head dim 512, softcap, tied embeddings, 部署]
 ---
 
 # Gemma 4 31B 架构
 
-Gemma 4 是 Google 的开源模型家族，决策模型社区一半以上的强模型都建在它的 31B 旗舰上。家族尺寸：**E2B / E4B / 12B / 26B-A4B / 31B**（31B 为稠密旗舰，26B-A4B 为 4B 激活的稀疏版），每档另有 `-it` 指令微调版。
+Gemma 4 是 Google 的开源模型家族，31B 是其中的稠密旗舰。这一代最大的架构变化是**混合注意力**：60 层里只有 10 层做全局注意力，其余 50 层用滑动窗口——长序列成本大幅下降，而全局理解能力靠少数几层保住。
 
 | 项目 | 内容 |
 | --- | --- |
 | 开发者 | Google |
-| 旗舰 | Gemma 4 31B（稠密） |
+| 家族尺寸 | **E2B / E4B / 12B / 26B-A4B（稀疏）/ 31B（稠密旗舰）**，每档另有 `-it` 指令微调版 |
 | 层数 | **60 层 decoder = 10 global attention + 50 sliding-window** |
 | 注意力 | global 层 head dim 512；sliding-window 窗口 1,024 token |
-| 输出 | embedding 与输出层 tied；final logit softcap |
+| 输出端 | embedding 与输出层 tied；final logit softcap |
+| 原生能力 | 多模态（视觉编码器）；默认序列 ≤32k，上下文可扩展至 256k 级 |
 | 许可 | **Gemma 条款**（非 Apache，商用需自行确认） |
 
-## 混合注意力：10 + 50
+## 家族与版本
+
+- 尺寸梯度覆盖端侧到旗舰：E2B/E4B 是"有效参数"命名的小型号，12B 中杯，**26B-A4B** 是 4B 激活的稀疏版，**31B** 是稠密旗舰；
+- `-it` 后缀是指令微调（instruction-tuned）版本，多数下游微调从 `-it` 出发；
+- 原生多模态：自带视觉编码器，图像输入与文本走同一序列。
+
+## 60 层混合注意力：10 global + 50 sliding-window
 
 60 层不是一种注意力，而是两种交替协作：
 
-- **10 个 global 层**：head dim 512（远超 FlashAttention 默认支持的 256），每个 token 可以读它被允许读的**全部**上下文——这一层负责"全局理解"，也是长序列下注意力成本与 KV 显存的主要来源；
-- **50 个 sliding-window 层**：每个 token 只读最近 **1,024** 个 token（因果），成本恒定——负责"局部细节"。
+- **10 个 global 层**：head dim 512（远超常见的 128/256），每个 token 可以读它被允许读的**全部**上下文——负责"全局理解"，也是长序列下注意力算力与 KV 显存的主要来源；
+- **50 个 sliding-window 层**：每个 token 只读最近 **1,024** 个 token（因果窗口），成本恒定——负责"局部细节"。
 
-这样设计的效果：无论序列多长，83% 的层（50/60）注意力成本都是常数；昂贵的全局交互只发生在 10 层里。
+这样设计的效果：83% 的层（50/60）注意力成本都是常数，序列翻倍时大部分层零增长；昂贵的全局交互只发生在 10 层里。对需要读长文档、长会话的应用，这套布局能在单卡上跑到 32k 级序列。
 
-**全局层可以双向化**是决策模型社区最爱做的改造：Sieve 训练/推理都把 10 个 global 层改成双向（sliding-window 保持因果）；Karpo 的 branch attention 同样构建在这 10 层上；Strands v2 的 prefix-bidirectional 也是同一思路——共享 state 前缀在 global 层里被双向读取。消融数据支持这种改造：GLiDE 的实验里"双向化 + 软目标"比纯因果基线高约 2.2 分。
+### 因果 mask 是"可训练的选择"
 
-## logit softcap
+注意一个重要事实：**global 层的因果 mask 是可以拿掉重新训练的**。一些下游模型在继续训练时把这 10 个 global 层改为双向注意力（sliding-window 层保持因果），让"编码器式"的全局理解与"滑窗因果"共存——配合足够的训练数据，能在理解类任务上拿到额外收益。双向化是这一代架构最流行的下游改造，没有之一。
 
-输出 logits 前的最后一步：$z \mapsto 30 \cdot \tanh(z/30)$——小数值几乎不变，大数值被平滑压向 ±30。排序不变、数值有界、概率到不了严格的 0/1。决策模型的读出头普遍**保留**这个 softcap（Karpo、kudhab），让读出头从第 0 步起就与基座的数值行为一致。详见[读出头一节](/jev/open-source/karpo-decision-31b#读出头直接读出选项概率)。
+## 输出端：tied embeddings 与 logit softcap
 
-## 工程坑（自己部署时要知道）
+- **tied embeddings**：输入 embedding 与输出投影（LM head）共享同一份权重矩阵，省参数也省显存；
+- **final logit softcap**：输出 logits 前的最后一步变换 $z \mapsto 30 \cdot \tanh(z/30)$——小数值几乎不变，大数值被平滑压向 ±30。tanh 单调所以排序不变；数值有界所以概率分布不会无限尖锐，极端 token 被压制，训练也更稳。
 
-- **vLLM 下 global 层没有独立 v_proj**：Gemma 4 的 10 个全局注意力层里，V 直接来自 k_proj 的输出。给 k_proj 挂 LoRA 后，serving 副本要手动把 k_proj 的 adapter 复制到 v_proj，否则训练与推理不一致（FlexDM 踩过的坑）。
-- **head dim 512 没有现成 fused kernel**：FlashAttention 不支持，RTX PRO 6000 上会回退到 memory-efficient attention 并在长请求时占掉一半 GPU 时间——Karpo 为此自写了 Triton flash-attention 前向（global attention 提速 1.8–2×，32k 请求 10.4s → 8.0s）。
-- **全参微调只动 linear projections**：Sieve 与 Karpo 都只训练 60 层 decoder 的 linear projections（约 29.3B 参数），token embedding（与输出层 tied）和所有 norm 冻结。
+## 部署工程要点
 
-## 谁在用它
+- **显存**：31B bf16 权重约 62 GiB 起步；线性层换 FP8 后峰值显存可从 80 GB 降到约 60 GB；
+- **vLLM 的 v_proj 坑**：10 个 global 层没有独立 v_proj（V 直接来自 k_proj 的输出）。给 k_proj 挂 LoRA 后，serving 侧必须把 k_proj 的 adapter 复制到 v_proj，否则训练与推理不一致；
+- **head dim 512 没有现成 fused kernel**：FlashAttention 支持上限是 256，会回退到 memory-efficient attention，长请求时占掉一半 GPU 时间。要快就得自写 Triton/CuDNN kernel（有实现把 global attention 提速 1.8–2×）；
+- **上下文扩展**：默认序列 32k，通过长度外推可到 256k 级（已有下游实现验证）。
 
-榜前 15 名里 Gemma 系占一半以上：
+## 许可与生态
 
-| 决策模型 | 基座用法 |
-| --- | --- |
-| [Karpo Decision 31B](/jev/open-source/karpo-decision-31b) | 全参微调（RSI + Model Fusion） |
-| [Sieve-31B-v4](/jev/open-source/sieve-31b-v4) | 全参微调 + 10 层双向化 |
-| [kudhab](/jev/open-source/kudhab) | 两个 -it 微调的 merge 再蒸馏 |
-| [FlexDM-LoRA](/jev/open-source/flexdm) | gemma-4-31B-it 上的 LoRA |
-| [Strands Decider v2](/jev/open-source/strands-decider-v2) | 全家族（E2B–31B）LoRA r64 |
+Gemma 系权重受 **Gemma 使用条款**约束（不是 Apache-2.0），商用部署前需要自行核对条款。生态方面它是 2026 年最热门的微调基座之一：其 60 层结构简单、注意力布局对长文档友好，大量社区模型（从通用对话到各类垂直应用）都从 E4B 到 31B 各档出发训练。
 
-:::caution[许可]
-Gemma 系权重受 **Gemma 使用条款**约束（不是 Apache-2.0），商用部署前需要自行核对条款——这也是不少团队把基座换成 Qwen 的直接原因。
-:::
-
-与 Qwen3.8 的架构对比（混合注意力路线之争），见 [Qwen3.8-27B 与 Qwen3.5 系列](./qwen3-8-27b.md)。
+与 Qwen3.8 的架构对比（线性注意力路线 vs 滑窗路线），见 [Qwen3.8-27B 与 Qwen3.5 系列](./qwen3-8-27b.md)。
 
 ## 原文
 
 - Gemma 4 Technical Report（arXiv:2607.02770）
-- 各尺寸权重：HF [MachinePulseAI/karpo-decision](https://huggingface.co/collections/MachinePulseAI/karpo-decision) 等下游模型卡内含基座链接
+- 本页的双向化改造、kernel 与量化数据部分参考社区公开的下游微调项目技术报告与部署实测
