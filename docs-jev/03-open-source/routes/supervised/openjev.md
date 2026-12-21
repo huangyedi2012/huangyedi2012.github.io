@@ -8,6 +8,8 @@ keywords: [OpenJev, Loop, 五天训练, Qwen3.8-27B, 截图, 视觉决策, CC BY
 
 # OpenJev
 
+**开发方 · Loop**：tryloop.ai，为餐厅行业构建 "agentic coworker"（AI 同事）的公司；OpenJev 是其在 Jev 发布 5 天后的开源复刻，也是最先跑进自家产品的。
+
 Loop 团队（blog.tryloop.ai，为餐厅构建 agentic coworker）在 **Jev 发布 5 天后**（2026-09-20）训出的模型；发布后 11 天下载 14,000+ 次，是 20B+ 开源 Jev 模型中最高的。权重 **CC BY-NC 4.0**（非商业；商用需联系作者）。
 
 | 项目 | 内容 |

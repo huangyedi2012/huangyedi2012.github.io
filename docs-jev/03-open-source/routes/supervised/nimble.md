@@ -8,6 +8,8 @@ keywords: [Nimble, Bespoke, contrastive data curation, 对比数据, LoRA, 温�
 
 # Nimble
 
+**开发方 · Bespoke Labs**：加州 Mountain View 的数据研究实验室，联合创始人 CEO Mahesh Sathiamoorthy 来自 Google DeepMind，CSO Alex Dimakis 是 UC Berkeley 教授，2026 年 7 月融资 4,000 万美元；代表作包括事实核查模型 Bespoke-MiniCheck、开源推理数据集 OpenThoughts 与 Terminal-Bench 评测。Nimble 由其团队发布。
+
 Bespoke Labs 的 Bespoke-Nimble-9B，灵感源自 Bespoke-MiniCheck 与 Jev，但**明确声明未从 Jev 蒸馏**。它的价值在数据构造方法：用极少量"对比对"教模型抓住决定性细节。
 
 | 项目 | 内容 |

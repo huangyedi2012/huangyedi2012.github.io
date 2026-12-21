@@ -8,6 +8,8 @@ keywords: [kudhab, KL 蒸馏, 权重平均, model soup, Gemma 4 31B, Karpo Decis
 
 # kudhab
 
+**开发方 · plantwaterer（独立开发者）**：Hugging Face 社区用户，非公司出品；以罕见的复现纪律著称——训练配方、全部超参、逐数据源的许可清单都随模型一并公开。
+
 Hugging Face 用户 plantwaterer 的 31B 决策模型（𒋻𒇥），起点是两个 Gemma-4-31B-it 微调的均匀平均，再从 **Karpo Decision 31B 的输出分布**做两阶段蒸馏。训练配方、超参、数据许可全部公开，**Apache-2.0**。
 
 | 项目 | 内容 |

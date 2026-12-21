@@ -8,6 +8,8 @@ keywords: [Clef, Cloudflare, label smoothing, Brier, RLCD, LoRA r256, vision, Wo
 
 # Clef 与 Clef-flash
 
+**开发方 · Cloudflare（Workers AI 团队）**：全球云与网络公司，Workers AI 是其 serverless AI 推理平台；Clef 由该团队发布，已用于内部威胁情报等场景，托管于 Workers AI。
+
 Cloudflare Workers AI 团队的 Jev-API 兼容决策模型，训练方法写得最完整的工业界方案之一。带 **vision encoder**（能分类图像，Jev 仅文本）和 **64k context**（Jev 32k）。HF 上 **Apache-2.0** 完全开源，也可在 Workers AI 上托管。
 
 | 项目 | 内容 |

@@ -8,6 +8,8 @@ keywords: [Strands Decider, AWS, Gemma 4, LoRA, token readout, prefix-bidirectio
 
 # Strands Decider v2
 
+**开发方 · AWS Strands Agents 团队**：Strands Agents 是 AWS 于 2025 年开源的 agent SDK（Apache-2.0，Python/TypeScript/Rust），Amazon Q Developer、AWS Glue 等 AWS 内部团队已在生产使用；Decider v2 是该团队为 agent 工作流配套的决策模型家族。
+
 AWS Strands 团队 2026-11-23 发布的 5 个 system one 模型（E2B / E4B / 12B / 26B-A4B / 31B，基座全部为 **Gemma 4**）。**Apache-2.0**，权重、训练配方与评测代码均公开。
 
 | 项目 | 内容 |

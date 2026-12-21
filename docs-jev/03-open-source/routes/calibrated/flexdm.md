@@ -8,6 +8,8 @@ keywords: [FlexDM, LoRA, 自蒸馏, Brier, 温度缩放, question-first, Gemma 4
 
 # FlexDM 与 FlexDM-LoRA
 
+**开发方 · Hyunjae Cheon（천현재）**：KAIST 电气电子工程系 FlexML Lab 的硕士生，FlexDM 是其个人研究项目而非公司出品——也因此把失败实验与调参事故写得格外坦诚。
+
 KAIST 的 Hyunjae Cheon（FlexML Lab）的两个方案：**FlexDM**（纯推理方法，不改权重）与 **FlexDM-LoRA**（v1.0/2.0/2.1，基座 gemma-4-31B-it 上的 adapter）。代码 MIT、adapter CC BY-SA 4.0。
 
 | 项目 | 内容 |

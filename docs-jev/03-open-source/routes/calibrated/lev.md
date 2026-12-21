@@ -8,6 +8,8 @@ keywords: [Lev, Interfaze, reflex-4b, Brier, ordinal loss, 分桶温度, S1Bench
 
 # Lev
 
+**开发方 · Interfaze AI**：YC 2026 春季批次创业公司（旧金山，创始人/CEO Yoeven D Khemlani，旧名 JigsawStack），主打"确定性任务"的新架构——专用 DNN/CNN 与 transformer 结合的 MoA，覆盖 OCR、音频、结构化抽取；Lev 是其开源决策模型与 levbench 评测的配套项目。
+
 Interfaze AI 的 Jev 式决策模型（发布 preset 称 **reflex-4b**），配套 `levbench`。它的 [TRAINING.md](https://github.com/InterfazeAI/lev/blob/main/docs/TRAINING.md) 是所有开源方案里写得最完整的一份训练 How-to。
 
 | 项目 | 内容 |

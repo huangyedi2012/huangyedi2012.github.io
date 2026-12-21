@@ -8,6 +8,8 @@ keywords: [Sieve, Sthanika, Gemma 4 31B, Brier, 双向注意力, 权重混合, �
 
 # Sieve-31B-v4
 
+**开发方 · Sthānika AI**：印度海得拉巴的独立研究实验室（2026 年 6 月成立），是二十年历史的数字创新公司 PurpleTalk 的研究部门，由联合创始人 Sridhar Muppidi 领导。"Sthānika" 梵语意为"本地的"——信条是小而专、可自托管的开源模型；Sieve 已在 PurpleTalk 的产品 Ello 与 Mina 中落地。
+
 Sthānika AI 的 31B 决策模型（sieve.one），基座 gemma-4-31B-it。训练细节公开得非常完整（损失系数、混合权重、GPU 时数俱全）。权重 **Apache-2.0**。
 
 | 项目 | 内容 |

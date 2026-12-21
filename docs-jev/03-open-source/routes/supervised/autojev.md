@@ -8,6 +8,8 @@ keywords: [AutoJev, 自主 agent, 全参微调, SFT, Qwen3.8-27B, 温度校准]
 
 # AutoJev-27B
 
+**开发方 · denis-pplx（独立开发者）**：个人开源项目，从研究、数据生成到训练、评测、部署的全流程由自主 agent 完成。
+
 GitHub 用户 denis-pplx 的独立实现（"Independent implementation inspired by Jev"），特色是由**自主 agent 完成从研究、数据生成到训练、评测、部署的全流程**。代码 MIT；权重 Apache-2.0 但为 gated 仓库（需 `hf auth login`）。
 
 | 项目 | 内容 |

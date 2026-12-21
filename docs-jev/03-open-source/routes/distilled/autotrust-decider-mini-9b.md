@@ -8,6 +8,8 @@ keywords: [JEV-9B, AutoTrust, 蒸馏, KL 散度, RPS, 软标签, Qwen3.5-9B, 决
 
 # JEV-9B（AutoTrust）
 
+**开发方 · AutoTrust AI Lab**：Hugging Face 上专注 System One 决策模型的开源组织（3,000+ 关注者），沿 JEV-9B → JEV-27B → JEV-35B 一路迭代。
+
 AutoTrust AI Lab 的蒸馏方案：把闭源 Jev 1.13 的**完整输出分布**当老师。权重 Apache-2.0 公开（含 LoRA adapter、决策头、校准参数），后续有 JEV-27B（基座 Qwen3.8-27B）。
 
 | 项目 | 内容 |

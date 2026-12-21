@@ -8,6 +8,8 @@ keywords: [Kev, Jared Palmer, pointer head, LoRA, 微调, decision-v7, 温度校
 
 # Kev
 
+**开发方 · Jared Palmer（个人项目）**：前端与 AI 工程界的知名开源人物——Formik 作者、Turborepo 创始人（2021 年被 Vercel 收购）、Vercel 前 VP of AI（期间创造了 v0 与 AI SDK）、GitHub 前 SVP，现任 Cognition（Devin 母公司）VP of Engineering；Kev 由他个人发布维护，训练过程大量借助 Devin（"Built with Devin"）。
+
 "Small Jev-like decision models you can train and run yourself"——Jared Palmer 的开源全家桶（0.8B / 4B / 9B / 27B），架构基于 Archer Hume 的架构推断，API 兼容 TypeSafe System One，**明确声明未使用任何 Jev 输出训练**。全部 Apache-2.0。
 
 | 项目 | 内容 |
