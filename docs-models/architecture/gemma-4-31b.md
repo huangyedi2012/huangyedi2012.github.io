@@ -1,4 +1,5 @@
 ---
+slug: /gemma-4-31b
 sidebar_position: 1
 title: Gemma 4 31B 架构
 description: Google 的开源旗舰基座深度解读：60 层混合注意力（10 global + 50 sliding-window）的布局与取舍、head dim 512、logit softcap、原生多模态与部署工程坑

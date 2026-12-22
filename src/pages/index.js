@@ -39,8 +39,8 @@ const TOPICS = [
     id: 'models',
     emoji: '🏛️',
     title: '基座模型',
-    description: 'Gemma 4、Qwen3.8 等开源基座模型的架构解读：混合注意力、线性注意力与输出端设计。',
-    tags: ['Gemma 4', 'Qwen3.8', '混合注意力'],
+    description: '主流大模型的版本演进路径与开源基座架构解读：GPT、Claude、Gemini 各自怎么演进，Gemma、Qwen 内部怎么设计。',
+    tags: ['版本演进', 'Gemma 4', 'Qwen3.8'],
   },
   {
     id: 'jev',
@@ -87,20 +87,20 @@ function Terminal() {
         <span className={clsx(styles.dot, styles.dotRed)} />
         <span className={clsx(styles.dot, styles.dotYellow)} />
         <span className={clsx(styles.dot, styles.dotGreen)} />
-        <span className={styles.terminalTitle}>timliao@blog — zsh</span>
+        <span className={styles.terminalTitle}>huangyedi@blog — zsh</span>
       </div>
       <div className={styles.terminalBody}>
         <p>
-          <span className={styles.tPrompt}>$</span> pip install typesafe-sdk
+          <span className={styles.tPrompt}>$</span> pip install flash-linear-attention
         </p>
         <p className={styles.tDim}>
-          ✓ typesafe-sdk installed successfully
+          ✓ GDN kernels ready · Triton 3.2
         </p>
         <p>
-          <span className={styles.tPrompt}>$</span> python route_ticket.py
+          <span className={styles.tPrompt}>$</span> python train_lora.py --base qwen3.8-27b
         </p>
-        <p className={styles.tDim}>▸ 1 state · 3 questions · 1 request</p>
-        <p className={styles.tDim}>▸ technical · score 0.59 · urgent 0.99</p>
+        <p className={styles.tDim}>▸ 48 GDN + 16 attn · loss 1.83 → 0.42</p>
+        <p className={styles.tDim}>▸ ckpt saved · LoRA r16 · 0.8 GiB</p>
         <p>
           <span className={styles.tPrompt}>$</span>{' '}
           <span className={styles.tCursor}>▊</span>

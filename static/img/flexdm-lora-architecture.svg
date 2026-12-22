@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" role="img" aria-label="FlexDM-LoRA 架构：基座 60 层 Gemma 4 31B 冻结，每层 7 个线性投影各挂一条低秩旁路 ΔW=B·A，输出 y=Wx+s·B·A·x；v2.1 把两个 seed 的 rank-64 LoRA 拼接成 rank-128，增量精确等于两次训练增量的平均，serving 强度 s=0.7；推理读法与 FlexDM 相同，低置信度题倒序复读，vLLM 需把 k_proj LoRA 复制到 v_proj。">
+<g font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+<text x="30" y="34" font-size="17" font-weight="700" fill="#1a1a1a">FlexDM-LoRA 架构：冻结 60 层基座 + 7 个投影上的低秩旁路</text>
+<text x="30" y="56" font-size="12.5" fill="#555555">LoRA 只给线性投影增加 ΔW，不改变 prompt 排布、读出位置与输出端 softcap</text>
+
+<!-- ① single layer LoRA -->
+<rect x="22" y="74" width="500" height="360" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="98" r="12" fill="#3b82f6"/>
+<text x="46" y="102.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="66" y="103" font-size="13.5" font-weight="700" fill="#1a1a1a">LoRA 挂在哪：每个线性投影一条低秩旁路</text>
+<line x1="36" y1="114" x2="508" y2="114" stroke="#e6eaef" stroke-width="1"/>
+
+<rect x="44" y="132" width="84" height="48" rx="4" fill="#eef1f5" stroke="#d9dde3" stroke-width="1"/>
+<text x="86" y="154" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">x</text>
+<text x="86" y="170" font-size="9.5" fill="#555555" text-anchor="middle">d 维输入</text>
+<path d="M 128 156 H 146" fill="none" stroke="#555555" stroke-width="1.2"/>
+<path d="M 146 156 V 236 H 158" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="160,236 152.5,232.4 152.5,239.6" fill="#555555"/>
+<path d="M 146 156 H 158" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="160,156 152.5,152.4 152.5,159.6" fill="#555555"/>
+
+<rect x="162" y="132" width="140" height="48" rx="4" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="232" y="152" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W（d × d）</text>
+<text x="232" y="169" font-size="10" fill="#555555" text-anchor="middle">冻结</text>
+<path d="M 302 156 H 404 V 223" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="404,225 400.4,217.5 407.6,217.5" fill="#555555"/>
+
+<rect x="162" y="212" width="100" height="48" rx="4" fill="#dbe7f6" stroke="#93c5fd" stroke-width="1"/>
+<text x="212" y="232" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">A（r × d）</text>
+<text x="212" y="247" font-size="9.5" fill="#555555" text-anchor="middle">降维 · 可训练</text>
+<path d="M 262 236 L 270 236" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="272,236 264.5,232.4 264.5,239.6" fill="#555555"/>
+<rect x="274" y="212" width="100" height="48" rx="4" fill="#dbe7f6" stroke="#93c5fd" stroke-width="1"/>
+<text x="324" y="232" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">B（d × r）</text>
+<text x="324" y="247" font-size="9.5" fill="#555555" text-anchor="middle">升维 · 可训练</text>
+<path d="M 374 236 L 388 236" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="390,236 382.5,232.4 382.5,239.6" fill="#555555"/>
+<text x="382" y="228" font-size="9" fill="#1e4e8c" text-anchor="middle">× s</text>
+
+<circle cx="404" cy="236" r="11" fill="#ffffff" stroke="#555555" stroke-width="1"/>
+<text x="404" y="240.5" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">+</text>
+<path d="M 415 236 H 454" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="456,236 448.5,232.4 448.5,239.6" fill="#555555"/>
+<text x="464" y="241" font-size="12" font-weight="700" fill="#1a1a1a">y</text>
+
+<rect x="40" y="280" width="464" height="38" rx="4" fill="#eef6ff" stroke="#bfdbfe" stroke-width="1"/>
+<text x="272" y="304" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">y = Wx + s · BAx = (W + sΔW)x，ΔW = BA</text>
+
+<text x="40" y="338" font-size="9.8" fill="#333333">7 个投影：q_proj · k_proj · v_proj · o_proj · gate_proj · up_proj · down_proj</text>
+<text x="40" y="356" font-size="9.8" fill="#333333">rank r：v1.0 / v2.0 = 64，v2.1 = 128（拼接两个 seed）· dropout 0 · lr 1e-4 · 1 epoch</text>
+<text x="40" y="374" font-size="9.8" fill="#333333">serving 强度 s：v1.0 / v2.0 = 0.5，v2.1 = 0.7；合并形式 W′ = W + sΔW</text>
+
+<rect x="40" y="384" width="464" height="40" rx="4" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="50" y="399" font-size="9.3" fill="#333333">Gemma 4 的 10 个 global 层没有独立 v_proj（V 复用 k_proj）</text>
+<text x="50" y="414" font-size="9.3" fill="#333333">vLLM 需把 k_proj LoRA 复制到 v_proj，否则部分变化静默缺失</text>
+
+<!-- ② two-seed concat -->
+<rect x="532" y="74" width="446" height="360" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="556" cy="98" r="12" fill="#3b82f6"/>
+<text x="556" y="102.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="576" y="103" font-size="12.5" font-weight="700" fill="#1a1a1a">v2.1：两个 seed 的 rank-64 拼接成 rank-128</text>
+<line x1="546" y1="114" x2="964" y2="114" stroke="#e6eaef" stroke-width="1"/>
+
+<text x="548" y="138" font-size="11" font-weight="700" fill="#1a1a1a">两次独立训练，各 rank 64：</text>
+<text x="548" y="158" font-size="10.5" fill="#333333">ΔW0 = B0A0（seed 0）   ΔW1 = B1A1（seed 1）</text>
+
+<rect x="560" y="176" width="120" height="44" rx="3" fill="#dbe7f6" stroke="#93c5fd" stroke-width="1"/>
+<text x="620" y="203" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">½ B0</text>
+<rect x="680" y="176" width="120" height="44" rx="3" fill="#dbe7f6" stroke="#93c5fd" stroke-width="1"/>
+<text x="740" y="203" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">½ B1</text>
+<text x="812" y="198" font-size="9.5" fill="#555555">B_new（d × 128）</text>
+<text x="812" y="212" font-size="9.5" fill="#555555">横向拼接</text>
+
+<rect x="620" y="232" width="120" height="32" rx="3" fill="#eef1f5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="680" y="253" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">A0</text>
+<rect x="620" y="264" width="120" height="32" rx="3" fill="#eef1f5" stroke="#cbd5e1" stroke-width="1"/>
+<text x="680" y="285" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">A1</text>
+<text x="752" y="262" font-size="9.5" fill="#555555">A_new（128 × d）</text>
+<text x="752" y="276" font-size="9.5" fill="#555555">纵向拼接</text>
+
+<text x="548" y="326" font-size="10.8" font-weight="700" fill="#1e4e8c">½(ΔW0 + ΔW1) = [½B0  ½B1] · [A0 ; A1] → rank 128</text>
+<text x="548" y="348" font-size="10" fill="#555555">拼接后的 ΔW 精确等于两 seed 增量的平均；不合并也能直接挂到 vLLM</text>
+<text x="548" y="368" font-size="10" fill="#555555">v2.1 最终：rank 128 · 强度 s = 0.7 · 2 次训练（seed 0 / 1）</text>
+
+<rect x="548" y="384" width="414" height="34" rx="4" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="558" y="405" font-size="9.8" fill="#333333">B 的高度乘 ½ 表示对两个增量取平均；不 merge 也可直接交给 vLLM</text>
+
+<!-- ③ inference -->
+<rect x="22" y="448" width="956" height="152" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="472" r="12" fill="#3b82f6"/>
+<text x="46" y="476.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="66" y="477" font-size="13.5" font-weight="700" fill="#1a1a1a">推理时：与 FlexDM 完全相同的读法，v2.0+ 多一步低置信度倒序复读</text>
+<line x1="36" y1="488" x2="964" y2="488" stroke="#e6eaef" stroke-width="1"/>
+
+<text x="40" y="510" font-size="10.4" fill="#333333">输入：question-first · ≤3,000 token 读两遍 · 一请求多题打包 · 每题选项顺序独立打乱</text>
+<text x="40" y="530" font-size="10.4" fill="#333333">读出：Answer: ( 末位隐状态 → 同一输出层取选项标签 logits → softcap → softmax / T(n)</text>
+<text x="40" y="550" font-size="10.4" fill="#333333">v2.0+：若选项概率的置信度 &lt; 0.6，把选项倒序再读一次，与正序分布取平均（只多读低置信题）</text>
+
+<rect x="38" y="560" width="924" height="30" rx="4" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="50" y="580" font-size="10" fill="#333333">对齐训练与推理：vLLM 把 k_proj 的 LoRA 复制到 v_proj（10 个 global 层没有独立 v_proj），否则训练过的变化会静默缺失</text>
+</g>
+</svg>

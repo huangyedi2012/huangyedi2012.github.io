@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" role="img" aria-label="FlexDM-LoRA 训练结构：训练输入与服务输入一致，问题先排列、不超过 3,000 token 读两遍、每问题打乱选项顺序；学生是挂 LoRA 的冻结基座，教师是同一份冻结基座，大多数题用 FlexDM 正序与倒序分布平均，计算推理题用 thinking 模式答案分布，金标提供硬标签；损失为 CE 加 1.0 倍 KL 加 0.3 倍 Brier，训练后按选项数拟合温度，确认集 ECE 从 0.123 降到 0.030。">
+<g font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+<text x="30" y="34" font-size="17" font-weight="700" fill="#1a1a1a">FlexDM-LoRA 训练结构：冻结基座自己当老师，损失加在服务读出的概率上</text>
+<text x="30" y="56" font-size="12.5" fill="#555555">v1.0 90,007 题 → v2.0 115,249 → v2.1 180,101 · 学生只训 LoRA，教师是同一份冻结基座（无梯度）</text>
+
+<!-- ① training input -->
+<rect x="22" y="74" width="956" height="130" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="98" r="12" fill="#3b82f6"/>
+<text x="46" y="102.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="66" y="103" font-size="13.5" font-weight="700" fill="#1a1a1a">训练输入 = 服务输入：训练时就按最终读法排 prompt</text>
+<line x1="36" y1="114" x2="964" y2="114" stroke="#e6eaef" stroke-width="1"/>
+
+<rect x="40" y="126" width="282" height="62" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="147" font-size="11" font-weight="700" fill="#1a1a1a">问题先排列 + 正文 + 本题选项</text>
+<text x="52" y="165" font-size="9.8" fill="#555555">≤3,000 token 时读两遍（同 FlexDM）</text>
+<path d="M 322 157 L 340 157" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="342,157 334.5,153.4 334.5,160.6" fill="#555555"/>
+
+<rect x="346" y="126" width="282" height="62" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="358" y="147" font-size="11" font-weight="700" fill="#1a1a1a">每个问题选项顺序独立打乱</text>
+<text x="358" y="165" font-size="9.8" fill="#555555">同一请求的多个问题一起读</text>
+<path d="M 628 157 L 646 157" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="648,157 640.5,153.4 640.5,160.6" fill="#555555"/>
+
+<rect x="652" y="126" width="306" height="62" rx="4" fill="#eef6ff" stroke="#bfdbfe" stroke-width="1"/>
+<text x="664" y="147" font-size="11" font-weight="700" fill="#1a1a1a">每题在 Answer: ( 处读出分布</text>
+<text x="664" y="165" font-size="9.8" fill="#555555">训练与推理走同一条前向路径</text>
+
+<!-- ② student and teacher -->
+<rect x="22" y="218" width="956" height="312" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="242" r="12" fill="#3b82f6"/>
+<text x="46" y="246.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="66" y="247" font-size="13.5" font-weight="700" fill="#1a1a1a">学生与教师：同一个基座，两条路径</text>
+<line x1="36" y1="258" x2="964" y2="258" stroke="#e6eaef" stroke-width="1"/>
+
+<rect x="40" y="270" width="286" height="242" rx="6" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1"/>
+<text x="54" y="294" font-size="12" font-weight="700" fill="#1a1a1a">学生：Gemma 4 31B + LoRA</text>
+<text x="54" y="312" font-size="10" fill="#555555">可训练参数只在线性投影旁路（7 个投影）</text>
+<text x="54" y="328" font-size="9.8" fill="#555555">rank 64（v2.1 拼接后 128）· dropout 0</text>
+<text x="54" y="344" font-size="9.8" fill="#555555">lr 1e-4 · 1 epoch（v2.1 平均 2 次训练）</text>
+<rect x="54" y="358" width="258" height="50" rx="4" fill="#dbe7f6"/>
+<text x="64" y="378" font-size="11" font-weight="700" fill="#1a1a1a">p_θ：选项概率</text>
+<text x="64" y="394" font-size="9.5" fill="#555555">与 serving 相同的 Answer: ( 读出 + softcap</text>
+<text x="54" y="428" font-size="9.8" fill="#555555">基座权重、norm、输出层全部冻结</text>
+<text x="54" y="446" font-size="9.8" fill="#555555">损失直接加在 p_θ 上（原文注明同一温度）</text>
+<text x="54" y="464" font-size="9.8" fill="#555555">教师读取同一份冻结基座，不接收梯度</text>
+
+<rect x="356" y="270" width="328" height="242" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="370" y="294" font-size="12" font-weight="700" fill="#1a1a1a">教师：冻结的同一个基座（无梯度）</text>
+
+<rect x="370" y="306" width="300" height="72" rx="4" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="380" y="325" font-size="10.5" font-weight="700" fill="#1e4e8c">大多数题 · FlexDM 读法</text>
+<text x="380" y="342" font-size="9.8" fill="#555555">基座按 FlexDM 排布读正序 + 倒序，</text>
+<text x="380" y="356" font-size="9.8" fill="#555555">两份分布的逐项平均 → p_teacher</text>
+
+<rect x="370" y="388" width="300" height="72" rx="4" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="380" y="407" font-size="10.5" font-weight="700" fill="#1e4e8c">计算 / 推理题（v2.0+）· thinking 模式</text>
+<text x="380" y="424" font-size="9.8" fill="#555555">基座先思考再作答时给出的答案分布，</text>
+<text x="380" y="438" font-size="9.8" fill="#555555">把思考的收益蒸馏进学生单次前向</text>
+
+<text x="370" y="480" font-size="9.8" fill="#555555">每个问题按题型选一种教师信号，不混用</text>
+
+<rect x="716" y="306" width="242" height="92" rx="4" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="730" y="329" font-size="11.5" font-weight="700" fill="#1a1a1a">金标 y（硬标签）</text>
+<text x="730" y="348" font-size="10" fill="#555555">CE 与 Brier 的目标</text>
+<text x="730" y="366" font-size="10" fill="#555555">teacher 只提供 KL 软目标</text>
+<text x="730" y="384" font-size="10" fill="#555555">v2.1 含人工邮件、合成题等</text>
+
+<!-- ③ loss & calibration -->
+<rect x="22" y="544" width="956" height="214" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="568" r="12" fill="#3b82f6"/>
+<text x="46" y="572.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="66" y="573" font-size="13.5" font-weight="700" fill="#1a1a1a">混合损失 + 事后温度校准</text>
+<line x1="36" y1="584" x2="964" y2="584" stroke="#e6eaef" stroke-width="1"/>
+
+<rect x="40" y="596" width="920" height="40" rx="4" fill="#eef6ff" stroke="#bfdbfe" stroke-width="1"/>
+<text x="500" y="622" font-size="13.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">L = CE(y, p_θ) + 1.0 · KL(p_teacher ‖ p_θ) + 0.3 · Brier(y, p_θ)</text>
+
+<rect x="40" y="648" width="298" height="52" rx="4" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="669" font-size="10.5" font-weight="700" fill="#1e4e8c">CE(y, p_θ)</text>
+<text x="52" y="687" font-size="9.8" fill="#555555">硬标签交叉熵，把正确选项概率推高</text>
+
+<rect x="351" y="648" width="298" height="52" rx="4" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="363" y="669" font-size="10.5" font-weight="700" fill="#1e4e8c">1.0 · KL(p_teacher ‖ p_θ)</text>
+<text x="363" y="687" font-size="9.8" fill="#555555">软目标：学生分布对齐冻结教师</text>
+
+<rect x="662" y="648" width="298" height="52" rx="4" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="674" y="669" font-size="10.5" font-weight="700" fill="#1e4e8c">0.3 · Brier(y, p_θ)</text>
+<text x="674" y="687" font-size="9.8" fill="#555555">选项概率与 one-hot 的平方误差</text>
+
+<text x="40" y="722" font-size="9.8" fill="#555555">校准：在公开测试之外的校准半集按题型拟合温度，另一半确认；choice 用 T(n) = 10.9757 − 1.7016 ln n，noul 用 T = 10.732</text>
+<text x="40" y="741" font-size="9.8" fill="#555555">确认集 ECE 0.123 → 0.030（只改变概率、不改变 argmax）；温度在 LoRA 训练完成后重新拟合</text>
+</g>
+</svg>

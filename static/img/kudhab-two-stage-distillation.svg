@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 670" role="img" aria-label="kudhab 的两阶段蒸馏：Stage 1 四个学生从同一个 merge 初始化并行训练，三个只做 KL、一个用 0.8 KL 加 0.2 交叉熵，随后按 0.25 均匀平均；Stage 2 从平均权重出发，用纯 KL 在 137,708 题上训练 2,152 步，学习率 5e-7，得到最终模型。">
+<text x="30" y="34" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">两阶段蒸馏：4 个学生并行 → 0.25 平均 → 纯 KL 精修</text>
+<text x="30" y="56" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#555555">Stage 1 用不同损失造出 4 个学生并平均；Stage 2 从平均权重出发，用更小的学习率把分布重新拉回教师</text>
+<rect x="22" y="72" width="956" height="344" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="44" cy="96" r="12" fill="#3b82f6"/>
+<text x="44" y="100.5" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="64" y="101" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">Stage 1 · 四个学生并行（同一初始化，同一数据池）</text>
+<text x="64" y="120" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">软目标 q 来自 Karpo Decision 31B；另有 MiMo-V2.6-Pro-RL 的 5,354 题</text>
+<line x1="38" y1="132" x2="962" y2="132" stroke="#e6eaef" stroke-width="1"/>
+<rect x="40" y="144" width="920" height="40" rx="6" fill="#eef1f5" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="169" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">起点 merge：munku + Jeffan-31b-1710（0.5 / 0.5，均为 gemma-4-31B-it 微调）→ 四个学生共用这一份初始化</text>
+<path d="M 500 184 L 500 196" fill="none" stroke="#555555" stroke-width="1.2"/>
+<path d="M 145 196 L 865 196" fill="none" stroke="#555555" stroke-width="1.2"/>
+<path d="M 145 196 L 145 206" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="145.0,206.0 141.4,198.5 148.6,198.5" fill="#555555"/>
+<path d="M 385 196 L 385 206" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="385.0,206.0 381.4,198.5 388.6,198.5" fill="#555555"/>
+<path d="M 625 196 L 625 206" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="625.0,206.0 621.4,198.5 628.6,198.5" fill="#555555"/>
+<path d="M 865 196 L 865 206" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="865.0,206.0 861.4,198.5 868.6,198.5" fill="#555555"/>
+<rect x="40" y="206" width="210" height="110" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">学生 1 · seed A</text>
+<text x="52" y="247" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#3b82f6">loss = KL only</text>
+<text x="52" y="265" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">359,747 题（有教师目标）</text>
+<text x="52" y="283" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">lr 1e-6 · 只训 60 层投影</text>
+<text x="52" y="301" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">不掺 gold</text>
+<rect x="280" y="206" width="210" height="110" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="292" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">学生 2 · seed B</text>
+<text x="292" y="247" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#3b82f6">loss = KL only</text>
+<text x="292" y="265" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">359,747 题（有教师目标）</text>
+<text x="292" y="283" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">lr 1e-6 · 只训 60 层投影</text>
+<text x="292" y="301" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">不掺 gold</text>
+<rect x="520" y="206" width="210" height="110" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="532" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">学生 3 · seed C</text>
+<text x="532" y="247" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#3b82f6">loss = KL only</text>
+<text x="532" y="265" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">359,747 题（有教师目标）</text>
+<text x="532" y="283" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">lr 1e-6 · 只训 60 层投影</text>
+<text x="532" y="301" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">不掺 gold</text>
+<rect x="760" y="206" width="210" height="110" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="772" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">学生 4 · seed D</text>
+<text x="772" y="247" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#3b82f6">loss = 0.8 KL + 0.2 CE</text>
+<text x="772" y="265" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">420,731 题（全量）</text>
+<text x="772" y="283" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">lr 1e-6 · 只训 60 层投影</text>
+<text x="772" y="301" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">其中 60,984 题只有 CE</text>
+<path d="M 145 316 L 145 330" fill="none" stroke="#555555" stroke-width="1.2"/>
+<path d="M 385 316 L 385 330" fill="none" stroke="#555555" stroke-width="1.2"/>
+<path d="M 625 316 L 625 330" fill="none" stroke="#555555" stroke-width="1.2"/>
+<path d="M 865 316 L 865 330" fill="none" stroke="#555555" stroke-width="1.2"/>
+<path d="M 145 330 L 865 330" fill="none" stroke="#555555" stroke-width="1.2"/>
+<path d="M 500 330 L 500 348" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="500.0,348.0 496.4,340.5 503.6,340.5" fill="#555555"/>
+<rect x="280" y="348" width="440" height="54" rx="6" fill="#dbe7f6" stroke="#c9d9ee" stroke-width="1"/>
+<text x="500" y="370" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">0.25 × 4 均匀平均（fp32）</text>
+<text x="500" y="388" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="middle">单学生 73.38 → 4 学生平均 73.62（public）</text>
+<path d="M 500 402 L 500 432" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="500.0,432.0 496.4,424.5 503.6,424.5" fill="#555555"/>
+<rect x="22" y="432" width="956" height="194" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="44" cy="456" r="12" fill="#3b82f6"/>
+<text x="44" y="460.5" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="64" y="461" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">Stage 2 · 从平均权重再蒸馏（最终模型）</text>
+<line x1="38" y1="472" x2="962" y2="472" stroke="#e6eaef" stroke-width="1"/>
+<rect x="40" y="486" width="280" height="120" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="508" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">数据</text>
+<text x="52" y="528" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">2,152 步 × 64 题/步 = 137,708 题</text>
+<text x="52" y="544" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">= 102,852 回放 + 34,856 新增</text>
+<text x="52" y="560" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">新增 25.3%：</text>
+<text x="52" y="576" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">MultiRC 11,217 · GSM8K 10,000</text>
+<text x="52" y="592" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">BANKING77 8,638 · GoEmotions 5,001</text>
+<rect x="340" y="486" width="280" height="120" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="352" y="508" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">损失与优化</text>
+<text x="352" y="528" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">loss = KL only（不用 gold）</text>
+<text x="352" y="544" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">lr 5e-7（Stage 1 的一半）</text>
+<text x="352" y="560" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">100 warm-up + cosine decay</text>
+<text x="352" y="576" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">AdamW (0.9, 0.95) · grad clip 1.0</text>
+<text x="352" y="592" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">bf16 计算 / fp32 主权重</text>
+<rect x="640" y="486" width="320" height="120" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="652" y="508" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">产出</text>
+<text x="652" y="528" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">public 73.96（比平均 +0.34）</text>
+<text x="652" y="544" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">延迟 92–93 ms（起点 291–324 ms）</text>
+<text x="652" y="560" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">与教师分数相关性 0.96 / 0.98</text>
+<text x="652" y="576" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">softmax T = 1，不拟合温度</text>
+<text x="30" y="650" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">q = 教师分布，p = 学生分布；KL(q‖p) 在每个问题的 K 个选项归一后计算。四个学生都只训 60 层线性投影，embedding、norm 与读出层冻结。</text>
+<text x="30" y="666" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">Stage 2 存在的理由：4 个学生平均会收缩 logits、把概率压平；纯 KL 精修把分布重新拉回教师，所以发布时 T = 1 就够。</text>
+</svg>

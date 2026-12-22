@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" role="img" aria-label="FlexDM 推理架构：输入按问题先排列，不超过 3,000 token 时整段读两遍；经过保持因果掩码的 60 层 Gemma 4 31B decoder，在 Answer: ( 的末位隐状态处以 tied 输出层取本题选项标签 logits，经 softcap 30 与按选项数选择的温度 T softmax 得到选项概率；服务侧用 vLLM FP8 与 prefix cache。">
+<g font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+<text x="30" y="34" font-size="17" font-weight="700" fill="#1a1a1a">FlexDM 推理架构：权重不动，在 Answer: ( 处读选项概率</text>
+<text x="30" y="56" font-size="12.5" fill="#555555">基座 google/gemma-4-31B-it（60 层 decoder）· 不新增读出层、不生成文本 · 同一套读法贯穿纯推理与 LoRA 训练</text>
+
+<!-- ① input -->
+<rect x="22" y="74" width="956" height="206" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="98" r="12" fill="#3b82f6"/>
+<text x="46" y="102.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="66" y="103" font-size="13.5" font-weight="700" fill="#1a1a1a">输入排布：问题清单前置（question-first）；≤3,000 token 的请求整段读两遍</text>
+<line x1="36" y1="114" x2="964" y2="114" stroke="#e6eaef" stroke-width="1"/>
+
+<rect x="40" y="126" width="180" height="64" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="130" y="146" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">问题列表（前置）</text>
+<text x="130" y="163" font-size="10" fill="#555555" text-anchor="middle">Questions that will be asked</text>
+<text x="130" y="178" font-size="10" fill="#555555" text-anchor="middle">- Q1  - Q2 …</text>
+
+<rect x="228" y="126" width="250" height="64" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="353" y="146" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">Context / state 正文</text>
+<text x="353" y="163" font-size="10" fill="#555555" text-anchor="middle">文档、对话、邮件、设备列表…</text>
+<text x="353" y="178" font-size="10" fill="#555555" text-anchor="middle">可达 10k+ token</text>
+
+<rect x="486" y="126" width="300" height="64" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="636" y="146" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">本题 Question + 选项</text>
+<text x="636" y="163" font-size="10" fill="#555555" text-anchor="middle">Question: Q1 · Options:</text>
+<text x="636" y="178" font-size="10" fill="#555555" text-anchor="middle">(A) …   (B) …   (C) …</text>
+
+<rect x="794" y="126" width="162" height="64" rx="4" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="875" y="146" font-size="11.5" font-weight="700" fill="#1e4e8c" text-anchor="middle">Answer: (</text>
+<text x="875" y="163" font-size="10" fill="#555555" text-anchor="middle">读出位：下一个 token 处</text>
+<text x="875" y="178" font-size="10" fill="#555555" text-anchor="middle">取各选项标签的 logits</text>
+
+<rect x="40" y="200" width="916" height="68" rx="4" fill="#eef6ff" stroke="#bfdbfe" stroke-width="1"/>
+<text x="56" y="220" font-size="11.5" font-weight="700" fill="#1e4e8c">≤ 3,000 token：整段再读一遍（公开样本 +1.79）</text>
+<text x="56" y="238" font-size="10.5" fill="#333333">在原输入前加「Read the same input again before answering:」后再写一遍原输入（问题列表 + 正文 + 本题与选项）→ Answer: (</text>
+<text x="56" y="255" font-size="10.5" fill="#555555">第二个副本的每个 token 都能看到第一个副本的全部 token，等效于对正文做双向重读；超长请求不读第二遍，避免 prefix cache 被打断</text>
+
+<path d="M 232 280 V 288" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="232,290 228.4,282.5 235.6,282.5" fill="#555555"/>
+
+<!-- ② backbone -->
+<rect x="22" y="292" width="420" height="264" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="314" r="12" fill="#3b82f6"/>
+<text x="46" y="318.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="66" y="319" font-size="13.5" font-weight="700" fill="#1a1a1a">骨干：Gemma 4 31B 的 60 层 decoder</text>
+<line x1="36" y1="330" x2="432" y2="330" stroke="#e6eaef" stroke-width="1"/>
+
+<rect x="40" y="344" width="384" height="130" rx="6" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<text x="232" y="364" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">混合注意力：60 层全部保持基座因果掩码</text>
+<rect x="54" y="374" width="356" height="42" rx="4" fill="#dbe7f6"/>
+<text x="66" y="390" font-size="11" font-weight="700" fill="#1a1a1a">10 × global（因果）</text>
+<text x="398" y="390" font-size="10" fill="#555555" text-anchor="end">head_dim 512 · V 复用 k_proj</text>
+<text x="66" y="406" font-size="9.5" fill="#555555">位于第 5、11、…、59 层（每 6 层一个）</text>
+<rect x="54" y="424" width="356" height="42" rx="4" fill="#eef1f5"/>
+<text x="66" y="440" font-size="11" font-weight="700" fill="#1a1a1a">50 × sliding-window（因果）</text>
+<text x="398" y="440" font-size="10" fill="#555555" text-anchor="end">窗口 1,024 token</text>
+<text x="66" y="456" font-size="9.5" fill="#555555">hidden 5,376 · 32 个 Q head · GQA</text>
+
+<text x="40" y="492" font-size="10.5" fill="#555555">输出端保留 final logit softcap 30；embedding 与输出层 tied</text>
+<text x="40" y="512" font-size="10.5" fill="#1e4e8c" font-weight="700">FlexDM 不改层、不改掩码、不挂 adapter、不新增头</text>
+<text x="40" y="532" font-size="10.5" fill="#555555">LoRA 版也只给每层 7 个线性投影加低秩旁路（见下图）</text>
+
+<path d="M 442 414 L 480 414" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="482,414 474.5,410.4 474.5,417.6" fill="#555555"/>
+
+<!-- ③ readout -->
+<rect x="488" y="292" width="490" height="264" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="512" cy="314" r="12" fill="#3b82f6"/>
+<text x="512" y="318.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="532" y="319" font-size="13" font-weight="700" fill="#1a1a1a">读出：Answer: ( 末位隐状态 → 选项概率</text>
+<line x1="502" y1="330" x2="964" y2="330" stroke="#e6eaef" stroke-width="1"/>
+
+<rect x="504" y="344" width="120" height="50" rx="4" fill="#eef1f5" stroke="#d9dde3" stroke-width="1"/>
+<text x="512" y="363" font-size="12" font-weight="700" fill="#1a1a1a">h</text>
+<text x="512" y="379" font-size="9.5" fill="#555555">Answer: ( 末位隐状态</text>
+<path d="M 624 369 L 638 369" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="640,369 632.5,365.4 632.5,372.6" fill="#555555"/>
+
+<rect x="644" y="344" width="156" height="50" rx="4" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="652" y="361" font-size="11" font-weight="700" fill="#1a1a1a">输出层 W_out</text>
+<text x="652" y="377" font-size="9.2" fill="#555555">tied embedding · 词表 262,144</text>
+<path d="M 800 369 L 814 369" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="816,369 808.5,365.4 808.5,372.6" fill="#555555"/>
+
+<rect x="820" y="344" width="144" height="50" rx="4" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="828" y="361" font-size="10" font-weight="700" fill="#1a1a1a">只取本题 K 个选项标签</text>
+<text x="828" y="377" font-size="10" fill="#555555">ℓ_A, ℓ_B, ℓ_C …（K 个）</text>
+
+<rect x="504" y="406" width="120" height="50" rx="4" fill="#eef1f5" stroke="#d9dde3" stroke-width="1"/>
+<text x="512" y="425" font-size="11" font-weight="700" fill="#1a1a1a">softcap</text>
+<text x="512" y="441" font-size="9.5" fill="#555555">z ← 30·tanh(z/30)</text>
+<path d="M 624 431 L 638 431" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="640,431 632.5,427.4 632.5,434.6" fill="#555555"/>
+
+<rect x="644" y="406" width="156" height="50" rx="4" fill="#eef1f5" stroke="#d9dde3" stroke-width="1"/>
+<text x="652" y="425" font-size="11" font-weight="700" fill="#1a1a1a">softmax / T</text>
+<text x="652" y="441" font-size="10" fill="#555555">p = softmax(ℓ / T)</text>
+<path d="M 800 431 L 814 431" fill="none" stroke="#555555" stroke-width="1.2"/>
+<polygon points="816,431 808.5,427.4 808.5,434.6" fill="#555555"/>
+
+<rect x="820" y="406" width="144" height="50" rx="4" fill="#dbe7f6"/>
+<text x="828" y="425" font-size="11" font-weight="700" fill="#1a1a1a">选项概率 p</text>
+<text x="828" y="441" font-size="9.5" fill="#555555">只在 K 个标签上归一</text>
+
+<text x="504" y="475" font-size="10.5" fill="#1a1a1a">A</text>
+<rect x="524" y="463" width="180" height="12" rx="2" fill="#3b82f6"/>
+<text x="712" y="474" font-size="10" fill="#1a1a1a">0.62</text>
+<text x="504" y="495" font-size="10.5" fill="#1a1a1a">B</text>
+<rect x="524" y="483" width="78" height="12" rx="2" fill="#60a5fa"/>
+<text x="712" y="494" font-size="10" fill="#1a1a1a">0.27</text>
+<text x="504" y="515" font-size="10.5" fill="#1a1a1a">C</text>
+<rect x="524" y="503" width="32" height="12" rx="2" fill="#93c5fd"/>
+<text x="712" y="514" font-size="10" fill="#1a1a1a">0.11</text>
+<text x="756" y="486" font-size="9.5" fill="#555555">示例概率</text>
+<text x="756" y="501" font-size="9.5" fill="#555555">不生成文本</text>
+
+<text x="504" y="538" font-size="9.8" fill="#555555">T_choice(n) = 10.9757 − 1.7016 ln n（n 为选项数） · T_noul = 10.732</text>
+
+<!-- ④ serving & calibration -->
+<rect x="22" y="574" width="956" height="168" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="596" r="12" fill="#3b82f6"/>
+<text x="46" y="600.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="66" y="601" font-size="13.5" font-weight="700" fill="#1a1a1a">服务与校准：同一套读出在 vLLM 上跑通，温度只改概率不改答案</text>
+<line x1="36" y1="612" x2="964" y2="612" stroke="#e6eaef" stroke-width="1"/>
+<line x1="500" y1="622" x2="500" y2="730" stroke="#e6eaef" stroke-width="1"/>
+
+<text x="40" y="634" font-size="11" font-weight="700" fill="#3b82f6">服务（vLLM 0.30）</text>
+<text x="40" y="654" font-size="10.3" fill="#333333">加载时 FP8 block 量化；同一请求内各题共享正文 prefix cache</text>
+<text x="40" y="672" font-size="10.3" fill="#333333">最大 131,072 token；超长请求直接拒绝，绝不截断输入</text>
+<text x="40" y="690" font-size="10.3" fill="#333333">vLLM 返回的是 softcap 之后的 logprob，LoRA 训练损失沿用这一读出</text>
+<text x="40" y="712" font-size="10" fill="#555555">官方设备延迟 median 108.6 / mean 300.9 / p95 1,106 ms</text>
+
+<text x="520" y="634" font-size="11" font-weight="700" fill="#3b82f6">校准（训练后拟合温度）</text>
+<text x="520" y="654" font-size="10.3" fill="#333333">按题型分别拟合：choice 随选项数 n 变化，noul 用固定温度</text>
+<text x="520" y="672" font-size="10.3" fill="#333333">在公开测试之外的校准半集拟合，另一半确认效果</text>
+<text x="520" y="690" font-size="10.3" fill="#333333">确认集 ECE 0.123 → 0.030；只缩放概率，不影响 argmax</text>
+<text x="520" y="712" font-size="10" fill="#555555">例：n = 4 时 T_choice ≈ 8.62（数值示例）</text>
+</g>
+</svg>

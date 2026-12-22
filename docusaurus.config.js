@@ -45,7 +45,7 @@ const topics = {
   models: {
     id: 'models',
     label: '基座模型',
-    description: 'Gemma 4、Qwen3.8 等开源基座模型的架构解读',
+    description: '主流大模型的版本演进路径与 Gemma 4、Qwen3.8 等开源基座的架构解读',
     emoji: '🏛️',
   },
   jev: {

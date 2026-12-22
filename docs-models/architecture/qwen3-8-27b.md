@@ -1,4 +1,5 @@
 ---
+slug: /qwen3-8-27b
 sidebar_position: 2
 title: Qwen3.8-27B 与 Qwen3.5 系列
 description: 阿里的开源基座深度解读：64 层混合架构（48 Gated DeltaNet 线性注意力 + 16 full attention）的原理与取舍、原生多模态与 MTP、微调与服务工程要点

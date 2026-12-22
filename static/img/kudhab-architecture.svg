@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-label="kudhab 的模型结构：一条序列由共享块和彼此隔离的问题分支组成，经过 60 层 Gemma 4 31B decoder（只训练线性投影），在每个分支的 Answer 标记处取隐状态，用冻结的选项码读出矩阵打分，经 softcap 与 softmax 得到本题选项概率。">
+<text x="30" y="34" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">kudhab 的结构：60 层骨干 + 冻结读出，一次前向出概率</text>
+<text x="30" y="56" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" fill="#555555">起点是两个 gemma-4-31B-it 微调的 0.5/0.5 平均；只训练 60 层 decoder 的 linear projections（29.3B），embedding、norm 与读出层全部冻结</text>
+<rect x="30" y="72" width="940" height="44" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="44" y="91" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">起点 merge</text>
+<text x="44" y="107" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">munku + Jeffan-31b-1710 各 0.5（均为 gemma-4-31B-it 微调）；只作为初始化，蒸馏不新增参数</text>
+<text x="30" y="140" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a">① 输入：一条序列</text>
+<rect x="30" y="152" width="230" height="56" rx="5" fill="#eef1f5" stroke="#d9dde3" stroke-width="1"/>
+<text x="40" y="172" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">共享块（只读一次）</text>
+<text x="40" y="190" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">system + 问题清单 + state</text>
+<rect x="30" y="218" width="230" height="56" rx="5" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1"/>
+<text x="40" y="238" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">分支 1（seg 1）</text>
+<text x="40" y="256" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">Q1 + 选项 A…K + Answer: (</text>
+<rect x="30" y="284" width="230" height="56" rx="5" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1"/>
+<text x="40" y="304" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">分支 2（seg 2）</text>
+<text x="40" y="322" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">Q2 + 选项 + Answer: (</text>
+<text x="30" y="362" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">位置 id 在共享块末尾重启；</text>
+<text x="30" y="379" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">分支之间互不可见（global 层屏蔽）</text>
+<text x="310" y="140" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a">② 60 层 decoder</text>
+<rect x="310" y="152" width="200" height="188" rx="8" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<text x="410" y="176" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a" text-anchor="middle">Gemma 4 31B</text>
+<text x="410" y="193" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="middle">hidden 5,376 · 60 层</text>
+<rect x="324" y="206" width="172" height="40" rx="4" fill="#dbe7f6"/>
+<text x="410" y="222" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">10 × global</text>
+<text x="410" y="237" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">块内双向</text>
+<rect x="324" y="254" width="172" height="40" rx="4" fill="#eef1f5"/>
+<text x="410" y="270" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">50 × sliding-window</text>
+<text x="410" y="285" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">因果 · 窗口 1,024</text>
+<text x="410" y="318" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#3b82f6" text-anchor="middle">只训 q/k/v/o + MLP 投影</text>
+<text x="410" y="333" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="middle">29.3B / 31B 参数</text>
+<text x="560" y="140" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a">③ 读出（冻结）</text>
+<rect x="560" y="152" width="220" height="46" rx="5" fill="#eef1f5" stroke="#d9dde3" stroke-width="1"/>
+<text x="570" y="171" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">h：Answer: ( 处隐状态</text>
+<text x="570" y="187" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">每个分支只读自己的标记</text>
+<rect x="560" y="212" width="220" height="58" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="570" y="231" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">W：选项码行（不训练）</text>
+<text x="570" y="247" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">从 embedding 取 A…Z / AA… 行</text>
+<text x="570" y="261" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">255 个码，最多 255 个选项</text>
+<rect x="560" y="284" width="220" height="42" rx="5" fill="#eef1f5"/>
+<text x="570" y="302" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">softcap</text>
+<text x="570" y="317" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">z ← 30 · tanh(z / 30)</text>
+<rect x="560" y="340" width="220" height="48" rx="5" fill="#dbe7f6"/>
+<text x="570" y="359" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">softmax（T = 1）</text>
+<text x="570" y="375" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">只在本题 K 个选项上归一</text>
+<text x="830" y="140" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a">④ 选项概率</text>
+<text x="830" y="174" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">A</text>
+<rect x="852" y="160" width="68" height="16" rx="2" fill="#3b82f6"/>
+<text x="928" y="172" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">0.62</text>
+<text x="830" y="204" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">B</text>
+<rect x="852" y="190" width="30" height="16" rx="2" fill="#60a5fa"/>
+<text x="890" y="202" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">0.27</text>
+<text x="830" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">C</text>
+<rect x="852" y="220" width="12" height="16" rx="2" fill="#93c5fd"/>
+<text x="872" y="232" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">0.11</text>
+<text x="830" y="270" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">一次前向；</text>
+<text x="830" y="285" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">不生成任何 token</text>
+<path d="M 262 246 L 302 246" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="302.0,246.0 294.5,242.4 294.5,249.6" fill="#555555"/>
+<path d="M 512 246 L 552 246" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="552.0,246.0 544.5,242.4 544.5,249.6" fill="#555555"/>
+<path d="M 670 198 L 670 208" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="670.0,208.0 666.4,200.5 673.6,200.5" fill="#555555"/>
+<path d="M 670 270 L 670 280" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="670.0,280.0 666.4,272.5 673.6,272.5" fill="#555555"/>
+<path d="M 670 326 L 670 336" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="670.0,336.0 666.4,328.5 673.6,328.5" fill="#555555"/>
+<path d="M 780 364 L 806 364 L 806 182 L 826 182" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="826.0,182.0 818.5,178.4 818.5,185.6" fill="#555555"/>
+<rect x="30" y="414" width="14" height="14" rx="2" fill="#3b82f6"/>
+<text x="52" y="426" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">训练（decoder 线性投影）</text>
+<rect x="250" y="414" width="14" height="14" rx="2" fill="#dbe7f6"/>
+<text x="272" y="426" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">冻结 / 结构性组件</text>
+<rect x="470" y="414" width="14" height="14" rx="2" fill="#eef1f5" stroke="#d9dde3" stroke-width="1"/>
+<text x="492" y="426" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">数据与中间表示</text>
+<path d="M 650 421 L 690 421" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="690.0,421.0 682.5,417.4 682.5,424.6" fill="#555555"/>
+<text x="698" y="426" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">前向数据流</text>
+<text x="30" y="462" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">读出层与 token embedding 绑定且冻结：蒸馏改不了 W，只能改 h——所有适应都发生在 60 层的线性投影里。</text>
+<text x="30" y="480" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">一次 prefill 出全部分布、没有逐 token 解码，这也是它把延迟从 291–324 ms 压到 92–93 ms 的原因。</text>
+</svg>
