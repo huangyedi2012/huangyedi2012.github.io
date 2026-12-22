@@ -74,7 +74,7 @@ uv run --extra serve python -m kev.serve --run jaredpalmer/kev-4b --port 8009
 
 官方的建议是**从 Kev-4B 开始**：显卡更大就上 9B，有 80 GB 显存且要最准的 Kev 就上 27B，体积比准确率重要时用 0.8B。0.8B 可以在任意 4 GB 显卡或任意 Apple Silicon Mac 上跑；4B 需要 32 GB 的 Mac。支持 CUDA 和 Apple Silicon（通过 MLX）。不想装东西可以先在 [Hugging Face Space](https://huggingface.co/spaces/jaredpalmer/kev) 里试。
 
-Kev 的价值不只在那几个模型：它的训练代码（`kev.train`）、冻结的评测集、校准脚本和微调流程全部开源，是研究"Jev 式模型怎么造"的一个很好的起点。详见[开源复现综述](../03-open-source/overview.md)。
+Kev 的价值不只在那几个模型：它的训练代码（`kev.train`）、冻结的评测集、校准脚本和微调流程全部开源，是研究"Jev 式模型怎么造"的一个很好的起点。详见[开源复现综述](../02-training/open-source/overview.md)。
 
 ### Clef / Clef-flash
 

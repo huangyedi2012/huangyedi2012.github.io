@@ -1,0 +1,9 @@
+{
+  "label": "Qwen（阿里）",
+  "position": 5,
+  "collapsible": true,
+  "link": {
+    "type": "doc",
+    "id": "qwen/qwen-lineage"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "label": "DeepSeek",
+  "position": 4,
+  "collapsible": true,
+  "link": {
+    "type": "doc",
+    "id": "deepseek/deepseek-lineage"
+  }
+}

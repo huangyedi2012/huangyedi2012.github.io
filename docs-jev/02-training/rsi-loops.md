@@ -55,11 +55,11 @@ RSI-Jev 更进一步：连"提出下一步做什么"都是自动的。75 天里�
 
 ## 延伸阅读
 
-- [Karpo Decision 31B](https://karpo.ai/blog/karpo-decision-31b)——RSI 循环、Model Fusion 与"决策模型容易过拟合"的完整叙述；本站[模型页](../03-open-source/routes/rlcd/karpo-decision-31b.md)
-- [RSI-Jev](https://github.com/Shanghua-Gao/RSI-Jev)——75 天研究循环的全部实验记录；本站[模型页](../03-open-source/routes/rlcd/rsi-jev.md)
+- [Karpo Decision 31B](https://karpo.ai/blog/karpo-decision-31b)——RSI 循环、Model Fusion 与"决策模型容易过拟合"的完整叙述；本站[模型页](./open-source/rlcd/karpo-decision-31b.md)
+- [RSI-Jev](https://github.com/Shanghua-Gao/RSI-Jev)——75 天研究循环的全部实验记录；本站[模型页](./open-source/rlcd/rsi-jev.md)
 - [AutoScientists](https://github.com/mims-harvard/AutoScientists)——自动化研究框架（RSI-Jev 的上游）
 - Wortsman et al., [Model soups](https://arxiv.org/abs/2203.05482)（2022）——权重平均的出处
 - Yuan et al., [Self-Rewarding Language Models](https://arxiv.org/abs/2401.10020)（2024）；Sakana AI 的 Darwin Gödel Machine 与 DeepMind 的 AlphaEvolve（2025）——循环思想在 agent 时代的工程化前奏
 - I.J. Good, *Speculations Concerning the First Ultraintelligent Machine*（1965）——"递归自我改进"的思想源头
 
-- 上一篇：[推断的架构：Jev 内部长什么样](./jev-internals.md)；下一篇：[开源复现综述](../03-open-source/overview.md)
+- 上一篇：[推断的架构：Jev 内部长什么样](./jev-internals.md)；下一篇：[开源复现综述](./open-source/overview.md)

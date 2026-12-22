@@ -1,0 +1,9 @@
+{
+  "label": "开源复现实践",
+  "position": 4,
+  "collapsible": true,
+  "link": {
+    "type": "doc",
+    "id": "training/open-source/overview"
+  }
+}

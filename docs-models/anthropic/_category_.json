@@ -1,0 +1,9 @@
+{
+  "label": "Anthropic",
+  "position": 2,
+  "collapsible": true,
+  "link": {
+    "type": "doc",
+    "id": "anthropic/claude-lineage"
+  }
+}

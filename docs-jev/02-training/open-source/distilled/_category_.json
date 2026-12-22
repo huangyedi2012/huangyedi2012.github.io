@@ -1,0 +1,9 @@
+{
+  "label": "蒸馏：从老师分布学习",
+  "position": 3,
+  "collapsible": true,
+  "link": {
+    "type": "doc",
+    "id": "training/open-source/distilled/overview"
+  }
+}

@@ -1,5 +1,9 @@
 {
   "label": "基本用法",
   "position": 1,
-  "collapsible": true
+  "collapsible": true,
+  "link": {
+    "type": "doc",
+    "id": "usage/overview"
+  }
 }
