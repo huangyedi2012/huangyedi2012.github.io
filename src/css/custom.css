@@ -106,12 +106,31 @@ div[class*='announcementBar'] button {
   color: #fff !important;
 }
 
-/* ========== 导航栏：玻璃拟态 ========== */
+/* ========== 导航栏：桌面端玻璃拟态 ========== */
 .navbar {
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
   border-bottom: 1px solid var(--site-border);
   box-shadow: none;
+}
+
+/* 毛玻璃只在桌面端启用：backdrop-filter 会让固定定位的移动端抽屉
+   相对 .navbar 而不是视口定位，导致窄屏下抽屉高度塌陷 */
+@media (min-width: 996px) {
+  .navbar {
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  }
+}
+
+/* 窄屏：导航栏与抽屉用不透明背景，保证滚动和打开抽屉时的可读性 */
+@media (max-width: 995.98px) {
+  .navbar,
+  .navbar-sidebar {
+    background-color: #ffffff;
+  }
+  [data-theme='dark'] .navbar,
+  [data-theme='dark'] .navbar-sidebar {
+    background-color: #08090f;
+  }
 }
 
 .navbar__title {
