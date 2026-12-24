@@ -50,6 +50,15 @@ ordinal 项只用于 Score/Noul，按与真值的平方距离加权概率质量�
 - 未调优 Qwen3.8-27B + label-token readout：S1Bench **0.7582**（与 Jev 差距主要在校准：0.1214 vs 0.0764）；
 - 发布 preset reflex-4b（4b-instruct + 温度）：**0.719**；Base 版微调只有 0.489——**chat prompt 风格值 5.7 分**。
 
+## 部署
+
+```bash
+pip install "lev[serve] @ git+https://github.com/Abhinavexists/lev#subdirectory=packages/lev"
+
+lev serve --checkpoint interfaze-ai/lev --host 0.0.0.0 --port 8000
+```
+
 ## 原文
 
 - [Lev 训练文档](https://github.com/InterfazeAI/lev/blob/main/docs/TRAINING.md)
+- 权重：[`interfaze-ai/lev`](https://huggingface.co/interfaze-ai/lev)

@@ -1,5 +1,6 @@
 ---
-sidebar_position: 3
+slug: /open-source/rsi-loops
+sidebar_position: 5
 title: 自我改进循环与研究自动化
 description: RSI（recursive self-improvement）不是新算法，而是把候选训练、评测门控、权重平均打包成自动化循环的工程纪律——Karpo 靠它登上榜单第二，RSI-Jev 用它 75 天发了 10 版
 keywords: [RSI, recursive self-improvement, 自我改进, Model Fusion, model soup, 研究自动化, AutoScientists, 评测门控, seed 噪声]
@@ -7,7 +8,7 @@ keywords: [RSI, recursive self-improvement, 自我改进, Model Fusion, model so
 
 # 自我改进循环与研究自动化
 
-2026 年的决策模型榜单上出现了一类新选手：它们不是"某团队训了一版"，而是**一条自动化循环跑出来的产物**——Karpo Decision 31B（[榜 =2](./jev-internals.md) 所在的开源梯队）由 RSI 循环加 Model Fusion 产出，RSI-Jev 则把整个研究过程本身交给 agent，75 天发布了 10 个版本、记录了 912 个实验。
+2026 年的决策模型榜单上出现了一类新选手：它们不是"某团队训了一版"，而是**一条自动化循环跑出来的产物**——Karpo Decision 31B（[榜 =2](./rlcd/karpo-decision-31b.md)）由 RSI 循环加 Model Fusion 产出，[RSI-Jev](./rlcd/rsi-jev.md) 则把整个研究过程本身交给 agent，75 天发布了 10 个版本、记录了 912 个实验。
 
 先说结论：**RSI（recursive self-improvement，递归自我改进）不是新算法**。它的组件——候选训练、评测门控、权重平均、策略梯度——全是成熟技术。新的东西是把它们打包成一条**带纪律的循环**，并且让这条循环尽可能少依赖人。
 
@@ -32,7 +33,7 @@ keywords: [RSI, recursive self-improvement, 自我改进, Model Fusion, model so
 
 ## 自动化研究循环：以 RSI-Jev 为例
 
-RSI-Jev 更进一步：连"提出下一步做什么"都是自动的。75 天里循环跑了 33 轮数据迭代，发布 10 个版本（v1.0 → v7.1-VL），**912 个实验全部记录，包括失败的**。每一版都在修上一版的具体问题：冻结塔训坏了通用知识就给底层降学习率；RL 首次有效靠的是 listwise rerank 奖励 + KL anchor；权重平均导致欠自信就重拟合温度；early-exit head 数值溢出就加 QK-norm。
+RSI-Jev 更进一步：连"提出下一步做什么"都是自动的。75 天里循环跑了 33 轮数据迭代，发布 10 个版本（v1.0 → v7.1-VL），**912 个实验全部记录，包括失败的**。每一版都在修上一版的具体问题：冻结塔训坏了通用知识就给底层降学习率；RL 首次有效靠的是 listwise rerank 奖励 + KL anchor；权重平均导致欠自信就重拟合温度；early-exit head 数值溢出就加 QK-norm（它与 softcap 是同一问题的两种解法，机制对照见 [Gemma 4 31B](/models/gemma-4-31b)）。
 
 这条线的谱系是 AutoScientists（哈佛 MIMS 实验室）——"让 agent 自己做研究"的框架，RSI-Jev 是它的下一代实例。算力门槛不高：HP ZGX Nano（GB10 桌面工作站）级别。
 
@@ -55,11 +56,11 @@ RSI-Jev 更进一步：连"提出下一步做什么"都是自动的。75 天里�
 
 ## 延伸阅读
 
-- [Karpo Decision 31B](https://karpo.ai/blog/karpo-decision-31b)——RSI 循环、Model Fusion 与"决策模型容易过拟合"的完整叙述；本站[模型页](./open-source/rlcd/karpo-decision-31b.md)
-- [RSI-Jev](https://github.com/Shanghua-Gao/RSI-Jev)——75 天研究循环的全部实验记录；本站[模型页](./open-source/rlcd/rsi-jev.md)
+- [Karpo Decision 31B](https://karpo.ai/blog/karpo-decision-31b)——RSI 循环、Model Fusion 与"决策模型容易过拟合"的完整叙述；本站[模型页](./rlcd/karpo-decision-31b.md)
+- [RSI-Jev](https://github.com/Shanghua-Gao/RSI-Jev)——75 天研究循环的全部实验记录；本站[模型页](./rlcd/rsi-jev.md)
 - [AutoScientists](https://github.com/mims-harvard/AutoScientists)——自动化研究框架（RSI-Jev 的上游）
 - Wortsman et al., [Model soups](https://arxiv.org/abs/2203.05482)（2022）——权重平均的出处
 - Yuan et al., [Self-Rewarding Language Models](https://arxiv.org/abs/2401.10020)（2024）；Sakana AI 的 Darwin Gödel Machine 与 DeepMind 的 AlphaEvolve（2025）——循环思想在 agent 时代的工程化前奏
 - I.J. Good, *Speculations Concerning the First Ultraintelligent Machine*（1965）——"递归自我改进"的思想源头
 
-- 上一篇：[推断的架构：Jev 内部长什么样](./jev-internals.md)；下一篇：[开源复现综述](./open-source/overview.md)
+- 上一篇：[Laya](./rlcd/laya.md)；回看：[RLCD 与强化学习综述](./rlcd/overview.md)、[开源复现综述](./overview.md)

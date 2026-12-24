@@ -37,6 +37,15 @@ Convai Innovations 的开源实现，名字来自"Embedding Space 实验室"的�
 - 按（题型 × 选项数）桶拟合温度；两个检查点出厂均过自信，held-out 重拟后 mean ECE **0.466 → 0.081**；
 - `agent.fit` 路径：冻结特征上逐问题拟合 logistic head（凸问题唯一解），内部再留 1/4 数据重拟温度、conformal q-hat（预测集覆盖 90%）和 review line（precision 0.95）。
 
+本地服务暴露与 Jev 相同的 `POST /v1/systemone` 请求和响应结构，现有 TypeSafe 客户端改一下 `base_url` 就能用：
+
+```bash
+pip install "laya[serve]"
+LAYA_DEVICE=cuda LAYA_PRELOAD=1 laya-serve   # 监听 0.0.0.0:8000
+```
+
+作者自测的 p50 延迟是 32.8 毫秒。权重在 Hugging Face 的 [`convaiinnovations/laya`](https://huggingface.co/convaiinnovations/laya)。
+
 ## 结果亮点
 
 - 流式学习（4B reader）：banking77 held-out 87.5%、ECE 0.028（Jev 1.14 出厂 79.4%、ECE 0.078）；

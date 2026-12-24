@@ -2,7 +2,7 @@
 slug: /open-source/karpo-decision-31b
 sidebar_position: 1
 title: Karpo Decision 31B
-description: RSI 多轮自我改进 + Model Fusion + RLCD：Karpo 31B 的完整训练配方，Decision Index 0.4.1 全场第一（73.9），Top-1 ECE 0.023
+description: RSI 多轮自我改进 + Model Fusion + RLCD：Karpo 31B 的完整训练配方，Decision Index 发布时自报第 1（Full 73.9），0.4.1 榜单 =2（Full 73.86），Top-1 ECE 0.023
 keywords: [Karpo Decision 31B, RSI, recursive self-improvement, Model Fusion, model soup, RLCD, Gemma 4, 决策模型训练]
 ---
 
@@ -17,7 +17,7 @@ Karpo Research（MachinePulse）于 2026-11-13 发布的多模态决策模型，
 | 基座 | Gemma 4 31B |
 | 方法 | RSI 多轮循环 + Model Fusion + RLCD |
 | 校准 | RLCD + 按题型温度（held-out 拟合） |
-| 结果 | Decision Index 0.4.1 Full **73.9**（300 模型第 1）；Top-1 ECE **0.023**；JevBench Calibration 94.1 |
+| 结果 | 发布时自报 Decision Index Full **73.9**（300 模型第 1）；0.4.1 榜单 Full **73.86（=2）**；Top-1 ECE **0.023**；JevBench Calibration 94.1 |
 | 榜单 | Decision Index 0.4.1 **=2**（与 GLiDE、kudhab 并列）· Full 73.86 / Public 75.05 |
 
 ## 模型设计
@@ -114,7 +114,7 @@ Branch attention 的工程量大头在训练时，五个要点：
 原文致谢里写明：question-list-first 的排布学自 **FlexDM** 与 jev-brain；"共享块 + 分支 + 双向 global 层"的规则学自 **Sieve-31B-v3**。社区方案是站在彼此肩膀上的——这也正是[蒸馏链与权重平均](../../overview.md)之外，另一条清晰的传承线。
 :::
 
-RSI 的谱系（从 I.J. Good 的思想实验到 agent 跑研究）、为什么决策模型特别适合这种循环、以及它的已知边界，见训练原理主题下的[自我改进循环与研究自动化](../../rsi-loops.md)。
+RSI 的谱系（从 I.J. Good 的思想实验到 agent 跑研究）、为什么决策模型特别适合这种循环、以及它的已知边界，见开源复现实践末尾的[自我改进循环与研究自动化](../rsi-loops.md)。
 
 ## 训练方法：RSI 循环
 

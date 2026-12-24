@@ -43,6 +43,10 @@ Cloudflare 另有面向客户的 RL 微调平台：AI Gateway 采集数据 → W
 
 延迟（43 基准）：median 209.3 ms（Clef）/ 38.8 ms（flash）/ 524.1 ms（Jev）。
 
+## 部署
+
+权重在 Hugging Face 的 [`Cloudflare/clef`](https://huggingface.co/Cloudflare/clef) 与 [`Cloudflare/clef-flash`](https://huggingface.co/Cloudflare/clef-flash)，Apache-2.0；也可以直接在 Workers AI 上托管。Cloudflare 称它与 Jev **完全接口兼容**，换过去只需改端点、密钥和模型名。
+
 ## 原文
 
 - [How we trained Clef](https://blog.cloudflare.com/clef-decision-models)

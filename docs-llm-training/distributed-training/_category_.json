@@ -1,0 +1,9 @@
+{
+  "label": "分布式训练",
+  "position": 2,
+  "collapsible": true,
+  "link": {
+    "type": "doc",
+    "id": "distributed-training/overview"
+  }
+}

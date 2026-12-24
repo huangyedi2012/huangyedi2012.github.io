@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 530" role="img" aria-label="ZeRO 三阶段显存对比柱状图（7B 模型 8 卡）：DDP 每卡 112 GB（参数 14 + 梯度 14 + 优化器 84）；ZeRO-1 切优化器后 38.5 GB；ZeRO-2 再切梯度后 26.25 GB；ZeRO-3 连参数也切只剩 14 GB；通信量分别为 2Ψ、2Ψ、2Ψ、3Ψ">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+<marker id="ahs" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">ZeRO 三个 stage：7B 模型、8 卡、每卡静态显存（Adam 混合精度，不含激活）</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">Ψ = 7 GB（每参 1 字节计）；参数 2Ψ + 梯度 2Ψ + 优化器状态 12Ψ = 16Ψ = 112 GB —— 每张卡都存着同样一份</text>
+<rect x="30" y="76" width="14" height="14" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="52" y="88" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#333333">参数 FP16 · 2Ψ</text>
+<rect x="168" y="76" width="14" height="14" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="190" y="88" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#333333">梯度 FP16 · 2Ψ</text>
+<rect x="306" y="76" width="14" height="14" rx="3" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="328" y="88" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#333333">优化器状态 FP32（master 权重 + m + v）· 12Ψ</text>
+<text x="972" y="88" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#777777" text-anchor="end">柱长 ∝ GB；分片后按 N = 8 切</text>
+<text x="156" y="130" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1a1a1a" text-anchor="end">DDP</text>
+<text x="156" y="147" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="end">不切，全量复制</text>
+<rect x="170" y="110" width="78.39999999999999" height="42" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="209.2" y="135" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">14</text>
+<rect x="248.39999999999998" y="110" width="78.39999999999999" height="42" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="287.59999999999997" y="135" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">14</text>
+<rect x="326.79999999999995" y="110" width="470.4" height="42" rx="3" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="562" y="135" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">84</text>
+<text x="811.1999999999999" y="134" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a1a1a">112 GB</text>
+<text x="811.1999999999999" y="150" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#777777">16Ψ</text>
+<text x="972" y="134" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="end">通信 ≈ 2Ψ</text>
+<text x="156" y="216" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1a1a1a" text-anchor="end">ZeRO-1</text>
+<text x="156" y="233" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="end">切优化器状态</text>
+<rect x="170" y="196" width="78.39999999999999" height="42" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="209.2" y="221" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">14</text>
+<rect x="248.39999999999998" y="196" width="78.39999999999999" height="42" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="287.59999999999997" y="221" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">14</text>
+<rect x="326.79999999999995" y="196" width="58.8" height="42" rx="3" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="356.19999999999993" y="221" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">10.5</text>
+<text x="399.59999999999997" y="220" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a1a1a">38.5 GB</text>
+<text x="399.59999999999997" y="236" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#777777">4Ψ + 12Ψ/N</text>
+<text x="972" y="220" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="end">通信 ≈ 2Ψ</text>
+<text x="156" y="302" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1a1a1a" text-anchor="end">ZeRO-2</text>
+<text x="156" y="319" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="end">+ 再切梯度</text>
+<rect x="170" y="282" width="78.39999999999999" height="42" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="209.2" y="307" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">14</text>
+<rect x="248.39999999999998" y="282" width="9.799999999999999" height="42" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<rect x="258.2" y="282" width="58.8" height="42" rx="3" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="287.59999999999997" y="307" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">10.5</text>
+<text x="331" y="306" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a1a1a">26.25 GB</text>
+<text x="331" y="322" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#777777">2Ψ + 14Ψ/N</text>
+<text x="972" y="306" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="end">通信 ≈ 2Ψ</text>
+<text x="156" y="388" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" fill="#1a1a1a" text-anchor="end">ZeRO-3</text>
+<text x="156" y="405" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="end">+ 再切参数</text>
+<rect x="170" y="368" width="9.799999999999999" height="42" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<rect x="179.8" y="368" width="9.799999999999999" height="42" rx="3" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<rect x="189.60000000000002" y="368" width="58.8" height="42" rx="3" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="219.00000000000003" y="393" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">10.5</text>
+<text x="262.40000000000003" y="392" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a1a1a">14 GB</text>
+<text x="262.40000000000003" y="408" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#777777">16Ψ/N</text>
+<text x="972" y="392" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555" text-anchor="end">通信 ≈ 3Ψ（×1.5）</text>
+<text x="30" y="450" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a"><tspan font-weight="700" fill="#1a1a1a">读这张图：</tspan><tspan fill="#555555">每切掉一块，右边总量就降一截；ZeRO-1/2 的通信与 DDP 持平，ZeRO-3 涨到约 3Ψ（每层都要 AllGather 参数，对网络更敏感）。</tspan></text>
+<text x="30" y="472" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">激活显存另计（与 batch × 序列长 × hidden × 层数 成正比），要靠激活重计算来压 —— 见《混合并行与工程实践》。</text>
+<text x="30" y="494" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">N = 8 时：ZeRO-1 把 84 GB 优化器显存压到 10.5 GB；ZeRO-3 让 70B 模型单卡静态显存从 1.12 TB 降到 140 GB。</text>
+</svg>

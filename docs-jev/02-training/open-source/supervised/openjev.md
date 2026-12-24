@@ -45,6 +45,31 @@ Jev 只读文本，OpenJev 同时读截图。未见网站的截图单步操作�
 这篇博客偏结果展示，**损失函数、学习率、校准方法均未披露**，也没有 ECE/Brier 指标——把它当"5 天能走多远"的案例看更合适。
 :::
 
+## 部署
+
+权重在 [`openjev/openjev`](https://huggingface.co/openjev/openjev)，请求和响应格式跟随托管的 Jev API，为 Jev 写的客户端可以指向自己的服务器。注意许可证：**权重是 CC BY-NC 4.0，不能商用**（商用授权需联系作者），服务代码是 Apache-2.0。
+
+启动分两步，先用 vLLM 起模型，再在前面挂一层决策 API：
+
+```bash
+pip install "vllm==0.29.0" "openai==3.16.2" "httpx==0.28.1"
+hf download openjev/openjev --local-dir openjev
+
+# 1. 模型
+vllm serve ./openjev --host 127.0.0.1 --served-model-name qwen --port 8000 \
+  --enable-prefix-caching --max-model-len 16384 --gpu-memory-utilization 0.90 \
+  --limit-mm-per-prompt '{"image":1}' --trust-remote-code --max-num-seqs 256 \
+  --max-logprobs 64 --gdn-prefill-backend triton --quantization fp8
+
+# 2. 前面的决策 API
+VLLM=http://localhost:8000/v1 TOKENIZER=./openjev \
+READOUT_T=0.85 READOUT_NOUL_T=1.829074 READOUT_NOUL_BIAS=0 \
+READOUT_TARGETED=1 READOUT_INSTR_STYLE=pyrepr SHIM_STAGGER=1 \
+python openjev/helper/shim.py --host 127.0.0.1 --port 3000
+```
+
+之后向 `http://localhost:3000/v1/systemone` 发请求即可。
+
 ## 原文
 
 - [Building OpenJev in five days](https://blog.tryloop.ai/building-openjev-in-five-days/)

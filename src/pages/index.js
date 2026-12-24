@@ -4,52 +4,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import styles from './index.module.css';
-
-// 主题目录：新增主题时加一条即可自动出现在首页
-const TOPICS = [
-  {
-    id: 'llm-basics',
-    emoji: '🧠',
-    title: 'LLM 基础',
-    description: 'Transformer、注意力机制、Scaling Law 等大语言模型基本原理。',
-    tags: ['Transformer', '注意力机制', 'Scaling Law'],
-  },
-  {
-    id: 'llm-training',
-    emoji: '🏋️',
-    title: 'LLM 训练',
-    description: '预训练、微调（SFT）与对齐（RLHF / DPO）等训练技术。',
-    tags: ['预训练', 'SFT', 'RLHF / DPO'],
-  },
-  {
-    id: 'llm-inference',
-    emoji: '🚀',
-    title: 'LLM 推理',
-    description: '解码策略、KV Cache、量化与推理加速。',
-    tags: ['解码策略', 'KV Cache', '量化'],
-  },
-  {
-    id: 'agents',
-    emoji: '🤖',
-    title: 'Agent 开发',
-    description: '工具调用、规划、记忆与多智能体协作。',
-    tags: ['ReAct', 'MCP', '多智能体'],
-  },
-  {
-    id: 'models',
-    emoji: '🏛️',
-    title: '基座模型',
-    description: '主流大模型的版本演进路径与开源基座架构解读：GPT、Claude、Gemini 各自怎么演进，Gemma、Qwen 内部怎么设计。',
-    tags: ['版本演进', 'Gemma 4', 'Qwen3.8'],
-  },
-  {
-    id: 'jev',
-    emoji: '⚡',
-    title: 'Jev 模型',
-    description: 'Jev（System One 模型）是什么、怎么用、有哪些模型可选，以及 RLCD 训练原理。',
-    tags: ['System One', 'Choice / Score / Noul', 'RLCD'],
-  },
-];
+import {TOPICS} from '@site/src/data/topics';
 
 const FEATURES = [
   {
@@ -151,7 +106,7 @@ function TopicCard({topic}) {
     <Link className={clsx('card', styles.topicCard)} to={`/${topic.id}`}>
       <div className="card__header">
         <Heading as="h2" className={styles.topicTitle}>
-          <span className={styles.topicEmoji}>{topic.emoji}</span> {topic.title}
+          <span className={styles.topicEmoji}>{topic.emoji}</span> {topic.label}
         </Heading>
       </div>
       <div className="card__body">

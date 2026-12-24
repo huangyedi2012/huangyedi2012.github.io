@@ -1,0 +1,9 @@
+{
+  "label": "微调与对齐",
+  "position": 3,
+  "collapsible": true,
+  "link": {
+    "type": "doc",
+    "id": "fine-tuning/overview"
+  }
+}

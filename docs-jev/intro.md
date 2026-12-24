@@ -133,17 +133,16 @@ Jev 不会输出不合法的值，但它仍然会把概率分错。TypeSafe 发�
 
 ## 生态：官方与开源
 
-Jev 本身是闭源的，只能通过托管 API 使用，权重和训练细节都没有公开。但它发布后的三个月里，社区出现了一批开源的同类模型——Cloudflare 的 **Clef**、**Kev**、**Lev**、**Laya**、**OpenJev** 等。它们大多实现了与 Jev 相同的接口，把 SDK 的 `base_url` 改一下就能换成自己部署的模型。怎么选，见[模型选型](./01-usage/models.md)。
+Jev 本身是闭源的，只能通过托管 API 使用，权重和训练细节都没有公开。但它发布后的三个月里，社区出现了一批开源的同类模型——Cloudflare 的 **Clef**、**Kev**、**Lev**、**Laya**、**OpenJev** 等。它们大多实现了与 Jev 相同的接口，把 SDK 的 `base_url` 改一下就能换成自己部署的模型。开源模型的对比、部署命令与选型建议，见[开源复现综述里的「模型怎么选」](./02-training/open-source/overview.md)。
 
 ## 接下来读什么
 
-1. [模型选型](./01-usage/models.md)——官方 Jev 和开源替代方案的对比，先决定用哪个。
-2. [三种原语](./01-usage/primitives.md)——Choice / Score / Noul 到底怎么问、怎么读。
-3. [使用模式](./01-usage/patterns.md)——怎么把 Jev 用对，以及怎么和 LLM 配合。
-4. [Jev 是怎么训练出来的](./02-training/training-pipeline.md)——RLCD 的原理：从预训练模型到校准的决策分布。
-5. [推断的架构：Jev 内部长什么样](./02-training/jev-internals.md)——从 API 黑盒行为反推内部结构：共享 state、隔离分支、读出头与可能的 MoE。
-6. [自我改进循环与研究自动化](./02-training/rsi-loops.md)——RSI 的谱系、纪律与边界：Karpo 和 RSI-Jev 是怎么"自己超越自己"的。
-7. [开源复现综述](./03-open-source/overview.md)——开源社区的复刻配方、训练流程与可复现评测，内含各模型方案子章节。
+1. [三种原语](./01-usage/primitives.md)——Choice / Score / Noul 到底怎么问、怎么读。
+2. [使用模式](./01-usage/patterns.md)——怎么把 Jev 用对，以及怎么和 LLM 配合。
+3. [Jev 是怎么训练出来的](./02-training/training-pipeline.md)——RLCD 的原理：从预训练模型到校准的决策分布。
+4. [推断的架构：Jev 内部长什么样](./02-training/jev-internals.md)——从 API 黑盒行为反推内部结构：共享 state、隔离分支、读出头与可能的 MoE。
+5. [开源复现综述](./02-training/open-source/overview.md)——开源社区的复刻配方、训练流程与可复现评测，内含各模型方案子章节。
+6. [自我改进循环与研究自动化](./02-training/open-source/rsi-loops.md)——RSI 的谱系、纪律与边界：Karpo 和 RSI-Jev 是怎么"自己超越自己"的。
 
 ## 延伸阅读
 

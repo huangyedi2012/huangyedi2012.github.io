@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-label="预训练数据流水线：① 采集（网页/代码/书籍/论文/多语言）→ ② 清洗与解析（去 HTML 样板抽正文）→ ③ 质量过滤（启发式规则加分类器打分）→ ④ 去重（精确 hash 加 MinHash 模糊去重）→ ⑤ 敏感处理（毒性/PII 脱敏/版权记录）→ ⑥ 数据配比（data mixture：代码/数学/多语言上采样）→ ⑦ 课程与分阶段（中后期高质量权重加退火数据）；右侧要点：去重关键在度、配比靠消融驱动、分词压缩率也是成本、别只看总 token 量。">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">预训练数据流水线：从海量网页到训练语料</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">自监督的关键在数据：数据既是输入也是标签——模型的上限由数据质量与配比决定</text>
+
+<!-- Panel A: pipeline -->
+<rect x="24" y="78" width="430" height="470" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="40" y="104" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3b82f6">七步流水线</text>
+
+<rect x="40" y="118" width="398" height="52" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="239" y="137" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">① 采集</text>
+<text x="239" y="155" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#333333" text-anchor="middle">网页 / 代码 / 书籍 / 论文 / 多语言</text>
+<line x1="239" y1="170" x2="239" y2="174" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="40" y="176" width="398" height="52" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="239" y="195" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">② 清洗与解析</text>
+<text x="239" y="213" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#333333" text-anchor="middle">去 HTML 与样板，抽取正文，修编码</text>
+<line x1="239" y1="228" x2="239" y2="232" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="40" y="234" width="398" height="52" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="239" y="253" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">③ 质量过滤</text>
+<text x="239" y="271" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#333333" text-anchor="middle">启发式规则 + 分类器打分（别滤过头）</text>
+<line x1="239" y1="286" x2="239" y2="290" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="40" y="292" width="398" height="52" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="239" y="311" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">④ 去重</text>
+<text x="239" y="329" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#333333" text-anchor="middle">精确 hash + MinHash 模糊去重</text>
+<line x1="239" y1="344" x2="239" y2="348" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="40" y="350" width="398" height="52" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="239" y="369" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">⑤ 敏感处理</text>
+<text x="239" y="387" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#333333" text-anchor="middle">毒性、PII 脱敏、版权记录</text>
+<line x1="239" y1="402" x2="239" y2="406" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="40" y="408" width="398" height="52" rx="5" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="239" y="427" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">⑥ 数据配比</text>
+<text x="239" y="445" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#333333" text-anchor="middle">data mixture：代码 / 数学 / 多语言上采样</text>
+<line x1="239" y1="460" x2="239" y2="464" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="40" y="466" width="398" height="52" rx="5" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="239" y="485" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">⑦ 课程与分阶段</text>
+<text x="239" y="503" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#333333" text-anchor="middle">中后期高质量权重 + 退火数据</text>
+
+<!-- Panel B: key points -->
+<rect x="484" y="78" width="492" height="470" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="500" y="104" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3b82f6">要点</text>
+
+<text x="500" y="132" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a">去重为什么排这么靠前</text>
+<text x="500" y="150" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">重复样本浪费算力并促进记忆；</text>
+<text x="500" y="166" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">但完全不重复也伤多样性——关键在度。</text>
+
+<text x="500" y="196" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a">配比的经验</text>
+<text x="500" y="214" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">代码与数学提升推理与结构化能力；</text>
+<text x="500" y="230" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">多语言按目标市场；百科书籍补知识密度。</text>
+
+<text x="500" y="260" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a">消融驱动</text>
+<text x="500" y="278" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">配比与清洗策略先在 1B 级模型上跑通</text>
+<text x="500" y="294" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">再放大——直接在主力规模上试错太贵。</text>
+
+<text x="500" y="324" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a">压缩率也是钱</text>
+<text x="500" y="342" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">同样的书，token 越少训练与推理越便宜；</text>
+<text x="500" y="358" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">大词表对中文与代码更友好。</text>
+
+<text x="500" y="388" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a">别只看总 token 量</text>
+<text x="500" y="406" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">同样 15T，配比与质量不同，模型差得很远。</text>
+
+<text x="500" y="436" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777">训练循环本身（并行策略、配方细节、评估）见正文与分布式训练专题。</text>
+</svg>

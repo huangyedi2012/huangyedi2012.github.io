@@ -68,7 +68,7 @@ keywords: [大模型版本演进, 架构解读, GPT, Claude, Gemini, DeepSeek, Q
 
 ## 机制演化导读
 
-架构文章按厂商分目录了，但机制是跨厂商流动的。这张表按"问题 → 解法演化"串起各篇，想按时间线读架构就顺着它走：
+架构文章按厂商分目录了，但机制是跨厂商流动的。这张表按"问题 → 解法演化"串起各篇，想按时间线读架构就顺着它走（侧边栏按厂商分组，顺序与下表时间线不同，按需跳读即可）：
 
 | 问题 | 演化路线 | 在哪篇讲 |
 | --- | --- | --- |
@@ -76,6 +76,7 @@ keywords: [大模型版本演进, 架构解读, GPT, Claude, Gemini, DeepSeek, Q
 | 注意力怎么省 | 交替稀疏（GPT-3） → **滑动窗口**（Mistral） → 局部/全局交错（Gemma 2/4 的滑窗+全局混合） | [Mistral](/models/mistral) → [Gemma 2/Gemini 1.5](/models/google/gemma2-gemini15) → [Gemma 4](/models/gemma-4-31b) |
 | KV cache 怎么压 | 全量 → **GQA**（LLaMA-2/Mistral） → **MLA 低秩压缩**（DeepSeek-V2） → 固定循环状态（Qwen3.8 的 GDN）/ 稀疏索引（DSA） | [LLaMA](/models/meta/llama) → [DeepSeek-V2/V3](/models/deepseek/deepseek-v2-v3) → [Qwen3.8](/models/qwen3-8-27b) |
 | FFN 怎么变便宜 | 稠密 4× → **稀疏 MoE**（Mixtral） → 细粒度专家 + 共享专家（DeepSeek-V3） | [Mixtral](/models/mistral) → [DeepSeek-V2/V3](/models/deepseek/deepseek-v2-v3) |
+| 训练怎么稳 | Post-LN（原版 Transformer） → **Pre-LN**（GPT-2） → **RMSNorm**（LLaMA） → **softcap / QK-Norm**（当代 attention 稳定化） | [GPT-3](/models/openai/gpt3-incontext) → [LLaMA](/models/meta/llama) → [Gemma 4](/models/gemma-4-31b) |
 | 能力怎么来 | ICL 涌现（GPT-3） → RLHF 对齐（InstructGPT/Llama 2） → 纯 RL 推理（R1） → 蒸馏下放（Gemma 2） | [GPT-3](/models/openai/gpt3-incontext) → [LLaMA](/models/meta/llama) → [Gemma 2](/models/google/gemma2-gemini15) |
 | 输出端 | 逐 token 自回归 → **MTP 多 token 预测**（DeepSeek-V3 / Qwen3.5） | [DeepSeek-V2/V3](/models/deepseek/deepseek-v2-v3) → [Qwen3.8](/models/qwen3-8-27b) |
 
@@ -85,7 +86,7 @@ keywords: [大模型版本演进, 架构解读, GPT, Claude, Gemini, DeepSeek, Q
 
 - **[OpenAI](/models/openai)**——[GPT 系列更新路径](./openai/gpt-lineage.md)（GPT-4o → GPT-6 Astra）· [GPT-3 架构](./openai/gpt3-incontext.md)
 - **[Anthropic](/models/anthropic)**——[Claude 系列更新路径](./anthropic/claude-lineage.md)（computer use 首创 → Opus 5.5 / Fable 顶配线）
-- **[Google](/models/google)**——[Gemini 系列更新路径](./google/gemini-lineage.md)（Flash 车轮战与元素命名）· [Gemma 2 与 Gemini 1.5 架构](./google/gemma2-gemini15.md) · [Gemma 4 31B 架构](./google/gemma-4-31b.md)
+- **[Google](/models/google)**——[Gemini 系列更新路径](./google/gemini-lineage.md)（Flash 车轮战、元素命名与 Gemma 开源线）· [Gemma 2 与 Gemini 1.5 架构](./google/gemma2-gemini15.md) · [Gemma 4 31B 架构](./google/gemma-4-31b.md)
 - **[DeepSeek](/models/deepseek)**——[V/R 系列更新路径](./deepseek/deepseek-lineage.md)（R1 冲击 → DSA → V4）· [V2/V3 架构](./deepseek/deepseek-v2-v3.md)（MLA / 细粒度 MoE / MTP）
 - **[Qwen（阿里）](/models/qwen)**——[Qwen 系列更新路径](./qwen/qwen-lineage.md)（Qwen3-Next 试验田 → 2.4T 旗舰）· [Qwen3.8-27B 架构](./qwen/qwen3-8-27b.md)（GDN 线性注意力）
 - **[Meta](/models/meta)**——[Llama → Muse 更新路径](./meta/llama-muse-lineage.md)（开源王朝终结与双轨转向）· [LLaMA 系列架构](./meta/llama.md)（现代默认配方）

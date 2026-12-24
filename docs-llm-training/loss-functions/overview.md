@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: 损失函数综述
-description: 从交叉熵到校准——"概率预测"类损失的演化主线：CE 打底、标签平滑防过自信、Brier/RPS 评校准、Focal 管难样本、KL 辅助项稳分布、温度缩放收尾
+description: 从交叉熵到校准——"概率预测"类损失的演化主线：CE 打底、标签平滑防过自信、Brier 评校准、Focal 管难样本、RPS 评有序类别、KL 辅助项稳分布、温度缩放收尾
 keywords: [损失函数, 交叉熵, KL 散度, 标签平滑, Brier, RPS, Focal Loss, 温度缩放, ECE, 校准]
 ---
 
@@ -14,8 +14,8 @@ keywords: [损失函数, 交叉熵, KL 散度, 标签平滑, Brier, RPS, Focal L
 1. **[交叉熵与 KL 散度](./cross-entropy.md)**——地基：softmax、one-hot 与最大似然的等价性；软目标、温度与校准的语言体系都在这一篇
 2. **[标签平滑](./label-smoothing.md)**——第一个补丁：把 one-hot 向均匀分布混合，抑制过度自信、改善校准
 3. **[Brier 分数](./brier-score.md)**——校准视角入场：概率平方误差，严格适当评分规则，常作校准型辅助损失
-4. **[Ranked Probability Score](./ranked-probability-score.md)**——有序类别的累积分布评分，等级/评分任务适用
-5. **[Focal Loss](./focal-loss.md)**——难度加权聚焦难样本；以及它对标签噪声的风险
+4. **[Focal Loss](./focal-loss.md)**——难度加权聚焦难样本；以及它对标签噪声的风险
+5. **[Ranked Probability Score](./ranked-probability-score.md)**——有序类别的累积分布评分，等级/评分任务适用
 6. **[KL 辅助损失](./auxiliary-kl.md)**——两类训练期辅助项：锚定损失（贴住冻结基座的 zero-shot 分布）与排列 KL（选项顺序一致性）
 7. **[温度缩放与 ECE](./calibration.md)**——训练后的收尾：可靠性图、期望校准误差与单参数温度修正
 

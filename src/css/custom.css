@@ -218,6 +218,14 @@ article table {
   -webkit-overflow-scrolling: touch;
 }
 
+/* 数学公式：窄屏时长公式横向滚动，不撑破页面布局 */
+.markdown .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.25rem 0;
+}
+
 /* ========== 侧边栏 ========== */
 .menu__link {
   border-radius: 0.55rem;

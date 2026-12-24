@@ -69,7 +69,7 @@ $$
 \frac{\partial \mathcal{L}_{\text{CE}}}{\partial z_k} = p_k - o_k
 $$
 
-当模型预测 $p$ 和 one-hot 目标 $o$ 不一致时，梯度就按差值把 logits 往目标方向推。预测越自信地犯错，比如正确选项概率只有 0.01，梯度越大，损失也越大。这也意味着：交叉熵对「很自信但答错」的惩罚没有上限。
+当模型预测 $p$ 和 one-hot 目标 $o$ 不一致时，梯度就按差值把 logits 往目标方向推。预测越自信地犯错，比如正确选项概率只有 0.01，梯度越大，损失也越大。这也意味着：交叉熵对「很自信但答错」的惩罚没有上限。（这个梯度是怎么算出来的、之后怎么被用来更新参数，见[反向传播](../gradient-optimizer/backpropagation.md)与[优化器](../gradient-optimizer/optimizers.md)。）
 
 ## 软目标：目标不一定非黑即白
 

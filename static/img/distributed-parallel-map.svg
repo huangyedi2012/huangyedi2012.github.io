@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 668" role="img" aria-label="并行维度地图：DP 每卡完整副本跑不同数据并 AllReduce 梯度；TP 把一层权重按列切到 4 卡；PP 按层切 4 段流水；EP 把 MoE 专家分卡并用 AllToAll 路由；SP/CP 把序列切到 4 卡。带宽域：NVLink 节点内做 TP，跨节点 InfiniBand 做 PP/DP/EP">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+<marker id="ahs" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">并行维度地图：五种切法，各切什么</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">同一份模型和数据，按 数据 / 层内 / 层间 / 专家 / 序列 五个维度切开——每种切法的通信频率和最佳位置都不同</text>
+<rect x="24" y="78" width="470" height="252" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="40" y="104" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#3b82f6">① DP 数据并行｜切数据</text>
+<text x="40" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">每卡一份完整模型副本，吃不同的数据分片</text>
+<rect x="57" y="142" width="64" height="20" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="89" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1a1a1a" text-anchor="middle">batch 0</text>
+<rect x="40" y="170" width="98" height="72" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="89" y="192" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 0</text>
+<text x="89" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">完整模型</text>
+<text x="89" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">参数+梯度+优化器</text>
+<rect x="170" y="142" width="64" height="20" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="202" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1a1a1a" text-anchor="middle">batch 1</text>
+<rect x="153" y="170" width="98" height="72" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="202" y="192" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 1</text>
+<text x="202" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">完整模型</text>
+<text x="202" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">参数+梯度+优化器</text>
+<rect x="283" y="142" width="64" height="20" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="315" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1a1a1a" text-anchor="middle">batch 2</text>
+<rect x="266" y="170" width="98" height="72" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="315" y="192" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 2</text>
+<text x="315" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">完整模型</text>
+<text x="315" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">参数+梯度+优化器</text>
+<rect x="396" y="142" width="64" height="20" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="428" y="156" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1a1a1a" text-anchor="middle">batch 3</text>
+<rect x="379" y="170" width="98" height="72" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="428" y="192" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 3</text>
+<text x="428" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">完整模型</text>
+<text x="428" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">参数+梯度+优化器</text>
+<line x1="89" y1="256" x2="428" y2="256" stroke="#8a94a3" stroke-width="1.5" marker-end="url(#ah)" marker-start="url(#ahs)"/>
+<text x="259" y="276" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">每步 1 次梯度 AllReduce（体积 ≈ 2Ψ，与卡数无关）</text>
+<text x="259" y="300" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="middle">瓶颈：每张卡都存着完整的参数 / 梯度 / 优化器状态</text>
+<rect x="506" y="78" width="470" height="252" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="522" y="104" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#3b82f6">② TP 张量并行｜切单层矩阵</text>
+<text x="522" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">同一层权重矩阵按列（或按行）切到 4 卡，每卡只算 1/4</text>
+<text x="741" y="142" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">一层权重矩阵 W（h × 4h），按列切成 4 份</text>
+<rect x="546" y="150" width="97.5" height="24" rx="4" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="594.75" y="166" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W0</text>
+<line x1="594.75" y1="174" x2="594.75" y2="191" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="546" y="194" width="97.5" height="56" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="594.75" y="216" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 0</text>
+<text x="594.75" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">1/4 权重</text>
+<rect x="643.5" y="150" width="97.5" height="24" rx="4" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="692.25" y="166" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W1</text>
+<line x1="692.25" y1="174" x2="692.25" y2="191" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="643.5" y="194" width="97.5" height="56" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="692.25" y="216" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 1</text>
+<text x="692.25" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">1/4 权重</text>
+<rect x="741" y="150" width="97.5" height="24" rx="4" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="789.75" y="166" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W2</text>
+<line x1="789.75" y1="174" x2="789.75" y2="191" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="741" y="194" width="97.5" height="56" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="789.75" y="216" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 2</text>
+<text x="789.75" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">1/4 权重</text>
+<rect x="838.5" y="150" width="97.5" height="24" rx="4" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="887.25" y="166" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W3</text>
+<line x1="887.25" y1="174" x2="887.25" y2="191" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="838.5" y="194" width="97.5" height="56" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="887.25" y="216" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 3</text>
+<text x="887.25" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">1/4 权重</text>
+<text x="741" y="274" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">每层前向 2 次 AllReduce 激活，每次 b · s · h</text>
+<text x="741" y="294" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="middle">通信/计算比 ∝ 1/h → 留在 NVLink 节点内</text>
+<rect x="24" y="346" width="304" height="252" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="40" y="372" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#3b82f6">③ PP 流水线并行｜切层段</text>
+<text x="40" y="392" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">按层切 4 段，micro-batch 流水流过</text>
+<rect x="44" y="410" width="120" height="30" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="104" y="429" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">Stage 0 · L1–6</text>
+<line x1="104" y1="440" x2="104" y2="444" stroke="#555555" stroke-width="1.5"/>
+<rect x="44" y="446" width="120" height="30" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="104" y="465" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">Stage 1 · L7–12</text>
+<line x1="104" y1="476" x2="104" y2="480" stroke="#555555" stroke-width="1.5"/>
+<rect x="44" y="482" width="120" height="30" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="104" y="501" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">Stage 2 · L13–18</text>
+<line x1="104" y1="512" x2="104" y2="516" stroke="#555555" stroke-width="1.5"/>
+<rect x="44" y="518" width="120" height="30" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="104" y="537" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">Stage 3 · L19–24</text>
+<text x="180" y="424" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">micro-batch 依次</text>
+<text x="180" y="440" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">流过 4 个 stage</text>
+<text x="180" y="476" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">· 边界只传激活</text>
+<text x="180" y="493" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777">  P2P 小消息，可跨节点</text>
+<text x="180" y="522" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555">· 气泡 (p−1)/(m+p−1)</text>
+<text x="180" y="539" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777">  用 m 个微批把流水填满</text>
+<rect x="340" y="346" width="304" height="252" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="356" y="372" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#3b82f6">④ EP 专家并行（MoE）｜切专家</text>
+<text x="356" y="392" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">路由器把 token 发给 top-k 专家，专家分卡</text>
+<rect x="356" y="404" width="58" height="30" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="385" y="423" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">tokens</text>
+<line x1="414" y1="419" x2="442" y2="419" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="446" y="404" width="92" height="30" rx="15" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="492" y="423" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">Router（gate）</text>
+<line x1="492" y1="434" x2="387" y2="466" stroke="#8a94a3" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="356" y="470" width="62" height="44" rx="5" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="387" y="497" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">专家 0</text>
+<line x1="492" y1="434" x2="457" y2="466" stroke="#8a94a3" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="426" y="470" width="62" height="44" rx="5" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="457" y="497" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">专家 1</text>
+<line x1="492" y1="434" x2="527" y2="466" stroke="#8a94a3" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="496" y="470" width="62" height="44" rx="5" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="527" y="497" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">专家 2</text>
+<line x1="492" y1="434" x2="597" y2="466" stroke="#8a94a3" stroke-width="1.2" marker-end="url(#ah)"/>
+<rect x="566" y="470" width="62" height="44" rx="5" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="597" y="497" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">专家 3</text>
+<text x="492" y="540" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 2 次 AllToAll：dispatch / combine</text>
+<text x="492" y="558" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="middle">头号难题：动态路由的负载均衡</text>
+<rect x="656" y="346" width="320" height="252" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="672" y="372" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#3b82f6">⑤ SP / CP 序列并行｜切序列</text>
+<text x="672" y="392" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">长上下文：序列切给多卡，激活/显存 ÷ CP</text>
+<rect x="676" y="402" width="70" height="22" rx="4" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="711" y="417" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">段 0</text>
+<line x1="711" y1="424" x2="711" y2="441" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="676" y="444" width="70" height="54" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="711" y="466" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 0</text>
+<text x="711" y="484" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">Q/K/V 一段</text>
+<rect x="746" y="402" width="70" height="22" rx="4" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="781" y="417" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">段 1</text>
+<line x1="781" y1="424" x2="781" y2="441" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="746" y="444" width="70" height="54" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="781" y="466" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 1</text>
+<text x="781" y="484" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">Q/K/V 一段</text>
+<rect x="816" y="402" width="70" height="22" rx="4" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="851" y="417" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">段 2</text>
+<line x1="851" y1="424" x2="851" y2="441" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="816" y="444" width="70" height="54" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="851" y="466" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 2</text>
+<text x="851" y="484" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">Q/K/V 一段</text>
+<rect x="886" y="402" width="70" height="22" rx="4" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="921" y="417" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">段 3</text>
+<line x1="921" y1="424" x2="921" y2="441" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="886" y="444" width="70" height="54" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="921" y="466" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">GPU 3</text>
+<text x="921" y="484" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">Q/K/V 一段</text>
+<text x="816" y="524" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">Ring Attention：KV 沿环轮转 + 在线 softmax</text>
+<text x="816" y="544" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="middle">DeepSpeed-Ulysses：AllToAll 转换布局</text>
+<text x="30" y="626" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#1a1a1a"><tspan font-weight="700" fill="#1a1a1a">带宽域决定放置：</tspan><tspan fill="#555555">NVLink 节点内（约 900 GB/s）→ TP　·　跨节点 InfiniBand（约 50 GB/s）→ PP / DP / EP</tspan></text>
+<text x="30" y="648" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#1a1a1a"><tspan font-weight="700" fill="#1a1a1a">通信频率：</tspan><tspan fill="#555555">TP 每层 → PP 每 stage 边界 → EP 每层两次 AllToAll → DP 每步一次梯度 AllReduce</tspan></text>
+</svg>

@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 596" role="img" aria-label="64 卡混合并行组装范例：8 个节点排成 2 行 4 列；每列上下两个节点组成 PP=2 流水线（照 P2P 传激活）；4 列互为 DP=4 副本（每步 AllReduce 梯度）；每个节点内 8 张 GPU 做 TP=8（每层 AllReduce 激活，NVLink）；70B 模型每卡静态显存约 30.6 GB">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+<marker id="ahs" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">一个 64 卡混合并行范例：TP=8（节点内）× PP=2（跨节点）× DP=4（副本间）</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">8 节点 × 8 卡：每个节点内 8 卡切一层矩阵；每列上下两个节点串成流水线；4 列互为数据并行副本</text>
+<text x="186" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#3b82f6" text-anchor="middle">DP 副本 0</text>
+<text x="406" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#3b82f6" text-anchor="middle">DP 副本 1</text>
+<text x="626" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#3b82f6" text-anchor="middle">DP 副本 2</text>
+<text x="846" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#3b82f6" text-anchor="middle">DP 副本 3</text>
+<text x="70" y="168" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="end">PP stage 0</text>
+<text x="70" y="186" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="end">L1 – L/2</text>
+<text x="70" y="380" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="end">PP stage 1</text>
+<text x="70" y="398" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="end">L/2+1 – L</text>
+<rect x="84" y="106" width="204" height="140" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="96" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">节点 0</text>
+<text x="276" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">PP stage 0</text>
+<rect x="99.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="109" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">0</text>
+<rect x="121.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="131" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">1</text>
+<rect x="143.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="153" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">2</text>
+<rect x="165.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="175" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="187.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="197" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">4</text>
+<rect x="209.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="219" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">5</text>
+<rect x="231.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="241" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">6</text>
+<rect x="253.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="263" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">7</text>
+<text x="186" y="194" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">TP = 8（NVLink）</text>
+<text x="186" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 AllReduce 激活</text>
+<rect x="304" y="106" width="204" height="140" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="316" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">节点 1</text>
+<text x="496" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">PP stage 0</text>
+<rect x="319.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="329" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">0</text>
+<rect x="341.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="351" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">1</text>
+<rect x="363.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="373" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">2</text>
+<rect x="385.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="395" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="407.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="417" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">4</text>
+<rect x="429.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="439" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">5</text>
+<rect x="451.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="461" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">6</text>
+<rect x="473.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="483" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">7</text>
+<text x="406" y="194" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">TP = 8（NVLink）</text>
+<text x="406" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 AllReduce 激活</text>
+<rect x="524" y="106" width="204" height="140" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="536" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">节点 2</text>
+<text x="716" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">PP stage 0</text>
+<rect x="539.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="549" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">0</text>
+<rect x="561.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="571" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">1</text>
+<rect x="583.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="593" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">2</text>
+<rect x="605.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="615" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="627.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="637" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">4</text>
+<rect x="649.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="659" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">5</text>
+<rect x="671.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="681" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">6</text>
+<rect x="693.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="703" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">7</text>
+<text x="626" y="194" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">TP = 8（NVLink）</text>
+<text x="626" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 AllReduce 激活</text>
+<rect x="744" y="106" width="204" height="140" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="756" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">节点 3</text>
+<text x="936" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">PP stage 0</text>
+<rect x="759.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="769" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">0</text>
+<rect x="781.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="791" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">1</text>
+<rect x="803.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="813" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">2</text>
+<rect x="825.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="835" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="847.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="857" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">4</text>
+<rect x="869.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="879" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">5</text>
+<rect x="891.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="901" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">6</text>
+<rect x="913.5" y="138" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="923" y="159" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">7</text>
+<text x="846" y="194" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">TP = 8（NVLink）</text>
+<text x="846" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 AllReduce 激活</text>
+<rect x="84" y="318" width="204" height="140" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="96" y="340" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">节点 4</text>
+<text x="276" y="340" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">PP stage 1</text>
+<rect x="99.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="109" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">0</text>
+<rect x="121.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="131" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">1</text>
+<rect x="143.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="153" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">2</text>
+<rect x="165.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="175" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="187.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="197" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">4</text>
+<rect x="209.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="219" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">5</text>
+<rect x="231.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="241" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">6</text>
+<rect x="253.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="263" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">7</text>
+<text x="186" y="406" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">TP = 8（NVLink）</text>
+<text x="186" y="422" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 AllReduce 激活</text>
+<rect x="304" y="318" width="204" height="140" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="316" y="340" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">节点 5</text>
+<text x="496" y="340" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">PP stage 1</text>
+<rect x="319.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="329" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">0</text>
+<rect x="341.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="351" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">1</text>
+<rect x="363.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="373" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">2</text>
+<rect x="385.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="395" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="407.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="417" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">4</text>
+<rect x="429.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="439" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">5</text>
+<rect x="451.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="461" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">6</text>
+<rect x="473.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="483" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">7</text>
+<text x="406" y="406" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">TP = 8（NVLink）</text>
+<text x="406" y="422" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 AllReduce 激活</text>
+<rect x="524" y="318" width="204" height="140" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="536" y="340" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">节点 6</text>
+<text x="716" y="340" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">PP stage 1</text>
+<rect x="539.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="549" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">0</text>
+<rect x="561.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="571" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">1</text>
+<rect x="583.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="593" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">2</text>
+<rect x="605.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="615" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="627.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="637" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">4</text>
+<rect x="649.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="659" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">5</text>
+<rect x="671.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="681" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">6</text>
+<rect x="693.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="703" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">7</text>
+<text x="626" y="406" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">TP = 8（NVLink）</text>
+<text x="626" y="422" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 AllReduce 激活</text>
+<rect x="744" y="318" width="204" height="140" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="756" y="340" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a">节点 7</text>
+<text x="936" y="340" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">PP stage 1</text>
+<rect x="759.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="769" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">0</text>
+<rect x="781.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="791" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">1</text>
+<rect x="803.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="813" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">2</text>
+<rect x="825.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="835" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">3</text>
+<rect x="847.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="857" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">4</text>
+<rect x="869.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="879" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">5</text>
+<rect x="891.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="901" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">6</text>
+<rect x="913.5" y="350" width="19" height="34" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="923" y="371" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#1a1a1a" text-anchor="middle">7</text>
+<text x="846" y="406" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#1a1a1a" text-anchor="middle">TP = 8（NVLink）</text>
+<text x="846" y="422" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">每层 AllReduce 激活</text>
+<line x1="186" y1="250" x2="186" y2="314" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="406" y1="250" x2="406" y2="314" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="626" y1="250" x2="626" y2="314" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="846" y1="250" x2="846" y2="314" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="856" y="280" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">P2P 激活（IB，量小）</text>
+<text x="176" y="280" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777" text-anchor="end">↑ 同列上下 = 流水线串行</text>
+<line x1="186" y1="482" x2="846" y2="482" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#ah)" marker-start="url(#ahs)"/>
+<line x1="186" y1="477" x2="186" y2="487" stroke="#3b82f6" stroke-width="1.5"/>
+<line x1="406" y1="477" x2="406" y2="487" stroke="#3b82f6" stroke-width="1.5"/>
+<line x1="626" y1="477" x2="626" y2="487" stroke="#3b82f6" stroke-width="1.5"/>
+<line x1="846" y1="477" x2="846" y2="487" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="516" y="500" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#3b82f6" text-anchor="middle">DP = 4：4 列互为副本，每步 AllReduce 梯度（IB，跨节点）</text>
+<text x="30" y="548" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a"><tspan font-weight="700" fill="#1a1a1a">带宽域：</tspan><tspan fill="#555555">TP 组（节点内 8 卡）每层 AllReduce 激活，走 NVLink ≈ 900 GB/s　·　PP（每列上下两节点）stage 边界 P2P，走 InfiniBand　·　DP（4 列之间）每步同步梯度</tspan></text>
+<text x="30" y="572" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a"><tspan font-weight="700" fill="#1a1a1a">显存账（70B，不含激活）：</tspan><tspan fill="#555555">参数 140 GB ÷(TP×PP=16) → 8.75 GB/卡　·　梯度 8.75 GB　·　优化器 840 GB ÷ DP=4（ZeRO-1）→ 13.1 GB　·　合计 ≈ 30.6 GB/卡</tspan></text>
+</svg>

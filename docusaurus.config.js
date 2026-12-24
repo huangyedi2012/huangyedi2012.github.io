@@ -7,6 +7,7 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import {TOPICS} from './src/data/topics';
 
 // 数学公式支持（LaTeX）：所有 docs 实例共用
 const mathPlugins = {
@@ -16,45 +17,8 @@ const mathPlugins = {
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
-// 主题列表：新增主题时在这里加一条 docs 实例 + 导航下拉项 + 首页卡片即可
-const topics = {
-  llmBasics: {
-    id: 'llm-basics',
-    label: 'LLM 基础',
-    description: 'Transformer、注意力机制、Scaling Law 等大语言模型基本原理',
-    emoji: '🧠',
-  },
-  llmTraining: {
-    id: 'llm-training',
-    label: 'LLM 训练',
-    description: '预训练、微调（SFT）与对齐（RLHF / DPO）等训练技术',
-    emoji: '🏋️',
-  },
-  llmInference: {
-    id: 'llm-inference',
-    label: 'LLM 推理',
-    description: '解码策略、KV Cache、量化与推理加速',
-    emoji: '🚀',
-  },
-  agents: {
-    id: 'agents',
-    label: 'Agent 开发',
-    description: '工具调用、规划、记忆与多智能体协作',
-    emoji: '🤖',
-  },
-  models: {
-    id: 'models',
-    label: '基座模型',
-    description: '主流大模型的版本演进路径与 Gemma 4、Qwen3.8 等开源基座的架构解读',
-    emoji: '🏛️',
-  },
-  jev: {
-    id: 'jev',
-    label: 'Jev 模型',
-    description: 'Jev（System One 模型）是什么、怎么用、模型怎么选，以及 RLCD 训练原理',
-    emoji: '⚡',
-  },
-};
+// 主题清单（标签/顺序/首页卡片）统一在 src/data/topics.js 维护；
+// 这里只负责注册各主题的 docs 实例（id = topics.js 里的 id，path = docs-<id>）
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -183,12 +147,16 @@ const config = {
         redirects: [
           {from: '/llm', to: '/llm-basics'},
           {from: '/llm/:subpath*', to: '/llm-basics'},
+          {from: '/llm-training/fine-tuning', to: '/llm-training/fine-tuning/overview'},
           // 架构推断移回训练原理目录、取消分类导航页后的旧链接兼容
           {from: '/jev/architecture/jev-internals', to: '/jev/training/jev-internals'},
           {from: '/jev/architecture', to: '/jev/training/jev-internals'},
           {from: '/jev/training', to: '/jev/training/training-pipeline'},
           {from: '/jev/training/open-source-practice', to: '/jev/open-source/overview'},
-          {from: '/jev/usage', to: '/jev/usage/models'},
+          // 模型选型页已拆分：官方版本并入 intro，开源模型对比并入开源复现综述
+          {from: '/jev/usage', to: '/jev/usage/overview'},
+          {from: '/jev/usage/models', to: '/jev/open-source/overview'},
+          {from: '/jev/training/rsi-loops', to: '/jev/open-source/rsi-loops'},
           // 基座模型主题重构：演进路径并入总览、按厂商分目录后的旧链接兼容
           {from: '/models/model-lineage', to: '/models/'},
           {from: '/models/model-lineage/openai', to: '/models/openai'},
@@ -231,14 +199,7 @@ const config = {
             type: 'dropdown',
             label: '主题',
             position: 'left',
-            items: [
-              {label: topics.llmBasics.label, to: '/llm-basics'},
-              {label: topics.llmTraining.label, to: '/llm-training'},
-              {label: topics.llmInference.label, to: '/llm-inference'},
-              {label: topics.agents.label, to: '/agents'},
-              {label: topics.models.label, to: '/models'},
-              {label: topics.jev.label, to: '/jev'},
-            ],
+            items: TOPICS.map((t) => ({label: t.label, to: `/${t.id}`})),
           },
           {to: '/', label: '首页', position: 'left'},
           {
@@ -253,14 +214,7 @@ const config = {
         links: [
           {
             title: '主题',
-            items: [
-              {label: topics.llmBasics.label, to: '/llm-basics'},
-              {label: topics.llmTraining.label, to: '/llm-training'},
-              {label: topics.llmInference.label, to: '/llm-inference'},
-              {label: topics.agents.label, to: '/agents'},
-              {label: topics.models.label, to: '/models'},
-              {label: topics.jev.label, to: '/jev'},
-            ],
+            items: TOPICS.map((t) => ({label: t.label, to: `/${t.id}`})),
           },
           {
             title: '更多',

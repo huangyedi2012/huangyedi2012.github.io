@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 3
 title: 使用模式
 description: 怎么把 Jev 用对：代码优先、原子问题、置信度门控，七个官方架构模式，如何与 LLM 配合，以及九种已知短板的应对
 keywords: [Jev 使用模式, 置信度路由, 原子问题, speculative fan-out, Jev 与 LLM 配合]

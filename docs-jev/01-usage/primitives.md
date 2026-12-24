@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 2
 title: 三种原语
 description: Jev 的 Choice、Score、Noul（以及实验性的 Box）怎么问、怎么读：state 的写法、criteria 的组织、置信度公式与阈值该设在哪
 keywords: [Jev 原语, Choice, Score, Noul, confidence, 校准概率, System One]

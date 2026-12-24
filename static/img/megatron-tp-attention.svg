@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 482" role="img" aria-label="Megatron 张量并行 Attention 示意图（TP=2，共 4 个头）：步骤一，QKV 权重按头切成两半，GPU 0 拿头 1、头 2 的 Q、K、V，GPU 1 拿头 3、头 4 的，输入 X 复制到两卡；步骤二，每卡把自己那两个头独立地算完 softmax(QKᵀ/√d)·V，softmax 在序列维上做，头间零通信；步骤三，各卡输出完整 O 中自己那一段（GPU 0 的头 1、头 2 是蓝段，GPU 1 的头 3、头 4 是紫段，两段拼起来才是完整 O）；步骤四，输出投影 W_O 按行切，每卡用自己的段乘自己的行，得到部分和；步骤五，一次 AllReduce 求和，两卡得到一致的完整 Y">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+<marker id="ahs" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">Megatron 张量并行：Attention 按“头”切分，整个注意力块前向只做 1 次 AllReduce</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">以 TP = 2（共 4 个头）为例：QKV 权重按头切成两半，每卡拿 2 个头的 Q·K·V；各头独立算完，输出投影按行切</text>
+<text x="173" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">① 拿自己的头</text>
+<text x="308" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">② 各头独立算</text>
+<text x="429" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">③ 输出自己段</text>
+<text x="546" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">④ 切行相乘</text>
+<text x="752" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">⑤ 求和</text>
+<rect x="92" y="96" width="588" height="126" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="104" y="114" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#777777">GPU 0（TP rank 0 · 拥有头 1、头 2）</text>
+<rect x="108" y="131" width="130" height="56" rx="5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="173" y="147" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">QKV 按头切列</text>
+<text x="173" y="163" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">取头1、头2 的 Q·K·V</text>
+<text x="173" y="178" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">权重切片 h × 3h/2</text>
+<line x1="240" y1="159" x2="252" y2="159" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="254" y="131" width="108" height="56" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="308" y="147" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">头1、头2 各算各的</text>
+<text x="308" y="164" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">softmax(QK<tspan dy="-3" font-size="6.5">T</tspan><tspan dy="3" font-size="8.5">/√d)·V</tspan></text>
+<text x="308" y="179" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">头间零通信</text>
+<line x1="364" y1="159" x2="376" y2="159" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="378" y="131" width="102" height="56" rx="5" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="429" y="150" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">自己那段的 O</text>
+<rect x="401" y="156" width="26" height="18" rx="3" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="414" y="168" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">头1</text>
+<rect x="431" y="156" width="26" height="18" rx="3" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="444" y="168" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">头2</text>
+<line x1="482" y1="159" x2="494" y2="159" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="496" y="131" width="100" height="56" rx="5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="546" y="155" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">输出投影上半行</text>
+<text x="546" y="173" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">权重 h/2 × h，按行切</text>
+<line x1="598" y1="159" x2="610" y2="159" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="612" y="131" width="50" height="56" rx="5" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="637" y="155" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">Y₀</text>
+<text x="637" y="173" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">部分和</text>
+<path d="M 662 159 L 688 159 L 688 232 L 696 232" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="108" y="246" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">完整 O =</text>
+<rect x="170" y="232" width="30" height="18" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="185" y="245" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" font-weight="700" fill="#1a1a1a" text-anchor="middle">头1</text>
+<rect x="200" y="232" width="30" height="18" rx="3" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="215" y="245" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" font-weight="700" fill="#1a1a1a" text-anchor="middle">头2</text>
+<rect x="230" y="232" width="30" height="18" rx="3" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="245" y="245" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" font-weight="700" fill="#1a1a1a" text-anchor="middle">头3</text>
+<rect x="260" y="232" width="30" height="18" rx="3" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="275" y="245" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" font-weight="700" fill="#1a1a1a" text-anchor="middle">头4</text>
+<text x="300" y="236" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555">O＝各头输出按头序拼在一起，是输出投影 W_O 的输入</text>
+<text x="300" y="251" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555">完整 O 只是逻辑拼法：没有卡真正握有它，每卡只拿自己那段去乘 W_O</text>
+<rect x="92" y="262" width="588" height="126" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="104" y="280" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#777777">GPU 1（TP rank 1 · 拥有头 3、头 4）</text>
+<rect x="108" y="297" width="130" height="56" rx="5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="173" y="313" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">QKV 按头切列</text>
+<text x="173" y="329" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">取头3、头4 的 Q·K·V</text>
+<text x="173" y="344" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">权重切片 h × 3h/2</text>
+<line x1="240" y1="325" x2="252" y2="325" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="254" y="297" width="108" height="56" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="308" y="313" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">头3、头4 各算各的</text>
+<text x="308" y="330" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">softmax(QK<tspan dy="-3" font-size="6.5">T</tspan><tspan dy="3" font-size="8.5">/√d)·V</tspan></text>
+<text x="308" y="345" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">头间零通信</text>
+<line x1="364" y1="325" x2="376" y2="325" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="378" y="297" width="102" height="56" rx="5" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+<text x="429" y="316" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">自己那段的 O</text>
+<rect x="401" y="322" width="26" height="18" rx="3" fill="#ffffff" stroke="#9673a6" stroke-width="1.5"/>
+<text x="414" y="334" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">头3</text>
+<rect x="431" y="322" width="26" height="18" rx="3" fill="#ffffff" stroke="#9673a6" stroke-width="1.5"/>
+<text x="444" y="334" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8" font-weight="700" fill="#1a1a1a" text-anchor="middle">头4</text>
+<line x1="482" y1="325" x2="494" y2="325" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="496" y="297" width="100" height="56" rx="5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="546" y="321" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">输出投影下半行</text>
+<text x="546" y="339" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">权重 h/2 × h，按行切</text>
+<line x1="598" y1="325" x2="610" y2="325" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="612" y="297" width="50" height="56" rx="5" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="637" y="321" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">Y₁</text>
+<text x="637" y="339" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">部分和</text>
+<path d="M 662 325 L 688 325 L 688 252 L 696 252" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="18" y="215" width="62" height="54" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="49" y="240" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a" text-anchor="middle">X</text>
+<text x="49" y="256" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">b·s × h</text>
+<path d="M 80 242 L 86 242 L 86 159 L 104 159" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M 80 242 L 86 242 L 86 325 L 104 325" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="700" y="219" width="104" height="46" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="752" y="238" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">AllReduce</text>
+<text x="752" y="254" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">sum</text>
+<rect x="824" y="215" width="132" height="54" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="890" y="240" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a" text-anchor="middle">Y</text>
+<text x="890" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">b·s × h（每卡一致）</text>
+<line x1="804" y1="242" x2="820" y2="242" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="30" y="418" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">为什么零通信：softmax 在序列维上做，TP 不切序列；各头互不依赖 → 参数严格每卡 1/N</text>
+<text x="30" y="440" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">前向 1 次 AllReduce、反向 1 次，每次传 b·s·h 个元素——每层 2 次里的第一笔</text>
+<text x="30" y="462" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">GQA：KV 头不够分就复制（MQA 的 KV 全复制）→ TP 度受 KV 头数约束</text>
+</svg>

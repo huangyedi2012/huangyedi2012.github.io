@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 482" role="img" aria-label="Megatron 张量并行 MLP 示意图（TP=2）：输入 X 复制到两张 GPU；W1 按输出列切成左右两半（列并行），各自过 GeLU；W2 按输入行切成上下两半（行并行），各自算出一个部分和；一次 AllReduce 求和后两张卡得到一致的完整 Y">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+<marker id="ahs" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">Megatron 张量并行：列并行 + 行并行配对，整个 MLP 前向只做 1 次 AllReduce</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">以 TP = 2 为例：输入 X 复制到两张卡；W1 按输出列切、W2 按输入行切；GeLU 逐元素计算，不需要通信</text>
+<text x="183" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">列并行（切列）</text>
+<text x="317" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">GeLU 逐元素</text>
+<text x="451" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">行并行（切行）</text>
+<text x="591" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">部分和</text>
+<text x="724" y="86" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">求和</text>
+<rect x="92" y="96" width="560" height="126" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="104" y="114" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#777777">GPU 0（TP rank 0）</text>
+<rect x="108" y="131" width="150" height="56" rx="5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="183" y="153" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W1 左半（h × 2h）</text>
+<text x="183" y="171" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">按输出列切</text>
+<rect x="282" y="131" width="70" height="56" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="317" y="163" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">GeLU</text>
+<rect x="376" y="131" width="150" height="56" rx="5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="451" y="153" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W2 上半行（2h × h）</text>
+<text x="451" y="171" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">按输入行切</text>
+<rect x="550" y="131" width="82" height="56" rx="5" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="591" y="155" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">Y₀ 部分和</text>
+<text x="591" y="173" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">只算了自己那半</text>
+<line x1="258" y1="159" x2="278" y2="159" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="352" y1="159" x2="372" y2="159" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="526" y1="159" x2="546" y2="159" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="92" y="262" width="560" height="126" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="104" y="280" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#777777">GPU 1（TP rank 1）</text>
+<rect x="108" y="297" width="150" height="56" rx="5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="183" y="319" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W1 右半（h × 2h）</text>
+<text x="183" y="337" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">按输出列切</text>
+<rect x="282" y="297" width="70" height="56" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="317" y="329" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">GeLU</text>
+<rect x="376" y="297" width="150" height="56" rx="5" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+<text x="451" y="319" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">W2 下半行（2h × h）</text>
+<text x="451" y="337" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">按输入行切</text>
+<rect x="550" y="297" width="82" height="56" rx="5" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="591" y="321" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">Y₁ 部分和</text>
+<text x="591" y="339" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#555555" text-anchor="middle">只算了自己那半</text>
+<line x1="258" y1="325" x2="278" y2="325" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="352" y1="325" x2="372" y2="325" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="526" y1="325" x2="546" y2="325" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="18" y="215" width="62" height="54" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="49" y="240" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a" text-anchor="middle">X</text>
+<text x="49" y="256" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">b × h</text>
+<path d="M 80 242 L 94 242 L 94 159 L 104 159" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M 80 242 L 94 242 L 94 325 L 104 325" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="672" y="219" width="104" height="46" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="724" y="238" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">AllReduce</text>
+<text x="724" y="254" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">sum</text>
+<path d="M 632 159 L 655 159 L 655 232 L 668 232" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<path d="M 632 325 L 655 325 L 655 252 L 668 252" fill="none" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="800" y="215" width="110" height="54" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="855" y="240" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="700" fill="#1a1a1a" text-anchor="middle">Y</text>
+<text x="855" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">b × h（每卡一致）</text>
+<line x1="776" y1="242" x2="796" y2="242" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="30" y="418" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">Attention 块同理：QKV 投影按头做列并行（各头独立算 attention），输出投影行并行；GQA 下 TP 度 ≤ KV 头数</text>
+<text x="30" y="440" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">每层前向 2 次 AllReduce（attention 1 次 + MLP 1 次）、反向 2 次，每次传 b · s · h 个元素</text>
+<text x="30" y="462" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">通信/计算比 ∝ 1/h → 延迟敏感，TP 留在 NVLink 节点内（通常 TP ≤ 8）</text>
+</svg>

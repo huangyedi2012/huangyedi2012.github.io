@@ -32,13 +32,13 @@ Shanghua Gao 的**递归自我改进研究循环**（AutoScientists 的下一代
 - **v5.0-VL**：early-exit heads 读 detached 层副本；**10,000 步干净语料胜过 40,000 步旧语料**；
 - **v6.1-VL**：两个 LoRA 按 0.5/0.5 **权重平均**超过成员；平均会收缩 logits 导致欠自信——**需重拟合温度**；
 - **v7.0-VL**：**option echo（重复读选项列表）+ prefix-bidirectional attention + option-order consistency loss**，4B pick set +3.5/+2.6/+3.8；
-- **v7.1-VL**：early-exit heads 加 QK-norm + bounded temperature（修复数值溢出）；DI 0.3：4B 60.61→**63.04**。
+- **v7.1-VL**：early-exit heads 加 QK-norm + bounded temperature（修复数值溢出；QK-Norm 与 softcap 的机制对照见 [Gemma 4 31B](/models/gemma-4-31b)）；DI 0.3：4B 60.61→**63.04**。
 
 ## 分级推理（effort）
 
 `effort` 参数控制读到第几层：`low`（16 层，中位 24 ms）、`medium`（20 层）、`high`（32 层）、`auto`（首个足够自信的层退出，27B 对应 48/56/64 层）。
 
-循环的谱系、适用条件与已知边界，见本站[自我改进循环与研究自动化](../../rsi-loops.md)。
+循环的谱系、适用条件与已知边界，见开源复现实践末尾的[自我改进循环与研究自动化](../rsi-loops.md)。
 
 ## 原文
 

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 524" role="img" aria-label="后训练流水线图：基座模型经 SFT（指令+示范回答，只对回答算交叉熵）得到 SFT 模型；偏好对齐两条路——经典 RLHF 先用偏好对数据训 Bradley-Terry 奖励模型再用 PPO 在线采样（逐 token KL 拴住参考模型，共 4 个模型），工程替代 DPO 直接在离线偏好对上优化策略（2 个模型）；数学/代码任务走 GRPO + RLVR，可验证奖励（对答案/跑测试）配合组内相对优势（无价值模型，2~3 个模型）；三条路殊途同归于对齐后的助手。以上任一训练都可换 LoRA/QLoRA：冻结基座只训低秩增量 BA，QLoRA 把基座压到 4-bit NF4，65B 单卡 48 GB 可训，推理时增量可合并回权重。">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">后训练三条主线：SFT 打底，偏好对齐两条路，可验证奖励一条捷径</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">从基座模型出发：SFT 教对话，RLHF / DPO 对齐偏好，GRPO + RLVR 主攻可验证任务——殊途同归于「对齐后的助手」</text>
+
+<!-- 基座 -->
+<rect x="30" y="222" width="124" height="64" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="92" y="248" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">基座模型</text>
+<text x="92" y="266" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">预训练产物</text>
+<line x1="154" y1="254" x2="186" y2="254" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- SFT 过程 -->
+<rect x="190" y="222" width="172" height="64" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="276" y="244" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">SFT</text>
+<text x="276" y="259" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">指令 + 示范回答</text>
+<text x="276" y="273" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">只对回答算交叉熵</text>
+<line x1="362" y1="254" x2="396" y2="254" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- SFT 模型 -->
+<rect x="400" y="222" width="116" height="64" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="458" y="248" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">SFT 模型</text>
+<text x="458" y="266" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">会对话了</text>
+
+<!-- 三条分支过程框 -->
+<!-- RLHF -->
+<rect x="560" y="96" width="204" height="74" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="662" y="120" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">RLHF：RM + PPO</text>
+<text x="662" y="136" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">偏好标注 → 训 RM → 在线采样</text>
+<text x="662" y="150" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">逐 token KL 拴住参考模型</text>
+<text x="756" y="163" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#777777" text-anchor="end">4 个模型</text>
+<!-- DPO -->
+<rect x="560" y="204" width="204" height="74" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="662" y="228" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">DPO</text>
+<text x="662" y="244" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">离线偏好对，直接优化策略</text>
+<text x="662" y="258" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">β 控制离参考模型的距离</text>
+<text x="756" y="271" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#777777" text-anchor="end">2 个模型</text>
+<!-- GRPO -->
+<rect x="560" y="312" width="204" height="74" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="662" y="336" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">GRPO + RLVR</text>
+<text x="662" y="352" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">可验证奖励：对答案 / 跑测试</text>
+<text x="662" y="366" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">组内相对优势，无价值模型</text>
+<text x="756" y="379" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" fill="#777777" text-anchor="end">2~3 个模型</text>
+
+<!-- 数据芯片 -->
+<rect x="560" y="72" width="204" height="18" rx="9" fill="#e1d5e7" stroke="#9673a6" stroke-width="1"/>
+<text x="662" y="85" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1a1a1a" text-anchor="middle">偏好对数据（chosen / rejected）</text>
+<rect x="560" y="182" width="204" height="18" rx="9" fill="#e1d5e7" stroke="#9673a6" stroke-width="1"/>
+<text x="662" y="195" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1a1a1a" text-anchor="middle">离线偏好对（同一份 RM 数据）</text>
+<rect x="560" y="290" width="204" height="18" rx="9" fill="#e1d5e7" stroke="#9673a6" stroke-width="1"/>
+<text x="662" y="303" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#1a1a1a" text-anchor="middle">可验证奖励（答案 / 单元测试）</text>
+
+<!-- 分支箭头：SFT 模型 → 三个过程框 -->
+<line x1="516" y1="254" x2="556" y2="133" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="516" y1="254" x2="556" y2="241" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="516" y1="254" x2="556" y2="349" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<!-- 过程框 → 助手 -->
+<line x1="764" y1="133" x2="806" y2="228" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="764" y1="241" x2="806" y2="241" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="764" y1="349" x2="806" y2="254" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<!-- 对齐后的助手 -->
+<rect x="810" y="204" width="160" height="74" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="890" y="236" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">对齐后的助手</text>
+<text x="890" y="254" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">对话 · 偏好 · 推理</text>
+
+<!-- LoRA 带 -->
+<rect x="30" y="430" width="940" height="60" rx="10" fill="#f7f8fa" stroke="#8a94a3" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="50" y="452" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555"><tspan font-weight="700" fill="#1a1a1a">LoRA / QLoRA：</tspan><tspan>上述任一训练都可以不更新基座权重——冻结主干，只训低秩增量 BA（r = 8~64，7B 全线性层约 0.3% 参数）</tspan></text>
+<text x="50" y="472" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">QLoRA 再把基座压到 4-bit NF4——65B 在单张 48 GB 卡上可训；推理时增量可合并回权重，零延迟开销。</text>
+
+<text x="30" y="508" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#777777">绿框 = 模型 / 产物　·　黄框 = 训练过程　·　紫框 = 数据</text>
+</svg>

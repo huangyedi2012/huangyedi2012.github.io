@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 980" role="img" aria-label="经典风格 Transformer 结构图（decoder-only 版）：左侧 token 序列经 embedding（E1…EN）输入，两层 Trm block 之间以三角状因果注意力箭头相连（每个 token 只看自己和左边），顶层输出 T1…TN；右侧放大的单个 block（N× 堆叠）：Inputs 经 Input Embedding，与 Positional Encoding（现代默认 RoPE）相加后进入 Multi-Head Attention 与 Feed Forward，各自带 Add &amp; Norm 残差（原论文 Post-LN 布局，现代默认 Pre-Norm + RMSNorm），顶端经 Final Norm、Linear（LM head）、Softmax 得到下一个 token 的概率分布。">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="14" refX="13" refY="7" orient="auto"><path d="M0,0 L14,7 L0,14 z" fill="#1a1a1a"/></marker>
+</defs>
+
+<!-- ===== 左面板：token 流经两层 Trm ===== -->
+<!-- 输出层 T -->
+<rect x="110" y="170" width="110" height="48" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="3"/>
+<text x="165" y="203" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">T<tspan font-size="17" dy="7">1</tspan></text>
+<rect x="280" y="170" width="110" height="48" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="3"/>
+<text x="335" y="203" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">T<tspan font-size="17" dy="7">2</tspan></text>
+<text x="490" y="203" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="28" fill="#333333" text-anchor="middle">⋯</text>
+<rect x="590" y="170" width="110" height="48" rx="8" fill="#d5e8d4" stroke="#82b366" stroke-width="3"/>
+<text x="645" y="203" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">T<tspan font-size="17" dy="7">N</tspan></text>
+
+<!-- 上层 Trm -->
+<ellipse cx="165" cy="330" rx="78" ry="46" fill="#dae8fc" stroke="#6c8ebf" stroke-width="3"/>
+<text x="165" y="339" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">Trm</text>
+<ellipse cx="335" cy="330" rx="78" ry="46" fill="#dae8fc" stroke="#6c8ebf" stroke-width="3"/>
+<text x="335" y="339" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">Trm</text>
+<text x="490" y="339" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="28" fill="#333333" text-anchor="middle">⋯</text>
+<ellipse cx="645" cy="330" rx="78" ry="46" fill="#dae8fc" stroke="#6c8ebf" stroke-width="3"/>
+<text x="645" y="339" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">Trm</text>
+
+<!-- 下层 Trm -->
+<ellipse cx="165" cy="490" rx="78" ry="46" fill="#dae8fc" stroke="#6c8ebf" stroke-width="3"/>
+<text x="165" y="499" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">Trm</text>
+<ellipse cx="335" cy="490" rx="78" ry="46" fill="#dae8fc" stroke="#6c8ebf" stroke-width="3"/>
+<text x="335" y="499" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">Trm</text>
+<text x="490" y="499" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="28" fill="#333333" text-anchor="middle">⋯</text>
+<ellipse cx="645" cy="490" rx="78" ry="46" fill="#dae8fc" stroke="#6c8ebf" stroke-width="3"/>
+<text x="645" y="499" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">Trm</text>
+
+<!-- embedding 层 E -->
+<rect x="110" y="620" width="110" height="48" rx="8" fill="#ffd966" stroke="#b09540" stroke-width="3"/>
+<text x="165" y="653" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">E<tspan font-size="17" dy="7">1</tspan></text>
+<rect x="280" y="620" width="110" height="48" rx="8" fill="#ffd966" stroke="#b09540" stroke-width="3"/>
+<text x="335" y="653" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">E<tspan font-size="17" dy="7">2</tspan></text>
+<text x="490" y="653" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="28" fill="#333333" text-anchor="middle">⋯</text>
+<rect x="590" y="620" width="110" height="48" rx="8" fill="#ffd966" stroke="#b09540" stroke-width="3"/>
+<text x="645" y="653" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="26" fill="#1a1a1a" text-anchor="middle">E<tspan font-size="17" dy="7">N</tspan></text>
+
+<!-- 因果注意力连线：E → 下层 Trm（三角状，只看左边） -->
+<line x1="165" y1="618" x2="165" y2="541" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="167" y1="616" x2="329" y2="542" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="335" y1="618" x2="335" y2="541" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="169" y1="613" x2="637" y2="542" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="338" y1="615" x2="640" y2="541" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="645" y1="618" x2="645" y2="541" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<!-- 因果注意力连线：下层 Trm → 上层 Trm -->
+<line x1="165" y1="442" x2="165" y2="381" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="167" y1="440" x2="329" y2="382" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="335" y1="442" x2="335" y2="381" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="169" y1="437" x2="637" y2="382" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="338" y1="439" x2="640" y2="381" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="645" y1="442" x2="645" y2="381" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<!-- 上层 Trm → 输出 -->
+<line x1="165" y1="284" x2="165" y2="223" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="335" y1="284" x2="335" y2="223" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+<line x1="645" y1="284" x2="645" y2="223" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ah)"/>
+
+<!-- 左面板说明 -->
+<text x="60" y="745" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="700" fill="#333333">因果 mask：第 i 个 token 只看 j ≤ i</text>
+<text x="60" y="773" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" fill="#777777">decoder-only（GPT 系）：训练时全序列并行，推理时从左到右逐步生成</text>
+
+<!-- ===== 右面板：放大的单个 block（蓝色气泡容器） ===== -->
+<path d="M 925 60 H 1545 A 45 45 0 0 1 1590 105 V 905 A 45 45 0 0 1 1545 950 H 925 A 45 45 0 0 1 880 905 V 560 L 790 470 L 880 385 V 105 A 45 45 0 0 1 925 60 Z" fill="#ffffff" stroke="#4d7fce" stroke-width="4.5" stroke-linejoin="round"/>
+
+<!-- 主干竖线（画在盒子底下） -->
+<line x1="1215" y1="884" x2="1215" y2="145" stroke="#1a1a1a" stroke-width="4"/>
+<!-- 上行箭头 -->
+<polygon points="1215,827 1208,838 1222,838" fill="#1a1a1a"/>
+<polygon points="1215,662 1208,673 1222,673" fill="#1a1a1a"/>
+<polygon points="1215,291 1208,302 1222,302" fill="#1a1a1a"/>
+<polygon points="1215,234 1208,245 1222,245" fill="#1a1a1a"/>
+<polygon points="1215,177 1208,188 1222,188" fill="#1a1a1a"/>
+
+<!-- 灰色 block 主体 -->
+<rect x="1030" y="300" width="370" height="360" rx="14" fill="#efefef" stroke="#4d4d4d" stroke-width="4"/>
+<text x="978" y="487" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="30" fill="#333333" text-anchor="middle">N×</text>
+
+<!-- Add & Norm（上层） -->
+<rect x="1085" y="330" width="260" height="34" rx="8" fill="#e8f0cd" stroke="#76933c" stroke-width="3"/>
+<text x="1215" y="353" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="middle">Add &amp; Norm</text>
+<!-- Feed Forward -->
+<rect x="1085" y="395" width="260" height="72" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="3.5"/>
+<text x="1215" y="424" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#1a1a1a" text-anchor="middle">Feed</text>
+<text x="1215" y="452" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#1a1a1a" text-anchor="middle">Forward</text>
+<!-- Add & Norm（下层） -->
+<rect x="1085" y="478" width="260" height="34" rx="8" fill="#e8f0cd" stroke="#76933c" stroke-width="3"/>
+<text x="1215" y="501" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="middle">Add &amp; Norm</text>
+<!-- Multi-Head Attention -->
+<rect x="1085" y="545" width="260" height="72" rx="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="3.5"/>
+<text x="1215" y="574" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#1a1a1a" text-anchor="middle">Multi-Head</text>
+<text x="1215" y="602" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#1a1a1a" text-anchor="middle">Attention</text>
+<!-- 残差弧线 -->
+<path d="M 1215 638 L 1062 638 L 1062 495 L 1077 495" fill="none" stroke="#1a1a1a" stroke-width="3.5" marker-end="url(#ah)"/>
+<path d="M 1215 472 L 1062 472 L 1062 347 L 1077 347" fill="none" stroke="#1a1a1a" stroke-width="3.5" marker-end="url(#ah)"/>
+
+<!-- 顶部输出栈 -->
+<rect x="1105" y="141" width="220" height="34" rx="8" fill="#ffffff" stroke="#555555" stroke-width="3"/>
+<text x="1215" y="164" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="middle">Softmax</text>
+<rect x="1105" y="198" width="220" height="34" rx="8" fill="#ffffff" stroke="#555555" stroke-width="3"/>
+<text x="1215" y="221" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="middle">Linear（LM head）</text>
+<rect x="1105" y="255" width="220" height="34" rx="8" fill="#e8f0cd" stroke="#76933c" stroke-width="3"/>
+<text x="1215" y="278" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="20" fill="#1a1a1a" text-anchor="middle">Final Norm</text>
+<text x="1215" y="120" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="700" fill="#333333" text-anchor="middle">下一个 token 的概率分布</text>
+
+<!-- Positional Encoding + ⊕ -->
+<circle cx="1085" cy="710" r="24" fill="#ffffff" stroke="#1a1a1a" stroke-width="3.5"/>
+<path d="M 1069 710 C 1073 699 1081 699 1085 710 C 1089 721 1097 721 1101 710" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+<line x1="1109" y1="710" x2="1197" y2="710" stroke="#1a1a1a" stroke-width="3"/>
+<circle cx="1215" cy="710" r="16" fill="#ffffff" stroke="#1a1a1a" stroke-width="3.5"/>
+<line x1="1207" y1="710" x2="1223" y2="710" stroke="#1a1a1a" stroke-width="3"/>
+<line x1="1215" y1="702" x2="1215" y2="718" stroke="#1a1a1a" stroke-width="3"/>
+<text x="1045" y="704" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#333333" text-anchor="end">Positional</text>
+<text x="1045" y="732" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#333333" text-anchor="end">Encoding</text>
+<text x="1045" y="756" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="15" fill="#777777" text-anchor="end">（现代默认 RoPE）</text>
+
+<!-- Input Embedding + Inputs -->
+<rect x="1128" y="758" width="174" height="62" rx="8" fill="#f8cecc" stroke="#b85450" stroke-width="3.5"/>
+<text x="1215" y="783" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#1a1a1a" text-anchor="middle">Input</text>
+<text x="1215" y="808" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="22" fill="#1a1a1a" text-anchor="middle">Embedding</text>
+<text x="1215" y="904" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#333333" text-anchor="middle">Inputs</text>
+</svg>

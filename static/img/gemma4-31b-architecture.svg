@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 742" role="img" aria-label="Gemma 4 31B 架构：文本与图像经 embedding 走同一条序列，60 层 decoder 每六层一组（5 个滑窗层 + 1 个 global 层），单层内部为 Pre-Norm 加残差的注意力和 FFN，输出端经 final RMSNorm、tied LM head、final logit softcap 30·tanh 后 softmax 生成下一 token。">
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">Gemma 4 31B：混合注意力开源旗舰——60 层 decoder = 10 global + 50 sliding-window</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">骨架承 Gemma 2（交错注意力 + softcap）· 原生多模态同序列 · tied embeddings · 许可为 Gemma 条款（非 Apache）</text>
+<text x="30" y="88" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3b82f6">① 输入：文本与图像走同一条序列——模态融合只靠注意力</text>
+<rect x="30" y="100" width="250" height="28" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="155" y="119" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">文本 → tokenizer → token 序列</text>
+<rect x="30" y="134" width="250" height="28" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="155" y="153" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">图像 → 视觉编码器 → 视觉 token</text>
+<rect x="330" y="100" width="250" height="62" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="455" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">embedding 查表（tied）</text>
+<text x="455" y="143" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">262,144 词表 · 与输出层共用同一矩阵</text>
+<rect x="610" y="100" width="368" height="62" rx="4" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="794" y="124" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">原生多模态 = 模态融合只靠注意力</text>
+<text x="794" y="142" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">视觉 token 对注意力层透明：</text>
+<text x="794" y="157" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">滑窗层照样只看局部，global 层照样全量看</text>
+<path d="M 280 114 L 326 114" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="330,114 324,110.5 324,117.5" fill="#555555"/>
+<path d="M 280 148 L 326 148" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="330,148 324,144.5 324,151.5" fill="#555555"/>
+<path d="M 580 131 L 606 131" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="610,131 604,127.5 604,134.5" fill="#555555"/>
+<rect x="22" y="196" width="956" height="304" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="42" y="222" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">② 骨干：60 层 decoder，每 6 层一组 —— 5 个滑窗 + 1 个 global（global 位于第 5、11、…、59 层）</text>
+<rect x="44" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="48" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="59" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="70" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="81" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="92" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="103" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="135" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="139" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="150" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="161" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="172" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="183" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="194" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="226" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="230" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="241" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="252" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="263" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="274" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="285" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="317" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="321" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="332" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="343" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="354" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="365" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="376" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="408" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="412" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="423" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="434" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="445" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="456" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="467" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="499" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="503" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="514" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="525" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="536" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="547" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="558" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="590" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="594" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="605" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="616" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="627" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="638" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="649" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="681" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="685" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="696" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="707" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="718" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="729" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="740" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="772" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="776" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="787" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="798" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="809" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="820" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="831" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="863" y="238" width="71" height="68" rx="4" fill="#fbfcfd" stroke="#e6eaef" stroke-width="1"/>
+<rect x="867" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="878" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="889" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="900" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="911" y="242" width="8" height="60" rx="2" fill="#1e4e8c"/>
+<rect x="922" y="242" width="8" height="60" rx="2" fill="#c9d6e8"/>
+<rect x="44" y="336" width="12" height="12" rx="2" fill="#1e4e8c"/>
+<text x="62" y="346" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">global ×10：head dim 512 · 4 KV heads · 无独立 v_proj（V 来自 k_proj 输出）· RoPE partial 0.25，θ=1e6 · KV 随序列线性涨</text>
+<rect x="44" y="356" width="12" height="12" rx="2" fill="#c9d6e8"/>
+<text x="62" y="366" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">sliding-window ×50：窗口 1,024 · head dim 256 · 16 KV heads · θ=10⁴ · KV 恒定（约 5 万 token 槽位，不随序列增长）</text>
+<text x="44" y="392" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">单个 block 内部（×60，Pre-Norm + 残差）：</text>
+<rect x="44" y="402" width="104" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="96" y="426" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">RMSNorm</text>
+<text x="96" y="446" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">ε=1e-6</text>
+<rect x="162" y="402" width="252" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="288" y="420" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">注意力（该层是 G 还是 SW）</text>
+<text x="288" y="438" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">global：head dim 512 · 4 KV heads</text>
+<text x="288" y="454" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">SW：窗口 1,024 · head dim 256 · 16 KV</text>
+<rect x="428" y="402" width="64" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="460" y="432" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a1a1a" text-anchor="middle">⊕</text>
+<text x="460" y="452" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">残差连接</text>
+<rect x="506" y="402" width="104" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="558" y="426" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">RMSNorm</text>
+<text x="558" y="446" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">ε=1e-6</text>
+<rect x="624" y="402" width="200" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="724" y="426" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">FFN（MLP）</text>
+<text x="724" y="446" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">21,504 · GELU tanh</text>
+<rect x="838" y="402" width="64" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="870" y="432" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1a1a1a" text-anchor="middle">⊕</text>
+<text x="870" y="452" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">残差连接</text>
+<path d="M 148 433 L 158 433" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="162,433 156,429.5 156,436.5" fill="#555555"/>
+<path d="M 414 433 L 424 433" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="428,433 422,429.5 422,436.5" fill="#555555"/>
+<path d="M 492 433 L 502 433" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="506,433 500,429.5 500,436.5" fill="#555555"/>
+<path d="M 610 433 L 620 433" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="624,433 618,429.5 618,436.5" fill="#555555"/>
+<path d="M 824 433 L 834 433" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="838,433 832,429.5 832,436.5" fill="#555555"/>
+<text x="44" y="486" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#1a1a1a">Pre-Norm：norm 在子层输入侧，恒等通路让梯度直达底层；下游最流行的改造：把 10 个 global 层的因果 mask 换成双向（滑窗层保持因果）重新训练</text>
+<text x="30" y="524" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3b82f6">③ 输出：final norm → tied LM head → final logit softcap → softmax</text>
+<rect x="44" y="536" width="150" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="119" y="560" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">final RMSNorm</text>
+<text x="119" y="580" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">把尺度拉回稳定区间</text>
+<rect x="210" y="536" width="230" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="325" y="560" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">LM head（与 embedding tied）</text>
+<text x="325" y="580" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">262,144 词表 logits</text>
+<rect x="456" y="536" width="240" height="62" rx="5" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
+<text x="576" y="560" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">final logit softcap</text>
+<text x="576" y="580" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">z ↦ 30 · tanh(z/30)，±30 有界</text>
+<rect x="712" y="536" width="226" height="62" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="825" y="560" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">softmax → 下一 token</text>
+<text x="825" y="580" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">自回归，接回输入序列</text>
+<path d="M 194 567 L 206 567" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="210,567 204,563.5 204,570.5" fill="#555555"/>
+<path d="M 440 567 L 452 567" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="456,567 450,563.5 450,570.5" fill="#555555"/>
+<path d="M 696 567 L 708 567" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="712,567 706,563.5 706,570.5" fill="#555555"/>
+<rect x="42" y="620" width="916" height="78" rx="6" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
+<text x="58" y="642" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#1a1a1a">长上下文先算 KV 账：滑窗层 KV 恒定；global 层 KV 随序列线性涨，32k 时已是滑窗总量的 6 倍以上——256k 外推前先配 KV 量化/分页</text>
+<text x="58" y="662" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#1a1a1a">部署两个坑：global 层无独立 v_proj，k_proj 挂 LoRA 后 serving 端要把 adapter 复制到 v_proj；head dim 512 超出 FlashAttention 256 上限，要快需自写 Triton/CuDNN kernel</text>
+<text x="58" y="682" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#1a1a1a">默认序列 32k，长度外推可至 256k 级（已有下游实现验证）；家族档位 E2B / E4B / 12B / 26B-A4B（稀疏，4B 激活）/ 31B（本图稠密旗舰）</text>
+<text x="500" y="724" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555" text-anchor="middle">Gemma 4 31B · 60 层（10 global + 50 sliding-window）· hidden 5,376 · 32 Q heads · MLP 21,504 · RMSNorm ε=1e-6 · 词表 262,144（tied）</text>
+</svg>

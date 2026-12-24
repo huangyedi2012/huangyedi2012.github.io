@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 366" role="img" aria-label="AllGather 数字示例（N=4）：操作前 GPU0 到 GPU3 分别只持有层参数的一段 [w0]、[w1]、[w2]、[w3]，拼合后每张卡都拿到完整向量 [w0,w1,w2,w3]，这一层算完立刻释放；每卡收发约 V，是 ReduceScatter 的逆操作。用于 ZeRO-3 与 FSDP 前向取参数、序列并行的布局转换">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L11,5 L0,10 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">AllGather：各拿一段，拼回完整</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">N = 4 · 每卡收发 ≈ V —— ZeRO-3 / FSDP 前向取参数、序列并行</text>
+<text x="30" y="88" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777">操作前</text>
+<rect x="124" y="96" width="170" height="56" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="209" y="116" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 0</text>
+<text x="209" y="139" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">[w0]</text>
+<line x1="209" y1="158" x2="209" y2="206" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="318" y="96" width="170" height="56" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="403" y="116" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 1</text>
+<text x="403" y="139" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">[w1]</text>
+<line x1="403" y1="158" x2="403" y2="206" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="512" y="96" width="170" height="56" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="597" y="116" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 2</text>
+<text x="597" y="139" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">[w2]</text>
+<line x1="597" y1="158" x2="597" y2="206" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="706" y="96" width="170" height="56" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="791" y="116" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 3</text>
+<text x="791" y="139" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">[w3]</text>
+<line x1="791" y1="158" x2="791" y2="206" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="500" y="178" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">把 4 段拼成完整向量</text>
+<text x="30" y="206" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777">操作后</text>
+<rect x="124" y="214" width="170" height="56" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="209" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 0</text>
+<text x="209" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">[w0,w1,w2,w3]</text>
+<rect x="318" y="214" width="170" height="56" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="403" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 1</text>
+<text x="403" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">[w0,w1,w2,w3]</text>
+<rect x="512" y="214" width="170" height="56" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="597" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 2</text>
+<text x="597" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">[w0,w1,w2,w3]</text>
+<rect x="706" y="214" width="170" height="56" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="791" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 3</text>
+<text x="791" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">[w0,w1,w2,w3]</text>
+<text x="30" y="302" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">每卡收发 ≈ V——ReduceScatter 的逆操作</text>
+<text x="30" y="324" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">这一层算完立刻释放</text>
+</svg>

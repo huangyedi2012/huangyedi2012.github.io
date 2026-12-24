@@ -308,6 +308,20 @@ Kev 文档给的实测：
 
 一次 Kev-4B 训练在 H100 上约 1 美元。提醒：只有 400 条数据时增益落在噪声里——**先掂量数据量**；这些增益是"分布内"的。
 
+## 部署
+
+```bash
+git clone https://github.com/jaredpalmer/kev.git && cd kev
+uv sync --extra serve
+uv run --extra serve python -m kev.serve --run jaredpalmer/kev-4b --port 8009
+```
+
+:::warning[别装错包]
+`pip install kev` 装的是另一个毫不相关的包（一个 2016 年的 ORM）。Kev 没有发布到 PyPI，按上面的方式从源码安装。
+:::
+
+官方建议**从 Kev-4B 开始**：显卡更大就上 9B，有 80 GB 显存且要最准的 Kev 就上 27B，体积比准确率重要时用 0.8B。0.8B 可以在任意 4 GB 显卡或任意 Apple Silicon Mac 上跑；4B 需要 32 GB 的 Mac。支持 CUDA 和 Apple Silicon（通过 MLX）。不想装东西可以先在 [Hugging Face Space](https://huggingface.co/spaces/jaredpalmer/kev) 里试。
+
 ## 原文
 
 - [Kev 仓库](https://github.com/jaredpalmer/kev)

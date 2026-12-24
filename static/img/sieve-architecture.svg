@@ -122,7 +122,7 @@
 <text x="499.0" y="551" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555" text-anchor="middle">最多 255 个标签</text>
 <rect x="598" y="492" width="140" height="72" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
 <text x="668.0" y="514" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">softcap</text>
-<text x="668.0" y="534" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">30 · tanh(z / 30)</text>
+<text x="668.0" y="534" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">final logit softcap 30</text>
 <rect x="758" y="492" width="198" height="72" rx="5" fill="#f7f8fa" stroke="#d9dde3" stroke-width="1"/>
 <text x="857.0" y="514" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#1a1a1a" text-anchor="middle">按类别温度 softmax</text>
 <text x="857.0" y="534" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#555555" text-anchor="middle">只在本题 K 个选项上归一</text>
@@ -131,7 +131,7 @@
 <path d="M 400 528.0 L 420 528.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="420,528.0 414,524.5 414,531.5" fill="#555555"/>
 <path d="M 578 528.0 L 598 528.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="598,528.0 592,524.5 592,531.5" fill="#555555"/>
 <path d="M 738 528.0 L 758 528.0" fill="none" stroke="#555555" stroke-width="1.2"/><polygon points="758,528.0 752,524.5 752,531.5" fill="#555555"/>
-<text x="42" y="588" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">p(k) ∝ exp( softcap(z_ℓk) / T_c )，k 遍及本题的 K 个选项；T_c 按「题型 × 选项数 × state 种类」查表，未命中则用全局 T = 1.167</text>
+<text x="42" y="588" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a">在本题 K 个选项上做分类 softmax（公式见正文）；T_c 按「题型 × 选项数 × state 种类」查表，未命中则用全局 T = 1.167</text>
 <rect x="42" y="604" width="916" height="82" rx="6" fill="#fff7e6" stroke="#e6c77a" stroke-width="1"/>
 <text x="58" y="626" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="700" fill="#1a1a1a">两序读法：可重排的 choice 题读两次——原序 + 循环移位一半；两序的对数概率逐项平均，抵消标签位置偏好</text>
 <text x="58" y="647" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">标 permute:false 的问题保持原序只读一次；noul 为 yes / no 两选项；score（2–10 级）走同一套读出，但训练数据里没有 score</text>

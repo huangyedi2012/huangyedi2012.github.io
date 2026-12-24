@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-label="三种优化器在同一片峡谷地形上的真实轨迹对比：损失 f(x,y) = ½(x²+10y²)，两轴曲率差 10 倍，同一起点 w₀=(9,6) 走 22 步。梯度下降（红）在陡的 y 方向来回弹、平的 x 方向挪不动，全程折线；动量（橙，β=0.9）颠簸被平均、速度累积，加速冲向谷底并过冲回摆；Adam（蓝，β₁=0.9、β₂=0.95）每参步长按梯度幅度自适应，近乎直线、步幅均匀地落进谷底">
+<defs>
+<marker id="dotr" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" refX="4" refY="4"><circle cx="4" cy="4" r="3.5" fill="#1a1a1a"/></marker>
+</defs>
+<text x="30" y="30" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">三种优化器在同一片「峡谷」上的 22 步（真实数值轨迹）</text>
+<text x="30" y="52" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#555555">损失 f(x, y) = ½(x² + 10y²)，y 方向曲率是 x 的 10 倍；同一起点 w₀ = (9, 6)，每条轨迹由文中更新规则逐步步计算</text>
+
+<!-- 面板与等高线 -->
+<rect x="40" y="90" width="600" height="380" rx="6" fill="#fcfcfc" stroke="#dddddd" stroke-width="1.2"/>
+<g fill="none" stroke="#cccccc" stroke-width="1">
+<ellipse cx="340" cy="280" rx="259.6" ry="102.8"/>
+<ellipse cx="340" cy="280" rx="230.6" ry="91.5"/>
+<ellipse cx="340" cy="280" rx="202.0" ry="80.1"/>
+<ellipse cx="340" cy="280" rx="173.9" ry="68.9"/>
+<ellipse cx="340" cy="280" rx="145.8" ry="57.7"/>
+<ellipse cx="340" cy="280" rx="117.9" ry="46.6"/>
+<ellipse cx="340" cy="280" rx="90.4" ry="35.8"/>
+<ellipse cx="340" cy="280" rx="63.9" ry="25.3"/>
+<ellipse cx="340" cy="280" rx="40.4" ry="16.0" stroke="#aaaaaa"/>
+</g>
+<text x="52" y="456" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#888888">等高线：越靠内损失越小，谷底在中心</text>
+
+<!-- 起点 / 谷底 -->
+<circle cx="597.1" cy="128" r="5" fill="#1a1a1a"/>
+<text x="588" y="120" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="end">起点 w₀ = (9, 6)</text>
+<circle cx="340" cy="280" r="4" fill="#ffffff" stroke="#1a1a1a" stroke-width="2"/>
+<text x="340" y="303" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">最优 w* = (0, 0)</text>
+
+<!-- 轨迹 -->
+<polyline points="597.1,128 547,424.4 506.6,142.8 474.1,410.3 448,156.2 426.9,397.6 410,168.3 396.3,386.1 385.3,179.2 376.5,375.8 369.4,189 363.7,366.5 359,197.9 355.3,358 352.3,205.9 349.9,350.4 348,213.1 346.4,343.6 345.2,219.6 344.2,337.4 343.4,225.5 342.7,331.8 342.2,230.8" fill="none" stroke="#cc0000" stroke-width="2"/>
+<polyline points="597.1,128 592,158.4 582.3,210.1 568.8,270.6 552,326.9 532.7,368.2 511.4,387.8 488.9,383.8 465.6,359.5 442.1,321.7 419,279.3 396.6,241.4 375.2,214.9 355.4,204.1 337.2,209.6 320.8,228.6 306.5,256 294.3,285.4 284.2,310.9 276.3,327.6 270.4,333.1 266.5,327.4 264.5,312.9" fill="none" stroke="#d79b00" stroke-width="2"/>
+<polyline points="597.1,128 585.7,138.1 574.3,148.3 562.9,158.3 551.5,168.4 540.2,178.4 528.9,188.3 517.6,198.1 506.5,207.8 495.4,217.3 484.3,226.7 473.4,235.8 462.7,244.7 452,253.3 441.5,261.5 431.2,269.3 421.1,276.7 411.2,283.5 401.6,289.7 392.2,295.2 383.1,300.1 374.4,304.2 366,307.6" fill="none" stroke="#2d7dd2" stroke-width="2"/>
+<circle cx="366" cy="307.6" r="3.5" fill="#2d7dd2"/>
+<circle cx="264.5" cy="312.9" r="3.5" fill="#d79b00"/>
+<circle cx="342.2" cy="230.8" r="3.5" fill="#cc0000"/>
+
+<!-- 右栏：图例与解读 -->
+<text x="670" y="104" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="700" fill="#1a1a1a">同一起点，同样 22 步</text>
+<line x1="670" y1="132" x2="708" y2="132" stroke="#cc0000" stroke-width="2.5"/>
+<text x="718" y="136" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a">梯度下降 SGD（lr = 0.195）</text>
+<text x="718" y="154" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">陡方向来回弹、平方向挪不动，</text>
+<text x="718" y="170" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">全程折线，收敛最慢</text>
+<line x1="670" y1="204" x2="708" y2="204" stroke="#d79b00" stroke-width="2.5"/>
+<text x="718" y="208" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a">+ 动量（β = 0.9）</text>
+<text x="718" y="226" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">颠簸被平均、速度持续累积，</text>
+<text x="718" y="242" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">加速冲向谷底，会过冲再回摆</text>
+<line x1="670" y1="276" x2="708" y2="276" stroke="#2d7dd2" stroke-width="2.5"/>
+<text x="718" y="280" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#1a1a1a">Adam（β₁ = 0.9，β₂ = 0.95）</text>
+<text x="718" y="298" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">每参步长按梯度幅度自适应，</text>
+<text x="718" y="314" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">近乎直线、步幅均匀地落进谷底</text>
+<rect x="660" y="340" width="330" height="112" rx="6" fill="#f0f6fb" stroke="#6c8ebf" stroke-width="1.2"/>
+<text x="676" y="364" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#1a1a1a"><tspan font-weight="700">为什么值得这些机制？</tspan></text>
+<text x="676" y="384" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">真实 LLM 的损失面比这更扭曲（不同参数</text>
+<text x="676" y="402" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">方向的尺度差几个数量级），SGD 裸奔的震</text>
+<text x="676" y="420" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">荡与慢速被指数放大——动量与自适应</text>
+<text x="676" y="438" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" fill="#555555">不是可选项，是必需品。</text>
+
+<!-- 底注 -->
+<text x="30" y="502" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#1a1a1a"><tspan font-weight="700">读这张图：</tspan>峡谷是故意构造的（y 方向陡 10 倍）。SGD 折线、动量冲过头再回摆、Adam 步幅均匀——三条轨迹是三种更新规则的「性格画像」。</text>
+<text x="30" y="524" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="11" fill="#555555">步长设置：SGD 单步 lr 0.195（贴着发散边缘）；动量 lr 0.02、β = 0.9（等效约 0.2）；Adam lr 0.4。每个数字都能用文中公式逐步复算。</text>
+</svg>

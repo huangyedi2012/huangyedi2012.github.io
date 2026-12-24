@@ -2,8 +2,8 @@
 slug: /google
 sidebar_position: 1
 title: Google：Gemini 系列
-description: Gemini 系列更新路径：1M 上下文先河、原生多模态、Gemini 3 登顶、2026 年 Flash 车轮战（3.5→3.8 每月一发）与 Gemini 4 元素命名，每次更新补了什么
-keywords: [Gemini, Gemini 3 Pro, Gemini 3.8 Flash, Gemini 4 Argon, Deep Think, thinking_level, 原生多模态, Antigravity, Google DeepMind]
+description: Gemini 系列更新路径：1M 上下文先河、原生多模态、Gemini 3 登顶、2026 年 Flash 车轮战（3.5→3.8 每月一发）与 Gemini 4 元素命名，每次更新补了什么；附 Gemma 开源线时间线（1→4）
+keywords: [Gemini, Gemini 3 Pro, Gemini 3.8 Flash, Gemini 4 Argon, Deep Think, thinking_level, 原生多模态, Antigravity, Google DeepMind, Gemma, 开源模型]
 ---
 
 # Google：Gemini 系列
@@ -56,6 +56,20 @@ Gemini 4 放弃数字点版本，改用**惰性气体/元素命名**：Argon（�
 ## 同代位置
 
 Gemini 4 Argon / Carbon 与 GPT-6 Astra、Claude Fable 5.x 同处第一梯队，在 AIME、LiveCodeBench 等推理类榜单上保持领先身位；消费端触达无人能及。横向对比见[总览](/models/)。
+
+## 开源线：Gemma 家族时间线
+
+Google 与其他闭源厂商最大的不同：Gemini 之外一直养着一条开源线。分工一句话——**Gemini 负责前沿验证，Gemma 负责把验证过的配方蒸馏成小权重开源出去**，对标 Llama / Qwen，是 2026 年最热门的微调底座之一（许可为 **Gemma 条款**，非 Apache，商用需自行核对）。Gemma 的演进比 Gemini 简单，一张表讲完：
+
+| 版本 | 时间 | 关键点 |
+| --- | --- | --- |
+| Gemma 1 | 2024-02 | 2B/7B 开源首代，验证"Gemini 研究下放"这条路；随后衍生 CodeGemma 等垂直变体 |
+| Gemma 1.1 | 2024-04 | 同架构，指令遵循迭代 |
+| **Gemma 2** | 2024-06 | 9B/27B（后补 2B）：**交错注意力**（滑窗 + 全局）与 **logit softcap** 首次登场，蒸馏自更大的教师模型——这两个签名一直活到 Gemma 4；架构细节见[专篇](/models/google/gemma2-gemini15) |
+| Gemma 3 | 2025-03 | 1B/4B/12B/27B：上下文拉到 128K，**注意力比例推向 5:1、滑窗收窄至 1,024**（"全局层是瓶颈，少数就够"的论证出自这代报告），视觉编码器进同一条序列（原生多模态首次下放到开源档）；端侧变体 3n（2025-05）首创 E2B/E4B"有效参数"命名，沿用至今 |
+| **Gemma 4** | 2026-07 | E2B/E4B/12B/**26B-A4B（稀疏）**/**31B（稠密旗舰）**：混合注意力推到"50 层滑窗 + 10 层全局"，softcap 原样保留；架构细节见[专篇](/models/gemma-4-31b) |
+
+两条线之间的传送带是**蒸馏**：Gemini 在前沿验证能力（1M 上下文、原生多模态、thinking 分档），Gemma 把验证过的部件装进小模型开源。这也是为什么 Gemma 不需要单独的演进长文——它的每一步都跟着 Gemini 的前沿走，本页的 Gemini 时间线加上两篇架构专篇已经把它覆盖。
 
 ## 原文
 

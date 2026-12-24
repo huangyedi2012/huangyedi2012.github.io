@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 478" role="img" aria-label="FSDP 执行时序与两代分片表示：左侧为一个 wrap 单元的生命周期——AllGather 收齐本单元完整参数、前向计算并释放非本地分片、反向（参数再次 AllGather）、ReduceScatter 把梯度归约成本地 shard、优化器只更新本地 1/N，每个单元重复此循环，下一单元的 AllGather 与当前单元反向重叠；右上为 FSDP1 的表示——单元内参数拼平成 FlatParameter、补零凑整除后均匀切成 4 份，AllGather 一次搬整个 flat buffer；右下为 FSDP2 的表示——每个参数是 DTensor、沿 dim-0 均匀切成 4 份，无拼平无补零，dim-0 过小的参数自动按复制处理；HSDP 为节点内复制加节点间分片。">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">FSDP 的执行时序与两代分片表示</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">左：一个 wrap 单元的生命周期——通信与计算交错；右：FSDP1 拼平 FlatParameter vs FSDP2 逐参数 DTensor</text>
+
+<!-- Panel A: lifecycle -->
+<rect x="24" y="78" width="440" height="380" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="40" y="104" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3b82f6">一个 wrap 单元的生命周期</text>
+
+<rect x="60" y="118" width="340" height="40" rx="5" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="230" y="134" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">① AllGather 参数</text>
+<text x="230" y="150" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">收齐本单元完整权重（通信 ≈ 单元参数量）</text>
+<line x1="230" y1="158" x2="230" y2="168" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="60" y="172" width="340" height="40" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="230" y="188" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">② 前向计算</text>
+<text x="230" y="204" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">参数用完立刻释放</text>
+<line x1="230" y1="212" x2="230" y2="222" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="60" y="226" width="340" height="40" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="230" y="242" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">③ 反向计算</text>
+<text x="230" y="258" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">参数再次 AllGather（按执行序预取）</text>
+<line x1="230" y1="266" x2="230" y2="276" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="60" y="280" width="340" height="40" rx="5" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<text x="230" y="296" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">④ ReduceScatter 梯度</text>
+<text x="230" y="312" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">归约成本地 shard（通信 ≈ 梯度量）</text>
+<line x1="230" y1="320" x2="230" y2="330" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="60" y="334" width="340" height="40" rx="5" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="230" y="350" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">⑤ 优化器 step</text>
+<text x="230" y="366" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">只更新本地 1/N shard</text>
+<line x1="230" y1="374" x2="230" y2="384" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+
+<rect x="60" y="388" width="340" height="40" rx="5" fill="#ffffff" stroke="#8a94a3" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="230" y="404" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">…每个单元重复 ①–④</text>
+<text x="230" y="420" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9" fill="#555555" text-anchor="middle">下一单元的 AllGather 与本单元反向重叠</text>
+<text x="40" y="444" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777">预取：下一个单元的 AllGather 与当前单元的反向计算并行</text>
+
+<!-- Panel B: FSDP1 vs FSDP2 -->
+<rect x="484" y="78" width="492" height="380" rx="10" fill="#fbfcfd" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="500" y="104" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="700" fill="#3b82f6">参数怎么存：FSDP1 vs FSDP2</text>
+
+<text x="500" y="128" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a">FSDP1：单元内拼平成 FlatParameter</text>
+<rect x="500" y="140" width="112" height="34" fill="#dae8fc" stroke="#6c8ebf"/>
+<rect x="612" y="140" width="112" height="34" fill="#d5e8d4" stroke="#82b366"/>
+<rect x="724" y="140" width="112" height="34" fill="#ffe6cc" stroke="#d79b00"/>
+<rect x="836" y="140" width="104" height="34" fill="#e1d5e7" stroke="#9673a6"/>
+<rect x="940" y="140" width="20" height="34" fill="#f1f3f5" stroke="#e3e7eb"/>
+<text x="556" y="161" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">shard 0</text>
+<text x="668" y="161" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">shard 1</text>
+<text x="780" y="161" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">shard 2</text>
+<text x="888" y="161" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">shard 3</text>
+<text x="500" y="192" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">补零凑整除 → 每卡拿到等大的一份；AllGather 一次搬整个 flat buffer</text>
+
+<text x="500" y="224" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1a1a1a">FSDP2：逐参数 DTensor（沿 dim-0 切 N 份）</text>
+<text x="524" y="252" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#555555" text-anchor="end">W<tspan font-size="7.5" dy="2">q</tspan></text>
+<rect x="530" y="236" width="107.5" height="24" fill="#dae8fc" stroke="#6c8ebf"/><rect x="637.5" y="236" width="107.5" height="24" fill="#d5e8d4" stroke="#82b366"/><rect x="745" y="236" width="107.5" height="24" fill="#ffe6cc" stroke="#d79b00"/><rect x="852.5" y="236" width="107.5" height="24" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="524" y="284" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#555555" text-anchor="end">W<tspan font-size="7.5" dy="2">k</tspan></text>
+<rect x="530" y="268" width="107.5" height="24" fill="#dae8fc" stroke="#6c8ebf"/><rect x="637.5" y="268" width="107.5" height="24" fill="#d5e8d4" stroke="#82b366"/><rect x="745" y="268" width="107.5" height="24" fill="#ffe6cc" stroke="#d79b00"/><rect x="852.5" y="268" width="107.5" height="24" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="524" y="316" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#555555" text-anchor="end">W<tspan font-size="7.5" dy="2" font-style="normal">ffn1</tspan></text>
+<rect x="530" y="300" width="107.5" height="24" fill="#dae8fc" stroke="#6c8ebf"/><rect x="637.5" y="300" width="107.5" height="24" fill="#d5e8d4" stroke="#82b366"/><rect x="745" y="300" width="107.5" height="24" fill="#ffe6cc" stroke="#d79b00"/><rect x="852.5" y="300" width="107.5" height="24" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="524" y="348" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#555555" text-anchor="end">W<tspan font-size="7.5" dy="2" font-style="normal">ffn2</tspan></text>
+<rect x="530" y="332" width="107.5" height="24" fill="#dae8fc" stroke="#6c8ebf"/><rect x="637.5" y="332" width="107.5" height="24" fill="#d5e8d4" stroke="#82b366"/><rect x="745" y="332" width="107.5" height="24" fill="#ffe6cc" stroke="#d79b00"/><rect x="852.5" y="332" width="107.5" height="24" fill="#e1d5e7" stroke="#9673a6"/>
+<text x="500" y="374" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#555555">每个参数独立 AllGather；无拼平、无补零；dim-0 过小的参数自动复制</text>
+
+<text x="500" y="402" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555"><tspan font-weight="700" fill="#1a1a1a">HSDP：</tspan><tspan>节点内复制 + 节点间分片（FSDP1：HYBRID_SHARD；FSDP2：2D DeviceMesh）</tspan></text>
+<rect x="500" y="418" width="14" height="14" rx="3" fill="#dae8fc" stroke="#6c8ebf"/><text x="520" y="429" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#333333">shard 0</text>
+<rect x="586" y="418" width="14" height="14" rx="3" fill="#d5e8d4" stroke="#82b366"/><text x="606" y="429" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#333333">shard 1</text>
+<rect x="672" y="418" width="14" height="14" rx="3" fill="#ffe6cc" stroke="#d79b00"/><text x="692" y="429" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#333333">shard 2</text>
+<rect x="758" y="418" width="14" height="14" rx="3" fill="#e1d5e7" stroke="#9673a6"/><text x="778" y="429" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10" fill="#333333">shard 3</text>
+
+<text x="30" y="466" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">两代通信语义相同：Full shard = 逐单元 / 逐参数 AllGather 权重 + ReduceScatter 梯度</text>
+</svg>

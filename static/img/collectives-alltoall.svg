@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 366" role="img" aria-label="AllToAll 数字示例（N=4）：操作前每卡的缓冲里是 4 个 token 及其目标专家所在卡——GPU0 为 [a→0, b→1, c→2, d→3]，GPU1 为 [e→0, f→1, g→2, h→3]，GPU2 为 [i→0, j→1, k→2, l→3]，GPU3 为 [m→0, n→1, o→2, p→3]；按目的地重排后 GPU0 收到 [a, e, i, m]，GPU1 收到 [b, f, j, n]，GPU2 收到 [c, g, k, o]，GPU3 收到 [d, h, l, p]；每卡收发约 V，每层两次 dispatch / combine。用于 MoE 专家并行的 token 路由">
+<defs>
+<marker id="ah" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="10" refX="10" refY="5" orient="auto"><path d="M0,0 L11,5 L0,10 z" fill="#555555"/></marker>
+</defs>
+<text x="30" y="32" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#1a1a1a">AllToAll：按目的地重排</text>
+<text x="30" y="54" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#555555">N = 4 · 每卡收发 ≈ V —— EP：token 路由到专家所在的卡</text>
+<text x="30" y="88" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777">操作前</text>
+<rect x="124" y="96" width="170" height="56" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="209" y="116" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 0</text>
+<text x="209" y="139" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">a→0 b→1 c→2 d→3</text>
+<line x1="209" y1="158" x2="209" y2="206" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="318" y="96" width="170" height="56" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="403" y="116" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 1</text>
+<text x="403" y="139" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">e→0 f→1 g→2 h→3</text>
+<line x1="403" y1="158" x2="403" y2="206" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="512" y="96" width="170" height="56" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="597" y="116" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 2</text>
+<text x="597" y="139" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">i→0 j→1 k→2 l→3</text>
+<line x1="597" y1="158" x2="597" y2="206" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="706" y="96" width="170" height="56" rx="6" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1.5"/>
+<text x="791" y="116" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 3</text>
+<text x="791" y="139" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">m→0 n→1 o→2 p→3</text>
+<line x1="791" y1="158" x2="791" y2="206" stroke="#555555" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="500" y="178" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="700" fill="#1a1a1a">把每段发到它的目标卡</text>
+<text x="30" y="206" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" fill="#777777">操作后</text>
+<rect x="124" y="214" width="170" height="56" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="209" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 0</text>
+<text x="209" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">a, e, i, m</text>
+<rect x="318" y="214" width="170" height="56" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="403" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 1</text>
+<text x="403" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">b, f, j, n</text>
+<rect x="512" y="214" width="170" height="56" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="597" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 2</text>
+<text x="597" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">c, g, k, o</text>
+<rect x="706" y="214" width="170" height="56" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<text x="791" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="9.5" font-weight="700" fill="#777777" text-anchor="middle">GPU 3</text>
+<text x="791" y="257" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="8.5" font-weight="700" fill="#1a1a1a" text-anchor="middle">d, h, l, p</text>
+<text x="30" y="302" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">每卡收发 ≈ V——每层两次：dispatch / combine</text>
+<text x="30" y="324" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" fill="#555555">→k 表示这段发给 GPU k（专家 k 所在卡）</text>
+</svg>
