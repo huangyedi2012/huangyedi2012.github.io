@@ -13,6 +13,7 @@ description: 预训练、梯度与优化器、分布式训练、微调与对齐�
 - **梯度与优化器**：[反向传播与梯度](./gradient-optimizer/backpropagation.md)、[优化器](./gradient-optimizer/optimizers.md)、[学习率调度与 warmup](./gradient-optimizer/lr-schedule.md)——训练循环的地基
 - **分布式训练**：[分布式训练综述](./distributed-training/overview.md)——显存与算力两笔账、DP / TP / PP / SP·CP / EP 与工程实践
 - **微调与对齐**：SFT、RLHF、DPO、GRPO 与参数高效微调
+- **训练框架**：[训练框架综述](./training-frameworks/overview.md)——ms-swift 上手，Megatron-LM / DeepSpeed / verl 选型（🚧 持续补充）
 - **损失函数**：交叉熵、标签平滑、Brier、Focal、Ranked Probability Score、KL 辅助损失与温度校准
 
 ## 梯度与优化器专题
@@ -40,6 +41,12 @@ description: 预训练、梯度与优化器、分布式训练、微调与对齐�
 - [DPO 及变体](./fine-tuning/dpo.md)：两步推导、β 的作用、IPO/KTO/ORPO/SimPO
 - [GRPO 与可验证奖励](./fine-tuning/grpo.md)：组内相对优势替掉价值模型、RLVR、DeepSeek-R1 的启示
 - [参数高效微调](./fine-tuning/peft.md)：LoRA 低秩假设与超参、QLoRA 4-bit NF4、LoRA vs 全参
+
+## 训练框架专题
+
+- [训练框架综述](./training-frameworks/overview.md)：一张分层地图——并行引擎 / 全流程框架 / RL 框架 / 组件库各管哪一层，以及怎么选
+- [ms-swift：把微调流水线装进一条命令](./training-frameworks/ms-swift.md)：魔搭官方的一站式微调 / 对齐 / 部署框架——五分钟 LoRA 上手、命令速查、v4 与 v5 的关系
+- Megatron-LM、DeepSpeed、verl：🚧 计划中
 
 ## 损失函数专题
 

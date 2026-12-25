@@ -36,6 +36,7 @@ keywords: [后训练, post-training, SFT, RLHF, PPO, DPO, GRPO, RLVR, 奖励模�
 3. **[DPO 及变体](./dpo.md)**——两步推导、β 的作用、IPO/KTO/ORPO/SimPO、与 PPO 对比
 4. **[GRPO 与可验证奖励](./grpo.md)**——组内相对优势替掉价值模型、RLVR 的奖励构成、DeepSeek-R1 的启示
 5. **[参数高效微调](./peft.md)**——LoRA 公式与超参、QLoRA 的 4-bit NF4、LoRA vs 全参怎么选
+6. **[ms-swift 训练框架](../training-frameworks/ms-swift.md)**——把上面的方法落到命令行：一条数据流穿到底、五分钟 LoRA 微调上手、命令速查、v4 / v5 对照与框架选型
 
 一段话串起来：**SFT 用人类示范教"怎么说话"；RLHF 用人类偏好教"说什么更好"，经典实现是奖励模型 + PPO；DPO 发现偏好信号可以直接改写进策略的损失里，不用训 RM 也不用在线采样；GRPO 把奖励换成可验证的规则（答案对不对、测试过不过），用组内相对优势替掉价值模型。所有这些都可以全参训练，也可以挂 LoRA 只训增量。**
 

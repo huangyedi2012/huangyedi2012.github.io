@@ -10,7 +10,7 @@
 .
 ├── docs-llm-basics/           # 主题一：LLM 基础 → /llm-basics（Transformer、Scaling Law…）
 ├── docs-models/               # 主题二：基座模型 → /models（Gemma 4、Qwen3.8 架构解读）
-├── docs-llm-training/         # 主题三：LLM 训练 → /llm-training（预训练、梯度与优化器、分布式训练、微调与对齐、损失函数）
+├── docs-llm-training/         # 主题三：LLM 训练 → /llm-training（预训练、梯度与优化器、分布式训练、微调与对齐、训练框架、损失函数）
 ├── docs-llm-inference/        # 主题四：LLM 推理 → /llm-inference（解码策略、KV Cache…）
 ├── docs-agents/               # 主题五：Agent 开发 → /agents（工具调用、MCP…）
 ├── docs-jev/                  # 主题六：Jev 模型 → /jev（Jev 是什么、用法、RLCD 训练原理与开源复现）

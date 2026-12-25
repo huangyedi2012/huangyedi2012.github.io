@@ -105,13 +105,46 @@ $$
 
 ## 进阶：序列并行 SP 与上下文并行 CP
 
+TP 把权重和矩阵乘切干净了，但沿序列维还埋着两笔账：**激活里的重复劳动**（SP 解决）和 **attention 自己随 $s$ 增长的账单**（CP 解决）。两者都切序列，但切的位置完全不同。
+
 ### 序列并行（SP，Megatron 版）
 
-TP 有一处浪费：LayerNorm、dropout、残差这些**逐 token 操作**在每张卡上重复算、重复存（每卡都要一份完整序列的激活）。Megatron 的序列并行把这些区域沿序列维切成 TP 份，省下这部分激活；同时把行并行前的 AllReduce 换成 ReduceScatter + AllGather（字节数不变），激活显存再除以 TP。长序列训练基本必开。
+TP 有一处浪费：LayerNorm、dropout、残差这些**逐 token 操作**没有权重矩阵可切，TP 下每张卡都对**完整序列**重复算、重复存——$(s, h)$ 的激活在一层里出现好几次，全是冗余。
+
+Megatron 的做法：把这些算子所在的区域沿**序列维**切成 TP 份，每卡只持 $s/N$ 个 token 的激活（$(s, h) \to (s/N, h)$）。和 TP 衔接靠两个集体通信换向：
+
+- **进矩阵区前 AllGather**：把序列分片拼回完整的 $(s, h)$，各卡才有全部 token 去算自己那几个头的矩阵乘；
+- **行并行出来后 ReduceScatter**（顶替原地的 AllReduce）：把部分和**边归约边按序列切开**，各卡拿回自己的 $(s/N, h)$ 分片，回到 SP 区域接着算 LN / 残差 / dropout；
+- AllReduce 本来就等价于 ReduceScatter + AllGather，所以**总通信字节数一分不涨**，逐 token 区域的激活显存直接 ÷ TP。反向同样镜像一遍。
+
+注意：SP 度就是 TP 度（同一个组、同一个 N）；它省的是**非矩阵区域**，矩阵区域的激活靠 TP 自身的切分加重算。另外别和 DeepSpeed 文档里的 "sequence parallelism" 混淆——那说的是 Ulysses（见下），不是这个。长序列训练基本必开：通信零开销，纯赚显存。
 
 ### 上下文并行（CP）/ Ring Attention
 
-序列再长到 128K 以上，需要把序列本身分给多张卡：每张卡持一段 Q/K/V，KV 沿环轮转，用在线 softmax 把各段算出的部分注意力合起来——Ring Attention / FlashAttention 变体。Attention 的 $O(s^2)$ 计算按 CP 切分，显存按 $1/\text{CP}$ 降；通信是环上点对点、量级与序列长成正比（DeepSpeed-Ulysses 则用 AllToAll 在"序列切分"和"头切分"两种布局间转换）。Llama 3 训练 128K 长上下文阶段就是在 3D 并行上叠了 CP。
+SP 再省，attention 自己的账单还随 $s$ 飞涨：计算 $O(s^2)$、KV 激活 $\propto s$，128K 长度下单卡放不下也算不动。CP 干脆把**序列本身**再切 CP 份：每卡只持 $s/\text{CP}$ 个 token 的 Q/K/V，注意力由 CP 组协作完成。
+
+Ring Attention 的机制：
+
+- 每卡先拿**本地 KV** 算本地 Q；然后把 K/V **沿环轮转**——每步把手里的 KV 发给下家、收上家的，转 CP−1 步后每张卡见过了全部 KV；
+- softmax 要对**全部 key** 求 max 和归一化分母，但每步只见一段——用**在线 softmax**（FlashAttention 同款）：维护运行中的 max 和分母，新段落进来先更新统计量、必要时重缩放已积累的结果，最后统一归一化；
+- 环上点对点通信与分块矩阵乘**重叠**进行，P2P 延迟藏进计算里。
+
+账本：注意力计算、KV 激活 ÷ CP；通信是每卡轮转自己的 KV，总量约 $2\,b\,s\,h \times \frac{\text{CP}-1}{\text{CP}}$，点对点、可被计算掩盖——所以 CP 对互联的要求远低于 TP（后者是每层都来的同步 AllReduce），**可以跨节点开**。因果 mask 还有个坑：越靠后的 token 要看的 key 越多，朴素环分配负载不均，实际用 zigzag / 均衡切分解决（每卡拿两段不连续的 token）。
+
+两条流派：
+
+- **Ring**（如上）：纯 P2P，对头数没有要求，GQA 友好；
+- **DeepSpeed-Ulysses**：每卡持 $s/\text{CP}$ 序列 × 全部头，进 attention 前 **AllToAll** 转成"完整序列 × $h/\text{CP}$ 个头"（等于在头维做 TP 式切分），算完再 AllToAll 回来。用的是优化好的 AllToAll 原语，但**头数要能被 CP 整除**——GQA 的约束又回来了，跨节点 all-to-all 也更容易拥塞。
+
+Megatron 里 CP 通常和 SP 一起开：SP 区域的序列切分倍数变成 **TP × CP**。Llama 3 的 128K 长上下文阶段就是在 TP / PP / DP 之上叠了 CP（所谓 4D 并行）。
+
+| | 序列并行 SP | 上下文并行 CP |
+| --- | --- | --- |
+| 切的位置 | 非矩阵区域（LN / dropout / 残差） | 注意力核心（Q/K/V 沿序列切） |
+| 序列切分倍数 | TP | CP（叠加后 SP 区域按 TP×CP 切） |
+| 通信 | AllGather + ReduceScatter，字节不变 | 环上 P2P 轮转 KV，可被计算掩盖 |
+| 解决什么 | 逐 token 激活的冗余显存 | $O(s^2)$ 计算 + KV 显存 ÷ CP |
+| 什么时候开 | 长序列训练基本必开 | 128K+ 超长上下文 |
 
 ## 小结
 
