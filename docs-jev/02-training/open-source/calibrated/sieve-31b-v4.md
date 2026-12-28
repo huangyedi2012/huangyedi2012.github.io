@@ -152,21 +152,23 @@ $$
 
 **数据**：
 
-- 训练集 **1,012,882 条记录 / 1,307,608 个问题**，两个 seed 读同一个文件；文件另有 205,487 题附带**预先算好并缓存进文件的基座模型预测**（cached base-model targets，可作软标签/蒸馏目标；这里的“缓存”不是推理时的 KV cache），但 Stage 1 把这些预测的损失权重设为 0，实际只用金标训练；
-- Stage 1 校准 split：10,720 条记录 / 16,120 题（`temp_fit.jsonl`，用途标注为“仅校准 Stage 1 权重”，不参与训练或参数更新，也不是最终发布温度的拟合集）；held-out `ckpt_dev`：11,041 条 / 16,509 题；训练监控取其中一个 6,000 题样本（每个 run 单独抽，不用于选权重）；
+- **训练集** `train.jsonl`：**1,012,882 条记录 / 1,307,608 个问题**，两个 seed 读同一个文件，用于梯度更新（1 epoch、7,914 步）；文件另有 205,487 题附带**预先算好并缓存进文件的基座模型预测**（cached base-model targets，可作软标签/蒸馏目标；这里的“缓存”不是推理时的 KV cache），但 Stage 1 把这些预测的损失权重设为 0，实际只用金标训练；
+- **校准集** `temp_fit.jsonl`：10,720 条记录 / 16,120 题，用途标注为“仅校准 Stage 1 权重”（calibration of the stage-1 weights only）；`train.log` 启动行也写明 `temperature: all 10,720 calibration records`，说明它是给 **Stage 1 权重拟合温度**（概率校准）的数据，不参与训练或梯度更新；它不是最终发布温度的拟合集（发布温度在 Stage 2 合并权重上用 Stage 2 的 15,972 题校准集拟合）。公开材料未公布 Stage 1 温度的具体数值、是只拟合全局温度还是分类温度，也未说明该温度在流程中的进一步用途；
+- **held-out 监控集** `ckpt_dev.jsonl`：11,041 条记录 / 16,509 题，用途标注为训练期间的 held-out 监控（a 6,000-question sample, drawn separately for each run），查看泛化表现、不用于选权重；例如两个 run 在最终第 7,914 步、单序、$T=1$ 时的 6,000 题样本：seed 0 为 acc 0.9203 / NLL 0.2045，seed 1 为 acc 0.9158 / NLL 0.2097（`train.log` 中虽出现 `checkpoint selection: ckpt_dev.jsonl only` 字样，但每一步都标注 monitor only / no weights kept，快照固定在预设步数，最终 21 个候选是在内部测试集上比较的）；
+- **选权另有内部测试集**：Stage 1 的 21 个候选（50% / 100% 检查点与基座混合等）是在内部测试集上挑选的，不在这三份 split 里；Decision Index benchmark 从未用于选权；
 - 一条记录的所有问题按注意力规则共用一次 state 前向，以 ≤16,384 token 为包打包；**超长记录丢弃、绝不截断**（实际 0 条被丢）。
 
-**数据增强**（`training_config.json` 给出的概率）：
+**数据增强**（`training_config.json` 给出的触发概率；这是训练时随机施加增广的概率，不是模型输出的概率，具体按题还是按记录抽样未公开）：
 
-| 增强 | 概率 / 规则 |
-| --- | --- |
-| Choice 选项置换 | 恒定（每题重排） |
-| "None of the above" 作为正确答案 | 0.03 |
-| "None of the above" 作为错误选项 | 0.12 |
-| 无关干扰项 | 0.15 |
-| "None of the above" 最小对 | 0.10 |
+| 增强 | 概率 / 规则 | 作用 |
+| --- | --- | --- |
+| Choice 选项置换 | 恒定（每题重排） | 打乱选项标签位置，削弱模型对 A/B/C 位置的偏好，逼它按选项内容匹配；serving 端再用两序读法平均抵消残余位置偏好 |
+| "None of the above" 作为正确答案 | 0.03 | 教模型在没有合适选项时敢于选 “以上皆非”，避免永远强选一个内容选项 |
+| "None of the above" 作为错误选项 | 0.12 | 教模型在已有正确内容选项时不要过度倾向 “以上皆非”，平衡“该弃权”和“误弃权” |
+| 无关干扰项 | 0.15 | 加入无关选项作干扰，训练模型忽略不相关选项，适应更多选项数，减少被选项数量或无关措辞带偏 |
+| "None of the above" 最小对 | 0.10 | 用只差一点的成对样本（是否含 “以上皆非”/它是否正确）强化细粒度辨别，而不是靠是否出现某个选项做捷径 |
 
-增强只改选项的呈现方式（置换、插入/移除 none 与干扰项），目的都是逼模型按证据匹配选项，而不是靠位置或措辞捷径。公开数据集**绝不使用其 test/validation split**，训练文件 SHA-256 记录在 `training_config.json` 与 `provenance.json`。
+这些增强只改选项的呈现方式（置换、插入/移除 none 与干扰项），不改变 state 和问题本身；共同目的是让 letter readout 按证据匹配选项，而不是靠位置、选项数量或措辞捷径，同时覆盖 serving 中不同的选项数桶与 `choice` / `noul` 题型。`training_config.json` 只在 Stage 1 下给出增强配置，Stage 2 是否沿用同样的增强未公开说明；最小对的具体构造以及各增强是否互斥也未说明。公开数据集**绝不使用其 test/validation split**，训练文件 SHA-256 记录在 `training_config.json` 与 `provenance.json`。
 
 **优化与工程**：
 
@@ -221,9 +223,10 @@ $$
 | 和弦质量 | 500 |
 | **合计** | **5,580（14.5%）** |
 
-- 其余约 32,820 条 replay Stage 1 训练数据，避免定向新数据冲掉原有能力；
+- 其余约 32,820 条 replay Stage 1 训练数据（占实跑约 85.5%），用于避免定向新数据冲掉原有能力；
 - 其中 1,600 条 replay 记录另带一项 **0.2 权重**的蒸馏项，对齐基座模型与 Stage 1 权重预先算好的预测（cached predictions，软目标）；公开材料没有说明两方预测是取平均、分别成项还是其他合成方式；
 - **技能选择**：从对 Stage 1 权重逐 benchmark 的复查中选出（复查包含公开 Decision Index 0.3 套件），但**没有用任何 Decision Index 测试题训练**。
+- **来源与公开性**：模型卡只笼统说明总来源是“公开数据集（从不使用其 test/validation split）和生成的决策记录”；5 项新数据给出主题/部分数据集名与条数，但未逐一给出具体文件、构造或生成方法。`training_config.json` 标注 `training_data.published: false`：Stage 2 的 `train.jsonl`、`temp_fit.jsonl`（10,634 条 / 15,972 题）与 `ckpt_dev.jsonl`（10,971 条 / 16,379 题）均不随模型发布提供，只公布 SHA-256、记录数与用途；这些 split 的底层来源构成与相互重叠关系也未公开说明。
 
 **优化与耗时**：
 
