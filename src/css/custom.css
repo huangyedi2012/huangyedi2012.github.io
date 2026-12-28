@@ -280,6 +280,12 @@ article table {
 }
 
 /* ========== 代码块：始终深色 ========== */
+.markdown code,
+.theme-code-block,
+.theme-code-block code {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
 .theme-code-block {
   border-radius: 0.9rem !important;
   border: 1px solid rgba(var(--site-primary-rgb), 0.22);

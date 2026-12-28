@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 780" role="img" aria-label="Perplexity Decider v1.3 架构：一个 state 加一组 typed questions，每题一个分支以 fim_suffix 标记结尾；separate 模式每题一条独立序列、isolated 模式整请求一条序列且 state 只编码一次；Qwen3.8-27B 骨干（full-attention 层双向、线性注意力保持因果）在每个 marker 处取隐状态，经 255 行独立 readout 打分，题内除温 softmax 输出概率；flash 版为 Qwen3.5-4B，从 27B 蒸馏。零文本解码。">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#555555"/>
+</marker>
+</defs>
+<g font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+<text x="26" y="34" font-size="18" font-weight="700" fill="#1a1a1a">Perplexity Decider v1.3：Qwen3.8-27B 全参微调 + 255 行 readout，每题 marker 处读出</text>
+<text x="26" y="54" font-size="12" fill="#555555">零文本解码 · full-attention 层双向、线性注意力保持因果 · held-out 单一温度校准 · flash 版（Qwen3.5-4B）从 27B 蒸馏</text>
+
+<!-- band 1: input -->
+<rect x="24" y="68" width="952" height="132" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="90" r="12" fill="#3b82f6"/>
+<text x="46" y="94.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="66" y="95" font-size="13.5" font-weight="700" fill="#1a1a1a">输入：一个 state + 一组 typed questions（choice / noul / score / locate）</text>
+
+<rect x="40" y="112" width="272" height="84" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="131" font-size="11.5" font-weight="700" fill="#1a1a1a">State（str / JSON / 图片）</text>
+<text x="52" y="149" font-size="10.5" fill="#555555">非字符串输入序列化为 JSON</text>
+<text x="52" y="165" font-size="10.5" fill="#555555">图片置于文本前，每题都可见</text>
+<text x="52" y="181" font-size="10.5" fill="#555555">每张 ≤1.6 MP ≈ 1,600 序列位置</text>
+
+<rect x="324" y="112" width="300" height="84" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="336" y="131" font-size="11.5" font-weight="700" fill="#1a1a1a">Questions（1..M，typed）</text>
+<text x="336" y="149" font-size="10.5" fill="#555555">choice：1–255 选项，答案码 A、B、…</text>
+<text x="336" y="165" font-size="10.5" fill="#555555">noul：P(true)；score：2–255 档</text>
+<text x="336" y="181" font-size="10.5" fill="#555555">locate（v1.3 新增）：逐字 span 抽取</text>
+
+<rect x="636" y="112" width="324" height="84" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="648" y="131" font-size="11.5" font-weight="700" fill="#1a1a1a">每题一个分支的序列元素</text>
+<text x="648" y="149" font-size="10.5" fill="#555555">问题文本（instructions + criteria）</text>
+<text x="648" y="165" font-size="10.5" fill="#555555">结尾读出标记 &lt;|fim_suffix|&gt;</text>
+<text x="648" y="181" font-size="10.5" fill="#555555">题间分隔 &lt;|fim_middle|&gt；特殊 token 被中和</text>
+
+<line x1="500" y1="200" x2="500" y2="214" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 2: modes -->
+<rect x="24" y="216" width="952" height="124" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="238" r="12" fill="#3b82f6"/>
+<text x="46" y="242.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="66" y="243" font-size="13.5" font-weight="700" fill="#1a1a1a">decision 问题的两种前向模式</text>
+
+<rect x="40" y="260" width="460" height="72" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="278" font-size="11.5" font-weight="700" fill="#1a1a1a">separate（默认 · 官方评测口径）</text>
+<text x="52" y="296" font-size="10.5" fill="#555555">每题一条序列 = state（+图片）+ 该题；题目互不可见</text>
+<text x="52" y="312" font-size="10.5" fill="#555555">增删、重排其他题不影响本题答案（可组合）</text>
+
+<rect x="512" y="260" width="448" height="72" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="524" y="278" font-size="11.5" font-weight="700" fill="#1a1a1a">isolated（训练时布局）</text>
+<text x="524" y="296" font-size="10.5" fill="#555555">整个请求一条序列，state 只编码一次</text>
+<text x="524" y="312" font-size="10.5" fill="#555555">state 也读题目：1.5–2.2% top 答案与 separate 不同</text>
+
+<line x1="500" y1="340" x2="500" y2="354" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 3: backbone -->
+<rect x="24" y="356" width="952" height="130" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="378" r="12" fill="#3b82f6"/>
+<text x="46" y="382.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="66" y="383" font-size="13.5" font-weight="700" fill="#1a1a1a">骨干：Qwen3.8-27B（全参微调，≈49 GiB BF16）；flash = Qwen3.5-4B（≈8.5 GiB，蒸馏自 27B）</text>
+
+<rect x="40" y="400" width="452" height="72" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="418" font-size="11.5" font-weight="700" fill="#1a1a1a">full-attention 层：noncausal（双向）</text>
+<text x="52" y="436" font-size="10.5" fill="#555555">state 与题目整段互读；决策打分不需要生成掩码</text>
+<text x="52" y="452" font-size="10.5" fill="#555555">默认 causal 推理无法复现此 checkpoint</text>
+
+<rect x="504" y="400" width="456" height="72" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="516" y="418" font-size="11.5" font-weight="700" fill="#1a1a1a">linear-attention 层：保持因果</text>
+<text x="516" y="436" font-size="10.5" fill="#555555">与 Qwen3.5 / Qwen3.8 hybrid 骨干的分工一致</text>
+<text x="516" y="452" font-size="10.5" fill="#555555">训练序列最长 30,720 token；输入从不截断</text>
+
+<line x1="500" y1="486" x2="500" y2="500" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 4: readout -->
+<rect x="24" y="502" width="952" height="150" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="524" r="12" fill="#3b82f6"/>
+<text x="46" y="528.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="66" y="529" font-size="13.5" font-weight="700" fill="#1a1a1a">读出：每个 &lt;|fim_suffix|&gt; marker 处取末层隐状态 h，经独立决策头打分</text>
+
+<rect x="40" y="546" width="294" height="92" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="564" font-size="11" font-weight="700" fill="#1a1a1a">marker 处读出（非最后 token）</text>
+<text x="52" y="582" font-size="10.5" fill="#555555">一题一个 marker，各取一次 h</text>
+<text x="52" y="598" font-size="10.5" fill="#555555">原始分数 z_k = w_k · h</text>
+<text x="52" y="614" font-size="10.5" fill="#555555">w_k：readout 矩阵第 k 行</text>
+<text x="52" y="630" font-size="10" fill="#777777">用户文本无法伪造 marker</text>
+
+<rect x="346" y="546" width="300" height="92" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="358" y="564" font-size="11" font-weight="700" fill="#1a1a1a">readout.safetensors</text>
+<text x="358" y="582" font-size="10.5" fill="#555555">BF16 [255, hidden] 独立决策头</text>
+<text x="358" y="598" font-size="10.5" fill="#555555">不是全词表 lm_head</text>
+<text x="358" y="614" font-size="10.5" fill="#555555">行 i ↔ token_ids[i] 的词向量</text>
+<text x="358" y="630" font-size="10" fill="#777777">选项码均为单 token</text>
+
+<rect x="658" y="546" width="302" height="92" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="670" y="564" font-size="11" font-weight="700" fill="#1a1a1a">题内 softmax + 单一温度</text>
+<text x="670" y="582" font-size="10.5" fill="#555555">只对本题有效选项码归一</text>
+<text x="670" y="598" font-size="10.5" fill="#555555">p(k) = exp(z_k/T) / Σ_j exp(z_j/T)</text>
+<text x="670" y="614" font-size="10.5" fill="#555555">T 存于 decision_config.json（held-out 拟合）</text>
+<text x="670" y="630" font-size="10" fill="#777777">未用到的码不参与归一</text>
+
+<line x1="500" y1="652" x2="500" y2="666" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 5: output -->
+<rect x="24" y="668" width="952" height="70" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="690" r="12" fill="#3b82f6"/>
+<text x="46" y="694.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="66" y="695" font-size="13" font-weight="700" fill="#1a1a1a">输出：每题一组类型化答案，output_tokens = 0（一次 prefill，无解码）</text>
+
+<rect x="40" y="706" width="224" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="723" font-size="10" fill="#1a1a1a">choice：argmax + 全选项概率</text>
+<rect x="272" y="706" width="224" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="284" y="723" font-size="10" fill="#1a1a1a">noul：P(true)，margin 不饱和</text>
+<rect x="504" y="706" width="224" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="516" y="723" font-size="10" fill="#1a1a1a">score：期望档位 + legend</text>
+<rect x="736" y="706" width="224" height="26" rx="4" fill="#eef4ff" stroke="#bfdbfe" stroke-width="1"/>
+<text x="748" y="723" font-size="10" fill="#1a1a1a">locate：spans（偏移 + 分数）</text>
+
+<text x="26" y="760" font-size="9.5" fill="#777777">依据 perplexity-ai/pplx-decider-v1.3 与 pplx-decider-flash-v1.3 官方模型卡及随包 pplx_decider 源码绘制（2026-11-12 发布，Apache-2.0，权重 gated）；序列布局以默认 separate 模式示意。</text>
+</g>
+</svg>

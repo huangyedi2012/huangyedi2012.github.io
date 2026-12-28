@@ -73,21 +73,39 @@ kudhab 的 readout 同样保留 $30\tanh(x/30)$ 的 softcap（见[蒸馏一章](
 
 ## 损失设计：RLCD
 
-读出头输出的是概率，概率要训得可信才有用：模型不但要选得对，还要说得准——置信度与自身正确率相称，agent 才敢在阈值之上自动执行、在阈值之下转交人。Karpo 的每个候选模型都用 **RLCD**（Reinforcement Learning for Calibrated Decisions，为校准而强化学习）训练，这个词源自 TypeSafe 的发布文章；Karpo 把它落成了具体的配方，也是下文 RSI 循环第 ① 步"训练候选"所用的配方。拆开看，配方有四个部件，外加一个贯穿训练数据的处理：
+读出头输出的是概率，概率要训得可信才有用：模型不但要选得对，还要说得准——置信度与自身正确率相称，agent 才敢在阈值之上自动执行、在阈值之下转交人。Karpo 的每个候选模型都用 **RLCD**（Reinforcement Learning for Calibrated Decisions，为校准而强化学习）训练。
 
-**奖励：对模型完整输出分布的严格恰当评分规则。** 与 log loss、Brier 同族的一类分数（原理见[训练原理](../../training-pipeline.md)）。这类规则的共同性质是：只有报告真实的置信度才能拿最高分，过度自信与过度保守都会扣分——奖励结构本身在逼模型"诚实"。原文没有指明用的是哪一个，只给出了这条性质。
+RLCD 这个名字不是 Karpo 起的：它源自 TypeSafe 的发布文章——官方只定义了"为校准而优化"这个训练任务（与 RLHF、RLVR 并列的后训练路径），并没有公开具体算法；Karpo 做的是把它落成一套具体配方，也就是下文 RSI 循环第 ① 步"训练候选"所用的配方。官方说了什么、没说什么，见[训练原理](../../training-pipeline.md)。
 
-**外加的校准损失：修"对错奖励"的过自信。** 单靠强化学习不够。Yaldiz 等人 2026 年的对照说明：对先推理、再输出决策的 LLM，用对/错奖励做强化学习会提升准确率，但同时留下**极端过自信**——答得越来越对，也越来越笃定；在决策概率本身再加一项损失，即可消除这种极端过自信。Karpo 采用了这个结论——"选得对"与"说得准"由此各有目标管着。
+### 原文说了什么：一段话，四条
 
-**软目标：标签有分歧时保留分布。** 多个标注不一致的样本不塌缩成 one-hot，而是训练模型输出一个铺开的分布——"这个问题有争议"本身是要学的内容；硬塌缩成单一答案，等于逼模型对有争议的问题装出确定。
+原文关于损失设计的表述只有「Calibration」一节里的一段话，逐句翻译如下：
 
-**温度：训练后按题型拟合。** 每个题型在 held-out 集上各拟合一个温度，作为推理期的最后校正——温度管的是整体偏向"说过头"还是"说保守"，与训练目标互补。
+- **奖励**——「*the reward is a strictly proper scoring rule on the model's full probability distribution, so the highest reward comes only from reporting true confidence*」：奖励是对模型**完整概率分布**打分的严格恰当评分规则，只有报告真实置信度才能拿最高分。
+- **软目标**——「*Where labels disagree, the target keeps the distribution rather than collapsing it to one answer*」：标签有分歧时，目标保留整个分布，不塌缩成单一答案。
+- **外加的校准损失**——「*A right-or-wrong reward is not enough: … reinforcement learning with such a reward raises accuracy but leaves them extremely overconfident; an added loss on the decision probability itself removes that extreme overconfidence*」（引文 [13]，Yaldiz et al. 2026，arXiv:2601.13284）：对/错奖励不够用——会提升准确率，但留下极端过自信；在决策概率本身再加一项损失，即可消除。
+- **按题型温度**——「*After training, each question type gets its own temperature, fitted on a held-out set*」：训练后每个题型在 held-out 集上各拟合一个温度。
 
-这套配方还捎带处理决策模型的一个经典毛病：**选项标签偏好**——LLM 答选择题时偏爱特定标签（Zheng et al. 2024）。凡是顺序不承载含义的选择题，Karpo 在训练时随机打乱选项并对同一题训练多次。这个"顺序不承载含义"的判定在推理代码里是一套正则启发式（`train/order.py`）：指向其他选项的（all of the above、both A and C、(B)）、顺序承载含义的（连续整数评分档、量表词选项）、题干按位置点名的（the second option）或把选项写进题干的，一律不动。
+RLCD 这个词的出处，原文自己也在参考文献里标了（引文 [12]）：TypeSafe 2026 年 9 月的发布文章「Introducing System One Models & Jev」，并注明 "(origin of the term RLCD)"。
 
-推理端也留了同样的选项：Decision Index 引擎提供三种读法——**joint**（默认，整条序列一次前向）、**single**（逐题单问，正好可对照 Branch attention "与单独被问一致"的承诺）、**reversed**（正序、倒序各读一次，逐选项平均概率）。不过 Karpo 自己的实测把排列平均挡在了发布版之外：早期 checkpoint 上公开分 +0.07–0.16、未见域没有变化，中位延迟却从 94 ms 涨到 162 ms——发布版只读一次。打乱进训练数据，排列平均留给部署者按延迟预算自取。
+### 原文没说的：四件事都不明确
 
-**校准的边界条件。** 校准只在它被测量的基率（base rate）上成立：部署时基率漂移，置信度会跟着漂移，固定阈值就不再意味着同样的事。发布版**未做基率校正**；一个免标注的可选项是 EM prior correction——用模型在参考数据上的平均预测充当先验做校正，Karpo 尚未在其上测量。
+- **用的是哪个评分规则**。只给了"严格恰当"这条性质——log loss、Brier 还是别的，未指明；
+- **"强化学习"用的是什么算法**。策略梯度的具体形式（REINFORCE / PPO / GRPO）原文未提；
+- **外加校准损失的形式与权重**。只说"加一项损失"，加的是什么、与主奖励怎么加权，未提；
+- **软目标怎么聚合**。"保留分布"是取标注比例还是别的构造方式，未提。
+
+### 选项顺序：打乱进训练，排列平均留给部署
+
+训练数据端还要处理决策模型的一个经典毛病：**选项标签偏好**——LLM 答选择题时偏爱特定标签（Zheng et al. 2024）。凡是顺序不承载含义的选择题，Karpo 在训练时随机打乱选项并对同一题训练多次。这个"顺序不承载含义"的判定在推理代码里是一套正则启发式（`train/order.py`）：指向其他选项的（all of the above、both A and C、(B)）、顺序承载含义的（连续整数评分档、量表词选项）、题干按位置点名的（the second option）或把选项写进题干的，一律不动。
+
+打乱只做在训练端；要不要在推理端再补偿，留给部署者按延迟预算决定。Decision Index 引擎提供三种读法——**joint**（默认，整条序列一次前向）、**single**（逐题单问，正好可对照 Branch attention "与单独被问一致"的承诺）、**reversed**（正序、倒序各读一次，逐选项平均概率）。不过 Karpo 自己的实测把排列平均挡在了发布版之外：早期 checkpoint 上公开分 +0.07–0.16、未见域没有变化，中位延迟却从 94 ms 涨到 162 ms——发布版只读一次。
+
+### 校准的边界：基率漂移
+
+校准只在它被测量的基率（base rate）上成立：部署时基率漂移，置信度会跟着漂移，固定阈值就不再意味着同样的事。发布版**未做基率校正**；一个免标注的可选项是 EM prior correction——用模型在参考数据上的平均预测充当先验做校正，Karpo 尚未在其上测量。
+
+### 成绩
 
 这套设计的成绩：JevBench 公开题目上 Top-1 ECE **0.023**（置信-准确平均差 2.3 个百分点）；JevBench 校准轴得分 **94.1**，在 261 个排名模型中排第 2。
 
@@ -133,11 +151,17 @@ Branch attention 的工程量大头在训练时，五个要点：
 
 **怎么读这张图：**
 
-- **四个步骤**：① 训练候选——每个候选都用上文的 RLCD 配方训练，full fine-tuning 与 LoRA 两种 regime、多个训练长度各出若干候选；② 在 public suite 与 unseen domains 上给每个候选打分——unseen-domain 评测集（10 categories、283 subcategories）**只用于打分、不用于训练**，防止过拟合到评测；③ 把入选的 checkpoint 融合成一组权重（fused candidate）——本轮是 5 个 checkpoint 的 uniform average（model soup）：3 个来自全参微调、2 个来自 LoRA（LoRA 权重先 fold 再平均），融合后不再继续训练；④ 与当前模型比较——同技能结果（public suite）占 **60%**、新领域结果（unseen domains）占 **40%**，与 Decision Index Full 分的口径一致；
+- **四个步骤**：
+    - **① 训练候选**：每个候选都用上文的 RLCD 配方训练，full fine-tuning 与 LoRA 两种 regime、多个训练长度各出若干候选；
+    - **② 打分**：在 public suite 与 unseen domains 上给每个候选打分——unseen-domain 评测集（10 categories、283 subcategories）**只用于打分、不用于训练**，防止过拟合到评测；
+    - **③ 融合**：把入选的 checkpoint 融合成一组权重（fused candidate）——本轮是 5 个 checkpoint 的 uniform average（model soup）：3 个来自全参微调、2 个来自 LoRA（LoRA 权重先 fold 再平均），融合后不再继续训练；
+    - **④ 与当前模型比较**：同技能结果（public suite）占 **60%**、新领域结果（unseen domains）占 **40%**，与 Decision Index Full 分的口径一致；
 - **第 4 步的两种结果**：领先（Ahead）才升级，且下一轮必须打败它；没领先（Not ahead）就维持现状，fused candidate 直接丢弃；
 - **图底结论**："新模型只有在打败当前模型时才被替换"。Karpo Decision 31B 是第一个这样升级出来的模型；发布后的每一轮都没有再打败过它。
 
 纪律细节：接受规则先于运行固定；每臂 2 个随机 seed，差异落在 seed 噪声内视为平局（同 recipe 不同 seed 差 1.4 点：72.05% vs 70.62%）。
+
+**训练数据的来源：原文未说明。** 每轮候选的训练数据从哪来、轮与轮之间是否更换，原文与 HF 模型卡都没有交代；能确认的只有评测侧的隔离——unseen-domain 评测集只用于打分、不入训练。
 
 ### Model Fusion：五个 checkpoint 平均成一个
 

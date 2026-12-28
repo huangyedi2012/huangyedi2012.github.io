@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 790" role="img" aria-label="vLLM-SR d3 架构：每个问题各自拼成 prompt（媒体在前、文本在后），媒体经视觉塔编码后与文本一起进入 Qwen3.5 骨干（48 层 Gated DeltaNet 保持因果、16 层全注意力改为双向），取最后一个 prompt token 的隐状态，由 255 路 FP32 答案码读出打分，只在本题选项上做 softmax，输出 choice、noul、score 概率，无文本生成。">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#555555"/>
+</marker>
+</defs>
+<g font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+<text x="26" y="34" font-size="18" font-weight="700" fill="#1a1a1a">vLLM-SR d3：Qwen3.5 多模态骨干 + 255 路答案码读出，每题一次前向</text>
+<text x="26" y="54" font-size="12" fill="#555555">不生成文本 · 全注意力层双向、Gated DeltaNet 保持因果 · BF16 骨干 + FP32 读出</text>
+
+<!-- band 1: input -->
+<rect x="24" y="68" width="952" height="142" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="90" r="12" fill="#3b82f6"/>
+<text x="46" y="94.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="66" y="95" font-size="13.5" font-weight="700" fill="#1a1a1a">输入：一次请求可含多个问题；每题各拼一份 prompt，state 与媒体共享</text>
+
+<rect x="40" y="112" width="262" height="84" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="131" font-size="11.5" font-weight="700" fill="#1a1a1a">媒体（可选，置于文本之前）</text>
+<text x="52" y="149" font-size="10.5" fill="#555555">图片：每张 65,536–1,638,400 像素</text>
+<text x="52" y="165" font-size="10.5" fill="#555555">视频：2 fps，4–32 帧，每帧 ≤0.2 MP</text>
+<text x="52" y="181" font-size="10.5" fill="#555555">每 32×32 像素 1 token；视频每两帧一组</text>
+
+<rect x="316" y="112" width="286" height="84" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="328" y="131" font-size="11.5" font-weight="700" fill="#1a1a1a">State 与问题</text>
+<text x="328" y="149" font-size="10.5" fill="#555555">state 可为字符串或 JSON；空值写作 (empty)</text>
+<text x="328" y="165" font-size="10.5" fill="#555555">question = instructions + options</text>
+<text x="328" y="181" font-size="10.5" fill="#555555">choice / noul / score 都写成带选项码的列表</text>
+
+<rect x="616" y="112" width="344" height="84" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="628" y="131" font-size="11.5" font-weight="700" fill="#1a1a1a">Prompt 布局（每个问题一份）</text>
+<text x="628" y="149" font-size="10.5" fill="#555555">[system] 决策引擎；[user] State → Question → Options</text>
+<text x="628" y="165" font-size="10.5" fill="#555555">A: 选项一　B: 选项二　…　结尾要求只回复选项码</text>
+<text x="628" y="181" font-size="10.5" fill="#555555">255 个候选码 A–Z、AA…JT，均验证为单 token</text>
+
+<line x1="500" y1="212" x2="500" y2="224" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 2: multimodal front end -->
+<rect x="24" y="226" width="952" height="96" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="248" r="12" fill="#3b82f6"/>
+<text x="46" y="252.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="66" y="253" font-size="13.5" font-weight="700" fill="#1a1a1a">多模态前端：视觉塔 + 文本嵌入，拼成一条 token 序列</text>
+
+<rect x="40" y="264" width="452" height="48" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="281" font-size="11" font-weight="700" fill="#1a1a1a">视觉编码器（含于 26.09B 的 0.46B）</text>
+<text x="52" y="297" font-size="10" fill="#555555">27 层 · hidden 1152 · 16 头 · patch 16 · 时序 patch 2 · 空间 merge 2 → 投影到 5120</text>
+
+<rect x="504" y="264" width="456" height="48" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="516" y="281" font-size="11" font-weight="700" fill="#1a1a1a">文本嵌入与位置编码</text>
+<text x="516" y="297" font-size="10" fill="#555555">词表 248,320 · hidden 5120 · 部分 RoPE 0.25 + mRoPE · 媒体 token 在文本之前</text>
+
+<line x1="500" y1="324" x2="500" y2="340" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 3: text backbone -->
+<rect x="24" y="342" width="952" height="144" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="364" r="12" fill="#3b82f6"/>
+<text x="46" y="368.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="66" y="369" font-size="13.5" font-weight="700" fill="#1a1a1a">Qwen3.5 文本骨干：64 层 = 48 层 Gated DeltaNet（因果）+ 16 层全注意力（双向）</text>
+
+<rect x="40" y="382" width="452" height="92" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="400" font-size="11.5" font-weight="700" fill="#1a1a1a">Gated DeltaNet（线性注意力）48 层 · 保持因果</text>
+<text x="52" y="419" font-size="10.5" fill="#555555">16 个 key 头 / 48 个 value 头 · 头维 128 · 卷积核 4</text>
+<text x="52" y="436" font-size="10.5" fill="#555555">带循环状态，逐 token 只看前文（causal）</text>
+<text x="52" y="453" font-size="10.5" fill="#555555">GPU 用 flash-linear-attention / causal-conv1d；无核则回退 PyTorch 参考实现</text>
+<text x="52" y="469" font-size="10" fill="#777777">48 层都沿因果方向，不参与双向信息流</text>
+
+<rect x="504" y="382" width="456" height="92" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="516" y="400" font-size="11.5" font-weight="700" fill="#1a1a1a">全注意力 × 16 层（每 4 层 1 层）· 改为双向</text>
+<text x="516" y="419" font-size="10.5" fill="#555555">24 个 Q 头 / 4 个 KV 头 · head_dim 256 · FFN 17408（SiLU）</text>
+<text x="516" y="436" font-size="10.5" fill="#555555">checkpoint 声明 noncausal_full_attention：整段 prompt 互相可见</text>
+<text x="516" y="453" font-size="10.5" fill="#555555">动机：让 state 的 token 看到后面的问题与选项</text>
+<text x="516" y="469" font-size="10" fill="#777777">代价：关闭 chunked prefill / prefix caching，不能跨问题共享 KV</text>
+
+<line x1="500" y1="488" x2="500" y2="506" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 4: readout -->
+<rect x="24" y="510" width="952" height="160" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="532" r="12" fill="#3b82f6"/>
+<text x="46" y="536.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="66" y="537" font-size="13.5" font-weight="700" fill="#1a1a1a">读出：取最后一个 prompt token 的隐状态 h（5120 维），经 255 路 FP32 头打分</text>
+
+<rect x="40" y="550" width="294" height="94" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="569" font-size="11" font-weight="700" fill="#1a1a1a">FP32 读出矩阵 R（255 × 5120）</text>
+<text x="52" y="587" font-size="10.5" fill="#555555">readout.safetensors：255 行 × 5120 列</text>
+<text x="52" y="603" font-size="10.5" fill="#555555">约 1.31M 参数，与 BF16 骨干分开存放</text>
+<text x="52" y="619" font-size="10.5" fill="#555555">每个答案码一个 logit：z_c = r_c · h</text>
+<text x="52" y="635" font-size="10" fill="#777777">255 行对应 A…JT；每个码都是单 token</text>
+
+<rect x="346" y="550" width="300" height="94" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="358" y="569" font-size="11" font-weight="700" fill="#1a1a1a">仅本题选项上的 softmax（T = 1.0）</text>
+<text x="358" y="587" font-size="10.5" fill="#555555">其余 255−k 个码 mask 为 −∞</text>
+<text x="358" y="603" font-size="10.5" fill="#555555">p_i = exp(z_i / T) / Σ_j exp(z_j / T)</text>
+<text x="358" y="619" font-size="10.5" fill="#555555">choice = argmax；score = Σ i·p_i</text>
+<text x="358" y="635" font-size="10" fill="#777777">noul 的 yes 概率 = true 选项的 p</text>
+
+<rect x="658" y="550" width="302" height="94" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="670" y="569" font-size="11" font-weight="700" fill="#1a1a1a">一题一次前向，零文本生成</text>
+<text x="670" y="587" font-size="10.5" fill="#555555">每个问题独立 prompt → 独立前向</text>
+<text x="670" y="603" font-size="10.5" fill="#555555">同一请求的所有问题共享图片 / 视频</text>
+<text x="670" y="619" font-size="10.5" fill="#555555">vLLM：D3ForSequenceClassification</text>
+<text x="670" y="635" font-size="10" fill="#777777">/v1/systemone 返回概率，output_tokens = 0</text>
+
+<text x="40" y="660" font-size="9.5" fill="#777777">checkpoint 的 readout.safetensors 以 FP32 存储（readout_dtype = float32）；温度、注意力模式、码表都写在 decision_config.json 里。</text>
+
+<!-- band 5: output -->
+<rect x="24" y="684" width="952" height="72" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="705" r="12" fill="#3b82f6"/>
+<text x="46" y="709.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="66" y="710" font-size="13" font-weight="700" fill="#1a1a1a">输出：每题一组概率（Jev / SystemOne 兼容的结构化答案）</text>
+
+<rect x="40" y="722" width="222" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="739" font-size="10" fill="#1a1a1a">choice：选中键 + 全部选项概率</text>
+<rect x="272" y="722" width="222" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="284" y="739" font-size="10" fill="#1a1a1a">noul：P(true) 与 yes/no 概率</text>
+<rect x="504" y="722" width="222" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="516" y="739" font-size="10" fill="#1a1a1a">score：0 起始档位的期望分</text>
+<rect x="736" y="722" width="224" height="26" rx="4" fill="#eef4ff" stroke="#bfdbfe" stroke-width="1"/>
+<text x="748" y="739" font-size="10" fill="#1a1a1a">span：不支持，需绑定 span 模型</text>
+
+<text x="26" y="778" font-size="9.5" fill="#777777">依据 vLLM-SR 官方模型卡、模型页、config.json、decision_config.json 与随包 runtime 代码绘制；图中以一题一次前向示意，规格为 d3（27B）。</text>
+</g>
+</svg>

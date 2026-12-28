@@ -14,7 +14,8 @@ keywords: [Kev, Jared Palmer, pointer head, LoRA, 微调, decision-v7, 温度校
 
 | 项目 | 内容 |
 | --- | --- |
-| 基座 | Qwen3.5（0.8B / 4B / 9B，LoRA r=16）；27B 为 Qwen3.8-27B **全量微调** |
+| 基座 | Qwen3.5（0.8B / 4B / 9B，`-Base` 版）；27B 为 Qwen3.8-27B post-trained 发布版（非 `-Base`） |
+| 训练 | 0.8B / 4B / 9B：主干冻结，**LoRA r16 α32**（覆盖 attention / MLP / DeltaNet 投影，4B 共 33.8M 可训练参数）+ 从零训练的指针头；27B：`--full_ft 1` 全量微调，训完与早先 adapter 版按 0.85 / 0.15 权重平均 |
 | 数据 | 共享基础集 `decision-v7`（1 万条公开数据 + 896 条生成策略样例 + 1,680 条规则样例） |
 | 损失 | 各问题选项上的交叉熵（带 soft targets 时用 soft targets） |
 | 校准 | 每个检查点拟合一个温度（最小化 NLL；温度不改变 argmax） |
@@ -26,6 +27,8 @@ keywords: [Kev, Jared Palmer, pointer head, LoRA, 微调, decision-v7, 温度校
 ## 架构
 
 prefill-only（只做前缀前向，不逐 token 生成）+ **pointer head**：把每个选项的 `</opt>` 隐状态与问题的 `<decide>` 隐状态打分后 softmax（打包与读出细节见下文「模型结构」）。27B 是 64 层混合架构（48 Gated DeltaNet + 16 full attention）。各型号出厂温度：0.8B T=2.35 / 4B T=2.41 / 9B T=2.19 / 27B T=1.32。
+
+0.8B / 4B / 9B 训练时**骨干全程冻结**，只更新一个 rank-16 LoRA adapter 与从零训练的指针头——发布的检查点就是「adapter + `head.pt`」的形态，`kev.serve` 在加载阶段把 adapter 合并进基座；27B 例外，骨干每个权重都参与训练。可训练参数、目标模块与阶段划分见下文「训练工程」与「发布配方」。
 
 ## 实现细节：从训练入口到损失
 
@@ -130,9 +133,9 @@ $$
 
 公式可读作：位置 i 可以注意位置 j，**当且仅当** j 不在 i 之后（$j \le i$），**并且**（位置 j 属于 state 段 $\mathrm{seg}_j = 0$，**或者**位置 j 与位置 i 在同一个问题分支 $\mathrm{seg}_j = \mathrm{seg}_i$）。其中 $\iff$ 表示「当且仅当」，$\wedge$ 表示逻辑「且」，$\vee$ 表示逻辑「或」，$\mathrm{seg}_j$、$\mathrm{seg}_i$ 分别是位置 j、i 的段号。
 
-![Kev 的块因果掩码：示例 state 5 token、分支 1 6 token、分支 2 4 token，蓝格为允许注意，灰格为屏蔽](/img/kev-block-mask.svg)
+![Kev 的块因果掩码：示例 state 5 token、分支 1 6 token、分支 2 4 token；允许格按 key 所在段着色——蓝为 state 段、绿为分支 1 段、橙为分支 2 段，灰格为屏蔽](/img/kev-block-mask.svg)
 
-图中示例的 state 有 5 个 token、分支 1 有 6 个、分支 2 有 4 个：state 行只能看到自己和之前的 state token；每个问题分支的每一行都能看到全部 5 个 state token，再加上本分支中位于它之前的 token；不同分支之间互相屏蔽。实现时在允许处填 0、禁止处填 −∞，得到加性掩码；batch 右侧补齐的 padding 不属于任何段，真实 token 永远看不到它。
+图中示例的 state 有 5 个 token、分支 1 有 6 个、分支 2 有 4 个，允许格的颜色 = key 所在的段：蓝 = state 段（三个段的行都能读），绿 = 分支 1 段、橙 = 分支 2 段（只有本分支行的因果下三角），灰格为屏蔽。state 行只能看到自己和之前的 state token；每个问题分支的每一行都能看到全部 5 个 state token，再加上本分支中位于它之前的 token；不同分支之间互相屏蔽。实现时在允许处填 0、禁止处填 −∞，得到加性掩码；batch 右侧补齐的 padding 不属于任何段，真实 token 永远看不到它。
 
 掩码决定每个位置能看到什么；模型只取主干、没有词表输出头，从不生成文本，最终预测由下面的轻量读出层给出。
 
@@ -262,9 +265,27 @@ $$
 ### 训练工程：排程、显存与可复现
 
 - **变长记录排程**：按长度均衡 micro-batch（SFT 语料上关键路径从 4.3× 压到 1.4× 真实 token），也可限制单次前向的 token 上限、或把"长 state × 多问题"的记录按问题拆成多次前向，避免长样例撑爆显存；
-- **全量微调**：bf16 权重 + fp32 master 权重（单卡 master 放主存，多卡 FSDP2）；27B 的 129 GPU-hours 走的就是这条路径；
+- **LoRA 微调（默认路径）**：`kev.train` 不加 `--full_ft` 时骨干冻结，只更新 LoRA 与指针头——rank 默认 16（`--lora`）、缩放 α=32，目标模块按模型 config 自动选取（可用 `--lora_targets` 覆盖），在 Qwen3.5 这类混合骨干上覆盖 attention、MLP **和 Gated DeltaNet 投影**（4B 共 33.8M 可训练参数）；检查点只保存 adapter + `head.pt` + tokenizer，服务加载时再合并进基座；
+- **全量微调**（`--full_ft 1`）：bf16 权重 + fp32 master 权重（单卡 master 放主存，多卡 FSDP2）；发布的 27B 走的就是这条路径（129 GPU-hours，8 张 H200），训完还与早先 adapter 版的 27B 按 0.85 / 0.15 权重平均；
 - **优化器与上下文**：AdamW（weight decay 0.01、梯度裁剪 1.0）+ OneCycle（10% warmup），指针头可单独设学习率（27B：backbone 2e-6、head 1e-4）；训练上下文默认 state ≤384 / 分支 ≤1024 / 整条 ≤2048 token，超出丢弃并打印数量，线上上限则是 64k state + 8k 分支；
 - **可复现**：检查点附带训练配置（全部参数、套件 sha256、基座 pin）。
+
+### 发布配方：五个训练阶段（以 Kev-4B 为例）
+
+训练器是通用的；发布模型实际走的是一条**多阶段配方**，每个阶段都从上一阶段的检查点经 `--init_from` 暖启动——与你在自己数据上微调是同一条路径。Kev-4B 的模型卡列出了全部五步：
+
+| 阶段 | 数据 | 设置 |
+| --- | --- | --- |
+| 1. 基础配方 | `decision-v7` 12,576 条 | 2 epochs，LoRA r16 α32，LR 5e-5（0.8B 是 1e-4），有效 batch 8（4×2 累积），bf16 autocast + 梯度检查点，seed 2；约 56 分钟单张 H100（峰值 24.6 GB） |
+| 2. 日期与缺失证据 | 1,425 条生成记录（900 条带日期策略题、255 条删除决定性证据配均匀目标、270 条完整对照） | 1 epoch，LR 2e-5，回放 2,000 条 v7；9 分钟 H100 |
+| 3. 真实文档 | `documents-v1` 训练分区：5,219 条 CFPB 投诉叙述（最长约 7k token，共 7,488 个问题） | 1 epoch，LR 2e-5，回放 2,000 条，batch 2×4，state ≤7,552 token；43 分钟 H200 |
+| 4. 技能 | `hard-v1` 6,000 条 + `devtools-v1` 5,320 条合训 | 1 epoch，LR 2e-5，回放 4,000 条，seed 1，共 1,915 个 optimizer step，state ≤7,552 token；1.4 小时 H200（峰值 47.7 GB） |
+| 5. 校准 | 阶段 4 试验的 `decision-v7` 开发行（1,264 题） | 只拟合温度 T=2.41（最小化 NLL），不动权重 |
+
+0.8B 与 9B 走同样的阶段划分（9B 的文档与技能阶段自 v2 起才加入）。两个贯穿配方的设计：
+
+- **回放防遗忘**：阶段 2–4 各掺入 2,000 / 2,000 / 4,000 条 `decision-v7` 记录——这正是「三个训练来源」里 `--data` + `--replay` 机制在官方配方中的用法；
+- **发布模型只用纯 CE**：README 原话 "The released models don't use the optional `--perm_kl` or `--ord_w` losses"——上一节所有 CE 修饰项与辅助损失都是代码提供、供自己实验的开关，官方发布配方一个都没开。
 
 :::note[与架构推断的对应]
 [Archer Hume 的架构推断](/jev/training/jev-internals)中的三个组件在 Kev 里各有对应：**块因果掩码** = "共享 state、隔离分支"；**row form / 共享前缀** = "state 编码一次"；**指针头** = 他比较的两种读出设计中的 pointer-style scorer。Kev 是把那份架构推断变成可运行代码的第一个完整实现。
@@ -296,7 +317,7 @@ uv run python -m kev.benchmark --run runs/mine --data heldout.jsonl --out runs/m
 uv run --extra serve python -m kev.serve --run runs/mine --port 8009
 ```
 
-`--init_from` 是关键：先加载已发布模型的适配器和决策头，再在它之上学你的领域。Kev 文档记录的教训：同一份数据，从基座直接微调只有 0.33（已发布模型 0.84）；用 `--init_from` 保住 0.83，新领域 0.88。
+`--init_from` 是关键：先加载已发布模型的 LoRA 适配器和指针头，再在它之上学你的领域——官方五阶段配方里阶段 2–4 也是这样衔接的。Kev 文档记录的教训：同一份数据，从基座直接微调只有 0.33（已发布模型 0.84）；用 `--init_from` 保住 0.83，新领域 0.88。
 
 Kev 文档给的实测：
 
@@ -320,9 +341,10 @@ uv run --extra serve python -m kev.serve --run jaredpalmer/kev-4b --port 8009
 `pip install kev` 装的是另一个毫不相关的包（一个 2016 年的 ORM）。Kev 没有发布到 PyPI，按上面的方式从源码安装。
 :::
 
-官方建议**从 Kev-4B 开始**：显卡更大就上 9B，有 80 GB 显存且要最准的 Kev 就上 27B，体积比准确率重要时用 0.8B。0.8B 可以在任意 4 GB 显卡或任意 Apple Silicon Mac 上跑；4B 需要 32 GB 的 Mac。支持 CUDA 和 Apple Silicon（通过 MLX）。不想装东西可以先在 [Hugging Face Space](https://huggingface.co/spaces/jaredpalmer/kev) 里试。
+官方建议**从 Kev-4B 开始**：显卡更大就上 9B，有 80 GB 显存且要最准的 Kev 就上 27B，体积比准确率重要时用 0.8B。0.8B 可以在任意 4 GB 显卡或任意 Apple Silicon Mac 上跑；4B 需要 32 GB 的 Mac。支持 CUDA 和 Apple Silicon（通过 MLX）。不想装东西可以先在 [Hugging Face Space](https://huggingface.co/spaces/jaredpalmer/kev) 里试。两种检查点形态在加载时的处理不同：0.8B–9B 的 adapter 会被合并进基座（这一步会短暂多占一份权重内存），27B 的 51 GB 全量 bf16 权重则原样加载、无需合并。
 
 ## 原文
 
 - [Kev 仓库](https://github.com/jaredpalmer/kev)
-- [模型卡](https://github.com/jaredpalmer/kev/tree/main/docs/model-cards)——每个阶段的训练数据与成本
+- [模型卡](https://github.com/jaredpalmer/kev/tree/main/docs/model-cards)——每个阶段的训练数据与成本；Kev-4B 的逐阶段配方与全部评测数字见 [HF 模型卡](https://huggingface.co/jaredpalmer/kev-4b)
+- 微调插件：ms-swift 已接入（`--model_type kev`，`scoring`；adapter-only 仓库需 `KEV_HEAD` 指向 `head.pt`）——[Decision 最佳实践](https://github.com/modelscope/ms-swift/blob/main/docs/v4/source/BestPractices/Decision.md)。与官方方法的关系：pointer head（q/k 投影、d_p=256、fp32）与核心 CE 完全同构，前向用官方自己声明的"逐行等价形式"（一题一行、普通因果，等价于块因果掩码）；但只实现了纯 CE——标签平滑 / Brier / Focal / RPS 修饰项与 anchor / perm-KL 两个辅助损失均未接入，数据增强是框架通用四开关而非 none 最小对那套，且 27B 全量微调路径未接入（仅 0.8B / 4B / 9B LoRA）

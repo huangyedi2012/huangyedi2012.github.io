@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 744" role="img" aria-label="Clef 与 Clef-flash 架构：输入拼成一条序列，经冻结 Qwen 基座 prefill-only 得到隐状态，再由 joint schema head 的 span 表示、evidence routing、cross-field attention 与 schema-bound scoring 给每个允许选项打分，每题做 softmax 得到概率，无任何解码。">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#555555"/>
+</marker>
+</defs>
+<g font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+<text x="26" y="34" font-size="18" font-weight="700" fill="#1a1a1a">Clef / Clef-flash：一次 prefill，读出全部问题的选项概率</text>
+<text x="26" y="54" font-size="12" fill="#555555">基座完全冻结 · 无自回归解码 · 每题只在 schema 允许的选项上做 softmax</text>
+
+<!-- band 1: input -->
+<rect x="24" y="68" width="952" height="130" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="90" r="12" fill="#3b82f6"/>
+<text x="46" y="94.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="66" y="95" font-size="13.5" font-weight="700" fill="#1a1a1a">输入：一次请求拼成一条 token 序列（STATE 在前，SCHEMA 字段在后）</text>
+
+<rect x="40" y="112" width="246" height="72" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="132" font-size="11.5" font-weight="700" fill="#1a1a1a">STATE（文本 / JSON）</text>
+<text x="52" y="150" font-size="10.5" fill="#555555">images / videos 交给视觉编码器；</text>
+<text x="52" y="166" font-size="10.5" fill="#555555">媒体 token 置于 STATE 之前</text>
+
+<rect x="306" y="112" width="310" height="72" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="318" y="132" font-size="11.5" font-weight="700" fill="#1a1a1a">SCHEMA FIELDS（每个问题一个 FIELD）</text>
+<text x="318" y="150" font-size="10.5" fill="#555555">ID · TYPE：noul / choice / score</text>
+<text x="318" y="166" font-size="10.5" fill="#555555">INSTRUCTION + ALLOWED OPTIONS（option_id、描述）</text>
+
+<rect x="636" y="112" width="324" height="72" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="648" y="132" font-size="11.5" font-weight="700" fill="#1a1a1a">组装后的输入（参考实现）</text>
+<text x="648" y="150" font-size="9.5" fill="#555555">[system] STATE + 媒体 → SCHEMA FIELDS → [assistant] 前缀</text>
+<text x="648" y="166" font-size="9.5" fill="#555555">默认 max_length = 16,384 token（博客口径 64k）</text>
+
+<line x1="288" y1="148" x2="302" y2="148" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+<line x1="618" y1="148" x2="632" y2="148" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 2: backbone -->
+<rect x="24" y="210" width="952" height="90" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="232" r="12" fill="#3b82f6"/>
+<text x="46" y="236.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="66" y="237" font-size="13.5" font-weight="700" fill="#1a1a1a">冻结基座：Qwen3.8-27B（Clef）/ Qwen3.5-9B（Clef-flash），均带视觉编码器</text>
+
+<rect x="40" y="252" width="430" height="36" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="275" font-size="10.5" fill="#1a1a1a">prefill-only：一次前向读完整条序列，返回最后一层隐状态 H</text>
+<rect x="484" y="252" width="476" height="36" rx="5" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="496" y="275" font-size="10.5" fill="#1a1a1a">不解码任何 token；训练时基座冻结，只训 joint head + LoRA r=256</text>
+
+<line x1="500" y1="300" x2="500" y2="316" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 3: joint schema head -->
+<rect x="24" y="320" width="952" height="300" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="342" r="12" fill="#3b82f6"/>
+<text x="46" y="346.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="66" y="347" font-size="13" font-weight="700" fill="#1a1a1a">Joint schema head：约 1.28 亿参数（width 1024 · 16 头 · 2 层 evidence routing · 4 层 cross-field Transformer）</text>
+
+<rect x="40" y="360" width="268" height="244" rx="6" fill="#f8fafc" stroke="#e6eaef" stroke-width="1"/>
+<text x="52" y="382" font-size="11.5" font-weight="700" fill="#1a1a1a">① span 表示抽取</text>
+<text x="52" y="406" font-size="10.5" fill="#1a1a1a">memory m：整条序列隐状态投影</text>
+<text x="52" y="428" font-size="10.5" fill="#1a1a1a">q：问题指令的 token 均值</text>
+<text x="52" y="450" font-size="10.5" fill="#1a1a1a">c：每个选项描述的 token 均值</text>
+<text x="52" y="472" font-size="10.5" fill="#1a1a1a">g：序列最后一个 token 的隐状态</text>
+<text x="52" y="494" font-size="10.5" fill="#1a1a1a">l：选项 token 的输出 embedding 均值</text>
+<text x="52" y="512" font-size="9.5" fill="#555555">（词汇先验 lexical prior 的来源）</text>
+<text x="52" y="542" font-size="9.5" fill="#555555">所有向量先经 LayerNorm，再线性</text>
+<text x="52" y="558" font-size="9.5" fill="#555555">投影到 head 宽度 1024</text>
+
+<rect x="320" y="360" width="340" height="244" rx="6" fill="#f8fafc" stroke="#e6eaef" stroke-width="1"/>
+<text x="332" y="382" font-size="11.5" font-weight="700" fill="#1a1a1a">② 选项证据路由 → 字段联合推理</text>
+
+<rect x="332" y="396" width="316" height="36" rx="4" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="340" y="411" font-size="10" fill="#1a1a1a">选项 query = W_c·c + W_l·l + W_q·q</text>
+<text x="340" y="425" font-size="9.5" fill="#555555">每个允许选项各构造一个 query</text>
+<line x1="490" y1="432" x2="490" y2="440" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<rect x="332" y="444" width="316" height="48" rx="4" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="340" y="462" font-size="10" font-weight="700" fill="#1a1a1a">2× Evidence Routing（跨注意力 + FFN）</text>
+<text x="340" y="478" font-size="9.5" fill="#555555">选项 query 从整条 state 的 memory 里取证据 → e</text>
+<line x1="490" y1="492" x2="490" y2="500" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<rect x="332" y="504" width="316" height="44" rx="4" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<text x="340" y="521" font-size="10" font-weight="700" fill="#1a1a1a">选项汇总回字段 + g + 类型 embedding</text>
+<text x="340" y="537" font-size="9.5" fill="#555555">4 层 Transformer：字段互看并继续读 state → f</text>
+<line x1="490" y1="548" x2="490" y2="556" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<rect x="332" y="560" width="316" height="32" rx="4" fill="#eef4ff" stroke="#bfdbfe" stroke-width="1"/>
+<text x="340" y="580" font-size="10" fill="#1a1a1a">输出：每个字段的 f 与每个选项的 e</text>
+
+<rect x="672" y="360" width="288" height="244" rx="6" fill="#f8fafc" stroke="#e6eaef" stroke-width="1"/>
+<text x="684" y="382" font-size="11.5" font-weight="700" fill="#1a1a1a">③ schema-bound scoring</text>
+<text x="684" y="406" font-size="10.5" font-weight="700" fill="#1a1a1a">词汇先验（只与问题、全局向量比）</text>
+<text x="684" y="422" font-size="10" fill="#1a1a1a">s_prior = α · cos(l, norm(q + g))</text>
+<text x="684" y="448" font-size="10.5" font-weight="700" fill="#1a1a1a">联合打分（字段表示 vs 选项表示）</text>
+<text x="684" y="464" font-size="10" fill="#1a1a1a">s_joint = β · cos(norm(f), norm(e))</text>
+<text x="684" y="480" font-size="9.5" fill="#1a1a1a">          + ResMLP([f, e, f⊙e, |f−e|])</text>
+<text x="684" y="506" font-size="10" font-weight="700" fill="#1a1a1a">logit = s_prior + σ(γ) · s_joint</text>
+<text x="684" y="526" font-size="9.5" fill="#555555">α、β 由指数参数给出并封顶 100；γ 为门控</text>
+<text x="684" y="544" font-size="9.5" fill="#555555">ResMLP：Linear → GELU → Linear</text>
+<text x="684" y="570" font-size="10" font-weight="700" fill="#3b82f6">每题只在允许选项上做 softmax</text>
+<text x="684" y="587" font-size="9.5" fill="#555555">输出 Jev / SystemOne 兼容的概率</text>
+
+<line x1="500" y1="620" x2="500" y2="632" stroke="#555555" stroke-width="1.25" marker-end="url(#arrow)"/>
+
+<!-- band 4: output -->
+<rect x="24" y="636" width="952" height="72" rx="10" fill="#ffffff" stroke="#d9dde3" stroke-width="1"/>
+<circle cx="46" cy="655" r="12" fill="#3b82f6"/>
+<text x="46" y="659.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="66" y="660" font-size="13" font-weight="700" fill="#1a1a1a">输出：每题一组概率（结构型答案，无文本生成）</text>
+
+<rect x="40" y="670" width="222" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="52" y="687" font-size="10" fill="#1a1a1a">choice：选项 + confidence</text>
+<rect x="272" y="670" width="222" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="284" y="687" font-size="10" fill="#1a1a1a">noul：P(true)</text>
+<rect x="504" y="670" width="222" height="26" rx="4" fill="#f1f4f8" stroke="#d9dde3" stroke-width="1"/>
+<text x="516" y="687" font-size="10" fill="#1a1a1a">score：期望分 Σ i·p_i</text>
+<rect x="736" y="670" width="224" height="26" rx="4" fill="#eef4ff" stroke="#bfdbfe" stroke-width="1"/>
+<text x="748" y="687" font-size="10" fill="#1a1a1a">usage.output_tokens = 0</text>
+
+<text x="26" y="730" font-size="9.5" fill="#777777">依据 Cloudflare 官方博客与 Hugging Face 发布代码（joint_schema_model.py、joint_head_config.json）绘制；延迟与榜单见正文。</text>
+</g>
+</svg>

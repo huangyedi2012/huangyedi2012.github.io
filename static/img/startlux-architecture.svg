@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" role="img" aria-label="StartLux-Decision v1.1：state 与字母选项 A–Z 拼成 prompt，进入 Qwen3.5 hybrid 骨干（Instant 的 full-attention 层在训练时就改为 prompt 内双向，AutoThink 全程因果），在最后 prompt token 用原 LM head 读 26 个字母 logit、除以按题型温度后在候选内 softmax 得到 p0；AutoThink 在 top 概率低于门控时生成不超过 4096 token 的思考并重读得 p1，答案取 0.25·p0 + 0.75·p1；超过 26 个选项走分组赛（每组 25 个、前三进决赛轮）。训练用 RLCD²：冻结的起始模型副本当打分器，奖励为 decision-weighted proper scoring rule 的前后差减去思考长度软预算，GRPO 式组相对策略梯度、advantage 截断到 ±5。" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif">
+  <text x="30" y="32" font-size="17" font-weight="700" fill="#1a1a1a">StartLux-Decision v1.1：字母 read-out + Read-or-Think</text>
+  <text x="30" y="54" font-size="13.5" fill="#555555">StartLux Labs · Instant（单遍双向）0.8B–27B · AutoThink（门控思考）4B / 9B / 27B</text>
+
+  <!-- 输入 -->
+  <rect x="22" y="74" width="956" height="70" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+  <rect x="40" y="92" width="220" height="40" rx="4" fill="#eef1f5"/>
+  <text x="150" y="117" font-size="12" fill="#1a1a1a" text-anchor="middle">state（文本 / JSON / ≤8 图）</text>
+  <rect x="272" y="92" width="220" height="40" rx="4" fill="#eef1f5"/>
+  <text x="382" y="110" font-size="12" fill="#1a1a1a" text-anchor="middle">问题 + 选项标字母 A–Z</text>
+  <text x="382" y="126" font-size="10.5" fill="#555555" text-anchor="middle">单遍 ≤26 选项；>26 走分组赛</text>
+  <rect x="504" y="92" width="220" height="40" rx="4" fill="#eef1f5"/>
+  <text x="614" y="110" font-size="12" fill="#1a1a1a" text-anchor="middle">allow_none → "None of the above"</text>
+  <text x="614" y="126" font-size="10.5" fill="#555555" text-anchor="middle">none_probability 判"无合适选项"</text>
+  <rect x="736" y="92" width="224" height="40" rx="4" fill="#eef1f5"/>
+  <text x="848" y="110" font-size="12" fill="#1a1a1a" text-anchor="middle">上下文 ≤262,144 token</text>
+  <text x="848" y="126" font-size="10.5" fill="#555555" text-anchor="middle">视觉塔冻结</text>
+
+  <path d="M 500 144 V 156" fill="none" stroke="#888888"/>
+  <polygon points="496,156 504,156 500,163" fill="#888888"/>
+
+  <!-- 骨干 -->
+  <rect x="22" y="163" width="620" height="130" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+  <text x="40" y="188" font-size="14" font-weight="700" fill="#1a1a1a">Qwen3.5 hybrid 骨干（qwen3_5，全参数训练）</text>
+  <line x1="38" y1="198" x2="624" y2="198" stroke="#d9dde3"/>
+  <rect x="40" y="210" width="272" height="70" rx="6" fill="#dbeafe"/>
+  <text x="176" y="232" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">Instant：full-attention 层双向</text>
+  <text x="176" y="250" font-size="11" fill="#555555" text-anchor="middle">训练即改掩码（4B/9B：32 层中 8 层）</text>
+  <text x="176" y="266" font-size="11" fill="#555555" text-anchor="middle">vLLM 插件：prompt 内互见</text>
+  <rect x="326" y="210" width="272" height="70" rx="6" fill="#eef1f5"/>
+  <text x="462" y="232" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">AutoThink：全程因果</text>
+  <text x="462" y="250" font-size="11" fill="#555555" text-anchor="middle">为自回归思考保留生成能力</text>
+  <text x="462" y="266" font-size="11" fill="#555555" text-anchor="middle">线性注意力层两变体均因果</text>
+
+  <!-- readout -->
+  <rect x="666" y="163" width="312" height="130" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+  <text x="684" y="188" font-size="14" font-weight="700" fill="#1a1a1a">字母 read-out（无额外头）</text>
+  <line x1="682" y1="198" x2="960" y2="198" stroke="#d9dde3"/>
+  <text x="684" y="220" font-size="11.5" fill="#1a1a1a">最后 prompt token 直接用原 LM head</text>
+  <text x="684" y="238" font-size="11.5" fill="#1a1a1a">读 26 个字母 logit（A–Z，id 32–57）</text>
+  <text x="684" y="256" font-size="11.5" fill="#1a1a1a">÷ 按题型温度（noul / choice / score）</text>
+  <text x="684" y="274" font-size="11.5" fill="#1a1a1a">候选内 softmax → p₀</text>
+  <path d="M 642 228 H 666" fill="none" stroke="#888888"/>
+  <polygon points="666,224 666,232 673,228" fill="#888888"/>
+
+  <path d="M 332 293 V 306" fill="none" stroke="#888888"/>
+  <polygon points="328,306 336,306 332,313" fill="#888888"/>
+
+  <!-- AutoThink 分支 -->
+  <rect x="22" y="313" width="620" height="140" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+  <text x="40" y="338" font-size="14" font-weight="700" fill="#1a1a1a">AutoThink：Read-or-Think（Instant 跳过此框）</text>
+  <line x1="38" y1="348" x2="624" y2="348" stroke="#d9dde3"/>
+  <rect x="40" y="360" width="150" height="80" rx="6" fill="#eef1f5"/>
+  <text x="115" y="388" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">门控 g</text>
+  <text x="115" y="406" font-size="11" fill="#555555" text-anchor="middle">top 概率 &lt; g 才思考</text>
+  <text x="115" y="424" font-size="11" fill="#555555" text-anchor="middle">服务端 0.6 / 论文 0.9</text>
+  <path d="M 190 400 H 214" fill="none" stroke="#888888"/>
+  <polygon points="214,396 214,404 221,400" fill="#888888"/>
+  <rect x="221" y="360" width="190" height="80" rx="6" fill="#eef1f5"/>
+  <text x="316" y="388" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">写思考 ≤4,096 token</text>
+  <text x="316" y="406" font-size="11" fill="#555555" text-anchor="middle">temp 0.6 · top-p 0.95 · top-k 20</text>
+  <text x="316" y="424" font-size="11" fill="#555555" text-anchor="middle">RL 软预算 3,072 token</text>
+  <path d="M 411 400 H 434" fill="none" stroke="#888888"/>
+  <polygon points="434,396 434,404 441,400" fill="#888888"/>
+  <rect x="441" y="360" width="184" height="80" rx="6" fill="#dbeafe"/>
+  <text x="533" y="388" font-size="12" font-weight="700" fill="#1a1a1a" text-anchor="middle">重读得 p₁，混合</text>
+  <text x="533" y="406" font-size="11" fill="#555555" text-anchor="middle">答案 = 0.25·p₀ + 0.75·p₁</text>
+  <text x="533" y="424" font-size="11" fill="#555555" text-anchor="middle">权重按 held-out Brier 选出</text>
+
+  <!-- RLCD2 面板 -->
+  <rect x="666" y="313" width="312" height="140" rx="10" fill="#ffffff" stroke="#d9dde3"/>
+  <text x="684" y="338" font-size="14" font-weight="700" fill="#1a1a1a">RLCD² 训练（Stage 3，全参）</text>
+  <line x1="682" y1="348" x2="960" y2="348" stroke="#d9dde3"/>
+  <text x="684" y="370" font-size="11.5" fill="#1a1a1a">r = S(p₁,t) − S(p₀,t) − λ·max(0,|τ|−B)</text>
+  <text x="684" y="390" font-size="11" fill="#555555">S：decision-weighted proper scoring rule</text>
+  <text x="684" y="408" font-size="11" fill="#555555">p₀/p₁ 由起始模型的冻结副本读出</text>
+  <text x="684" y="426" font-size="11" fill="#555555">GRPO 式组相对梯度 · advantage clip ±5</text>
+  <text x="684" y="444" font-size="11" fill="#555555">无 value 网络 · 不做组内 std 归一化</text>
+
+  <path d="M 332 453 V 470" fill="none" stroke="#888888"/>
+  <polygon points="328,470 336,470 332,477" fill="#888888"/>
+  <rect x="250" y="477" width="164" height="46" rx="8" fill="#3b82f6"/>
+  <text x="332" y="505" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">choice / noul / score</text>
+  <text x="440" y="496" font-size="11.5" fill="#555555">校准：每阶段按题型拟合温度；</text>
+  <text x="440" y="514" font-size="11.5" fill="#555555">权重平均（3–4 seed）后重新拟合</text>
+
+  <text x="30" y="560" font-size="11.5" fill="#555555">三阶段训练：① 全参 SFT（字母软 CE，Lux-Release 约 270 万条 / 27B 80 万条）→ ② adapter（Lux-Rounds 约 170 万条，</text>
+  <text x="30" y="578" font-size="11.5" fill="#555555">API 生成题需双 verifier 一致）→ ③ AutoThink：think SFT（4k–21k 条）+ RLCD² 全参强化；Instant 只有 ①②。</text>
+</svg>

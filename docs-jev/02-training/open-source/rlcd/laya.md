@@ -57,3 +57,4 @@ LAYA_DEVICE=cuda LAYA_PRELOAD=1 laya-serve   # 监听 0.0.0.0:8000
 
 - [Laya 仓库](https://github.com/NandhaKishorM/laya)
 - 微调 notebook：[laya_finetune_typed_decisions_2xT4_kaggle.ipynb](https://github.com/NandhaKishorM/laya/blob/main/notebooks/laya_finetune_typed_decisions_2xT4_kaggle.ipynb)
+- 微调插件：ms-swift 已接入（`--model_type laya`，`ce_rps`；双向编码器须 `--tuner_type full`）——[Decision 最佳实践](https://github.com/modelscope/ms-swift/blob/main/docs/v4/source/BestPractices/Decision.md)
