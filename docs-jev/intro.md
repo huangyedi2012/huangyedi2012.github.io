@@ -143,6 +143,8 @@ Jev 本身是闭源的，只能通过托管 API 使用，权重和训练细节�
 4. [推断的架构：Jev 内部长什么样](./02-training/jev-internals.md)——从 API 黑盒行为反推内部结构：共享 state、隔离分支、读出头与可能的 MoE。
 5. [开源复现综述](./02-training/open-source/overview.md)——开源社区的训练方案、Decision Index 榜单与各模型子章节（含官方开源权重的 vLLM-SR d3）。
 6. [自我改进循环与研究自动化](./02-training/open-source/rsi-loops.md)——RSI 的谱系、纪律与边界：Karpo 和 RSI-Jev 是怎么"自己超越自己"的。
+7. [训练计划：从基座模型训练一个 Decision 模型](./03-project/overview.md)——自己动手的可勾选清单：直接上 RLCD 的八个阶段，从定规模、读出头到 RSI 迭代，配方对齐 Laya / Clef / Karpo。
+8. [可下载数据集清单](./03-project/datasets.md)——阶段 2 的弹药库：现成决策格式数据、按题型组织的上游来源、评测资源与禁入黑名单，链接逐一核验，附下载命令。
 
 ## 延伸阅读
 
